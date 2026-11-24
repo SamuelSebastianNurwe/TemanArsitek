@@ -1,0 +1,169 @@
+:root {
+  --auth-green: #2e7d32;
+  --auth-green-dark: #1b5e20;
+  --auth-red: #c62828;
+}
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 24px 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+  margin: 0 0 16px;
+  color: var(--auth-green);
+  font-size: 1.6rem;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label,
+.role-picker legend {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.form-group input:focus {
+  outline: 2px solid var(--auth-green);
+  border-color: var(--auth-green);
+}
+
+.form-group input.is-invalid {
+  border-color: var(--auth-red);
+}
+
+.form-error {
+  margin: 4px 0 0;
+  color: var(--auth-red);
+  font-size: 0.875rem;
+}
+
+.alert {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.alert-success {
+  background: #e8f5e9;
+  color: var(--auth-green-dark);
+}
+
+.alert-error {
+  background: #ffebee;
+  color: var(--auth-red);
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 2px solid var(--auth-green);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--auth-green);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--auth-green-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--auth-green);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.role-picker {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.role-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.role-card:has(input:checked) {
+  border-color: var(--auth-green);
+  background: #e8f5e9;
+}
+
+.role-card input {
+  accent-color: var(--auth-green);
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.auth-switch a {
+  color: var(--auth-green);
+  font-weight: 600;
+}
+
+/* Navigasi header */
+.nav-user small {
+  color: #666;
+}
+
+.nav-logout {
+  display: inline;
+  margin: 0;
+}
+
+.nav-logout button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--auth-red);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-register {
+  color: var(--auth-green);
+  font-weight: 600;
+}
