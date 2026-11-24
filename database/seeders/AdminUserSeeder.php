@@ -2,27 +2,31 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('ADMIN_EMAIL', 'admin@example.com');
-        if (User::where('email', $adminEmail)->exists()) {
-            return;
+        $email = config('teman_arsitek.admin.email');
+        $admin = User::where('email', $email)->first();
+
+        if ($admin === null) {
+            $admin = new User([
+                'name' => config('teman_arsitek.admin.name'),
+                'email' => $email,
+                'password' => Hash::make(config('teman_arsitek.admin.password')),
+            ]);
         }
 
-        $user = User::create([
-            'name' => 'Admin',
-            'email' => $adminEmail,
-            'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
-            'role' => 'admin',
-        ]);
-
-        // generate token so you can use it from Postman immediately
-        $user->generateApiToken();
+        // Akun yang sudah ada dinaikkan menjadi admin; kata sandinya tidak diubah.
+        $admin->forceFill([
+            'role' => UserRole::Admin,
+            'status' => UserStatus::Active,
+        ])->save();
     }
 }
