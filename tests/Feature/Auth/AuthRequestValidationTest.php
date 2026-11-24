@@ -82,7 +82,7 @@ class AuthRequestValidationTest extends TestCase
         $this->assertSame('Peran harus Klien atau Arsitek.', $admin->errors()->first('role'));
 
         $empty = $this->validate($this->validPayload(['name' => '']));
-        $this->assertSame('nama wajib diisi.', $empty->errors()->first('name'));
+        $this->assertSame('Nama wajib diisi.', $empty->errors()->first('name'));
     }
 
     public function test_email_is_normalized_for_register_and_login(): void

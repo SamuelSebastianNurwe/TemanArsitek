@@ -9,6 +9,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
@@ -36,13 +38,27 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (TooManyRequestsHttpException $e, Request $request) use ($wantsJson) {
             $seconds = (int) ($e->getHeaders()['Retry-After'] ?? 60);
-            $message = "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik.";
+            $isLogin = $request->routeIs('login.store') || $request->is('api/login');
+            $message = $isLogin
+                ? "Terlalu banyak percobaan masuk. Coba lagi dalam {$seconds} detik."
+                : "Terlalu banyak permintaan. Coba lagi dalam {$seconds} detik.";
 
             if ($wantsJson($request)) {
                 return response()->json(['message' => $message], Response::HTTP_TOO_MANY_REQUESTS, $e->getHeaders());
             }
 
-            return back()->withErrors(['email' => $message])->onlyInput('email');
+            return $isLogin
+                ? back()->withErrors(['email' => $message])->onlyInput('email')
+                : back()->withErrors(['throttle' => $message]);
+        });
+
+        $exceptions->render(function (ValidationException $e, Request $request) use ($wantsJson) {
+            if ($wantsJson($request)) {
+                return response()->json([
+                    'message' => 'Data yang diberikan tidak valid.',
+                    'errors' => $e->errors(),
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) use ($wantsJson) {
@@ -54,6 +70,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (NotFoundHttpException $e, Request $request) use ($wantsJson) {
             if ($wantsJson($request)) {
                 return response()->json(['message' => 'Data tidak ditemukan.'], Response::HTTP_NOT_FOUND);
+            }
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request) use ($wantsJson) {
+            $message = match ($e->getStatusCode()) {
+                Response::HTTP_METHOD_NOT_ALLOWED => 'Metode tidak diizinkan.',
+                419 => 'Sesi Anda telah berakhir. Silakan muat ulang halaman.',
+                Response::HTTP_INTERNAL_SERVER_ERROR => config('app.debug') ? null : 'Terjadi kesalahan pada server.',
+                default => null,
+            };
+
+            if ($message !== null && $wantsJson($request)) {
+                return response()->json(['message' => $message], $e->getStatusCode(), $e->getHeaders());
             }
         });
     })->create();

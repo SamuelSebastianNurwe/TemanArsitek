@@ -28,7 +28,7 @@ class RegisterRequest extends AuthFormRequest
         return parent::messages() + [
             'email.unique' => 'Email sudah terdaftar.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.min' => 'Kata sandi minimal :min karakter.',
             'role.required' => 'Peran harus Klien atau Arsitek.',
             'role.enum' => 'Peran harus Klien atau Arsitek.',
         ];

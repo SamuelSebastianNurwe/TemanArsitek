@@ -36,10 +36,10 @@ abstract class AuthFormRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'nama',
-            'email' => 'email',
-            'password' => 'kata sandi',
-            'role' => 'peran',
+            'name' => 'Nama',
+            'email' => 'Email',
+            'password' => 'Kata sandi',
+            'role' => 'Peran',
         ];
     }
 }
