@@ -61,61 +61,69 @@ Kata sandi di-hash (cast `hashed`); token disimpan ter-hash; pesan login tidak m
 
 ## B. Bahan Bab 3.5 — Skenario black box
 
-Tabel diturunkan dari tes otomatis di `tests/Feature/Api/AuthApiTest.php`, `tests/Feature/Web/WebAuthTest.php`, `tests/Feature/Auth/*`, `tests/Unit/Enums/UserRoleTest.php`.
+Tabel diturunkan dari isi tes otomatis di `tests/Feature/Api/AuthApiTest.php`, `tests/Feature/Web/WebAuthTest.php`, `tests/Feature/Auth/*`, `tests/Unit/Enums/UserRoleTest.php`. Kolom "Tingkat uji" menyatakan tingkat tempat hasil diperiksa: **HTTP** (permintaan penuh ke route, lewat middleware, controller, dan service), **Form Request** (aturan validasi dijalankan langsung tanpa HTTP), **Service** (`AuthService` / exception dipanggil langsung), **Model/Skema** (model atau migration), **Unit** (enum tanpa framework).
 
-| ID | FR/NFR | Skenario | Langkah | Data uji | Hasil yang diharapkan |
-|---|---|---|---|---|---|
-| BB-AUTH-01 | FR-01 | Registrasi klien via API | POST `/api/register` | Nama, email baru, kata sandi 8+ karakter + konfirmasi, role `client` | 201; berisi data akun dan token; tidak ada `password`/`api_token` di respons |
-| BB-AUTH-02 | FR-01 | Registrasi arsitek via API | POST `/api/register` | role `architect` | 201; akun berperan arsitek, status aktif |
-| BB-AUTH-03 | FR-01, NFR-01 | Kata sandi tersimpan ter-hash | Registrasi, lalu periksa DB | Kata sandi `password123` | Nilai di DB berbeda dari teks asli dan lolos `Hash::check` |
-| BB-AUTH-04 | FR-01 | Admin tidak bisa dipilih saat registrasi | POST `/api/register` dengan role `admin` | role `admin` | 422, pesan kesalahan pada peran, akun tidak dibuat |
-| BB-AUTH-05 | FR-01 | Peran tidak dikenal ditolak | Registrasi | role `superuser` | 422 |
-| BB-AUTH-06 | FR-01 | Nama kosong | Registrasi | name kosong | 422, pesan "nama wajib diisi." |
-| BB-AUTH-07 | FR-01 | Nama lebih dari 100 karakter | Registrasi | name 101 karakter | 422 |
-| BB-AUTH-08 | FR-01 | Email tidak valid | Registrasi | email `bukan-email` | 422, "Format email tidak valid." |
-| BB-AUTH-09 | FR-01 | Email sudah terdaftar | Registrasi | Email milik akun yang ada | 422 |
-| BB-AUTH-10 | FR-01, NFR-01 | Kata sandi kurang dari 8 karakter | Registrasi | Kata sandi 7 karakter | 422 |
-| BB-AUTH-11 | FR-01 | Konfirmasi kata sandi tidak cocok | Registrasi | Konfirmasi berbeda | 422 |
-| BB-AUTH-12 | FR-01, NFR-05 | Pesan validasi berbahasa Indonesia | Kirim payload tidak valid | Payload kosong | Semua pesan error dalam Bahasa Indonesia |
-| BB-AUTH-13 | FR-01 | Email dinormalisasi | Registrasi/login | Email huruf besar dengan spasi | Diperlakukan sama dengan huruf kecil; aturan unik tetap berlaku |
-| BB-AUTH-14 | FR-01, NFR-02 | Field `role`/`status`/token tidak bisa disisipkan | Registrasi dengan field tambahan `status=inactive`, `api_token` | Field tambahan | Diabaikan; akun aktif, token tidak dipakai dari input |
-| BB-AUTH-15 | FR-01 | Registrasi via web | Isi form `/register`, kirim | Data valid klien dan arsitek | Otomatis masuk; klien ke beranda, arsitek ke `/arsitek/dasbor` |
-| BB-AUTH-16 | FR-01, NFR-05 | Halaman login/registrasi tampil Indonesia | GET `/login`, `/register` | - | 200; teks berbahasa Indonesia |
-| BB-AUTH-17 | FR-02 | Login API sukses | POST `/api/login` | Email dan kata sandi benar | 200; ada token; token berfungsi pada `GET /api/me` |
-| BB-AUTH-18 | FR-02 | Login gagal, kata sandi salah / email tidak terdaftar | POST `/api/login` | Dua kasus | 401 dengan pesan identik "Email atau kata sandi tidak valid." |
-| BB-AUTH-19 | FR-02 | Akun nonaktif tidak bisa login | POST `/api/login` | Akun `inactive`, kata sandi benar | 403 "Akun Anda dinonaktifkan." |
-| BB-AUTH-20 | FR-02 | Akun nonaktif dengan kata sandi salah | Login | Akun `inactive`, kata sandi salah | Pesan umum "Email atau kata sandi tidak valid." (status tidak bocor) |
-| BB-AUTH-21 | FR-02 | Validasi login | POST `/api/login` | Email/kata sandi kosong | 422 |
-| BB-AUTH-22 | FR-02 | Login baru mencabut token lama | Login dua kali | Akun sama | Token pertama 401, token kedua berfungsi |
-| BB-AUTH-23 | FR-02 | Pembatasan percobaan login | 6 kali login salah | Email sama | Percobaan ke-6 mendapat 429 dengan pesan Indonesia; huruf besar/kecil email tidak menghindari batas |
-| BB-AUTH-24 | FR-02 | Login web per peran | Login di `/login` | Admin, arsitek, klien | Redirect ke dasbor admin, dasbor arsitek, beranda |
-| BB-AUTH-25 | FR-02 | Tujuan semula dihormati | Buka halaman terlindungi sebagai tamu, lalu login | URL `intended` | Setelah login diarahkan ke halaman tujuan semula |
-| BB-AUTH-26 | FR-02 | Login web gagal | Login web | Kata sandi salah | Kembali ke form; pesan umum; email terisi ulang, kata sandi tidak |
-| BB-AUTH-27 | FR-02 | Akun nonaktif di web | Login web | Akun `inactive` | Kembali ke form dengan "Akun Anda dinonaktifkan." |
-| BB-AUTH-28 | FR-02 | Pembatasan percobaan login web | 6 login salah | Email sama | Pesan terlalu banyak percobaan |
-| BB-AUTH-29 | FR-02, FR-04 | Pengguna login membuka halaman tamu | GET `/login`/`/register` saat login | Sesi aktif | Diarahkan ke beranda perannya |
-| BB-AUTH-30 | FR-02 | Navigasi header | Buka halaman sebagai tamu dan login | - | Tamu: "Masuk"/"Daftar"; login: nama, peran, tombol "Keluar" |
-| BB-AUTH-31 | FR-03 | Logout API | POST `/api/logout` dengan token | Token valid | 200; token yang sama sesudahnya 401 |
-| BB-AUTH-32 | FR-03 | Logout web | POST `/logout` | Sesi aktif | Sesi berakhir; halaman terlindungi kembali meminta login |
-| BB-AUTH-33 | FR-03 | `GET /logout` tidak diizinkan | GET `/logout` (web) dan `/api/logout` | - | 405 |
-| BB-AUTH-34 | FR-04, NFR-02 | Tanpa token | GET `/api/me` | Tanpa header | 401 "Anda belum masuk." |
-| BB-AUTH-35 | FR-04, NFR-02 | Token tidak valid | GET `/api/me` | Token acak | 401 |
-| BB-AUTH-36 | FR-04, NFR-02 | Peran salah di API | GET `/api/admin/ping` | Token klien / arsitek | 403 "Anda tidak memiliki akses ke fitur ini." |
-| BB-AUTH-37 | FR-04, NFR-02 | Admin mengakses route admin API | GET `/api/admin/ping` | Token admin | 200 |
-| BB-AUTH-38 | FR-04, NFR-02 | Tamu ke area admin/arsitek web | GET `/admin/dashboard`, `/arsitek/dasbor` | Tanpa sesi | Redirect ke `/login` |
-| BB-AUTH-39 | FR-04, NFR-02 | Admin membuka halaman admin | GET halaman admin | Sesi admin | 200 untuk dasbor, pengguna, arsitek, portofolio |
-| BB-AUTH-40 | FR-04, NFR-02 | Klien/arsitek ke halaman admin | GET halaman admin | Sesi klien / arsitek | 403 (halaman Indonesia) |
-| BB-AUTH-41 | FR-04, NFR-02 | Hanya arsitek ke dasbor arsitek | GET `/arsitek/dasbor` | Sesi klien, admin, arsitek | Klien dan admin 403; arsitek 200 |
-| BB-AUTH-42 | FR-04, FR-02 | Akun dinonaktifkan saat sesi aktif (web) | Nonaktifkan akun, lalu buka halaman terlindungi | Sesi aktif | Logout otomatis, redirect ke login dengan pesan nonaktif |
-| BB-AUTH-43 | FR-04, FR-02 | Akun dinonaktifkan saat token aktif (API) | Nonaktifkan akun, lalu GET `/api/me` | Token lama | 403 dan token dicabut |
-| BB-AUTH-44 | FR-04 | Sidebar admin | Buka dasbor admin | Sesi admin | Menu aktif ditandai; menu belum tersedia berlabel "Segera hadir" dan tidak bisa diklik |
-| BB-AUTH-45 | NFR-02 | Error API selalu JSON | Request tanpa header Accept ke `api/*` | Tanpa token | Respons JSON (bukan HTML/redirect) |
-| BB-AUTH-46 | FR-01, NFR-01 | Akun tidak membocorkan rahasia | Registrasi/login/`me` | - | `password` dan `api_token` tidak pernah ada di respons; token di DB berbentuk hash |
-| BB-AUTH-47 | FR-01 | Migration konversi peran lama | Jalankan migration pada data lama | Baris `pelanggan`, `arsitek` | Menjadi `client`, `architect`; status `active` |
-| BB-AUTH-48 | FR-01 | Seeder idempoten | Jalankan seeder dua kali | - | 1 admin, 7 klien, 6 arsitek, 2 nonaktif; tanpa duplikat |
-| BB-AUTH-49 | FR-04 | Seeder admin pada akun lama | Jalankan `AdminUserSeeder` | Akun klien berisi email admin | Menjadi admin aktif; kata sandi lama tetap berlaku |
+| ID | FR/NFR | Tingkat uji | Skenario | Langkah | Data uji | Hasil yang diharapkan |
+|---|---|---|---|---|---|---|
+| BB-AUTH-01 | FR-01, NFR-01 | HTTP | Registrasi klien via API | POST `/api/register` | Nama `Budi`, email baru, kata sandi `rahasia123` + konfirmasi, role `client` | 201; pesan "Registrasi berhasil."; `data.user.role` = `client`; ada `data.token`; tidak ada `password` maupun `api_token` di `data.user` |
+| BB-AUTH-02 | FR-01 | HTTP | Registrasi arsitek via API | POST `/api/register` | role `architect` | 201; `data.user.role` = `architect` |
+| BB-AUTH-03 | FR-01, NFR-01 | Service | Kata sandi tersimpan ter-hash, peran dan status terisi | `AuthService::register` dengan data arsitek | Kata sandi `rahasia123` | Nilai mentah di DB berbeda dari teks asli dan lolos `Hash::check`; role `architect`; status `active` |
+| BB-AUTH-04 | FR-01 | HTTP | Admin tidak bisa dipilih saat registrasi API | POST `/api/register` | role `admin` | 422 dengan galat validasi pada `role`; tidak ada akun admin di DB |
+| BB-AUTH-05 | FR-01 | Form Request | Peran tidak dikenal ditolak | Jalankan aturan `RegisterRequest` | role `pelanggan` | Validasi gagal dengan galat pada `role` |
+| BB-AUTH-06 | FR-01 | Form Request | Nama kosong | Jalankan aturan `RegisterRequest` | name kosong | Validasi gagal dengan galat pada `name` |
+| BB-AUTH-07 | FR-01 | Form Request | Nama 101 karakter | Jalankan aturan `RegisterRequest` | name 101 karakter | Validasi gagal dengan galat pada `name` |
+| BB-AUTH-08 | FR-01 | Form Request | Email tidak valid | Jalankan aturan `RegisterRequest` | email `bukan-email` | Validasi gagal dengan galat pada `email` |
+| BB-AUTH-09 | FR-01 | Form Request | Email sudah terdaftar | Jalankan aturan `RegisterRequest` | email milik akun yang ada | Validasi gagal dengan galat pada `email` |
+| BB-AUTH-10 | FR-01, NFR-01 | Form Request | Kata sandi 7 karakter | Jalankan aturan `RegisterRequest` | `pendek7` + konfirmasi sama | Validasi gagal dengan galat pada `password` |
+| BB-AUTH-11 | FR-01 | Form Request | Konfirmasi kata sandi tidak cocok | Jalankan aturan `RegisterRequest` | konfirmasi `lain12345` | Validasi gagal dengan galat pada `password` |
+| BB-AUTH-12 | FR-01, NFR-05 | Form Request | Pesan validasi berbahasa Indonesia | Jalankan aturan `RegisterRequest` pada tiga data tidak valid | (a) kata sandi `pendek7`; (b) role `admin`; (c) name kosong | (a) "Kata sandi minimal 8 karakter."; (b) "Peran harus Klien atau Arsitek."; (c) "nama wajib diisi." |
+| BB-AUTH-13 | FR-01, FR-02 | Form Request + Service | Email dinormalisasi | Resolusi `RegisterRequest` lalu `AuthService::register`; resolusi `LoginRequest` lalu `attemptLogin` | Email ` Budi@Mail.COM ` (register) dan ` BUDI@mail.com ` (login) | Email tersimpan `budi@mail.com`; hasil validasi login `budi@mail.com`; login berhasil mengembalikan pengguna yang sama |
+| BB-AUTH-14 | FR-01, NFR-02 | Form Request + Service | Field `status` dan `api_token` pada input registrasi diabaikan | Resolusi `RegisterRequest` lalu `AuthService::register` | Payload valid ditambah `status=inactive`, `api_token=abc` | Akun tersimpan aktif (`isActive()` benar) dan `api_token` null |
+| BB-AUTH-15 | FR-01 | HTTP | Registrasi web arsitek lalu penolakan admin | POST `/register` (arsitek), POST `/logout`, POST `/register` dengan role `admin` | Data valid role `architect`; lalu email lain dengan role `admin` | Arsitek: redirect ke `architect.dashboard`, pesan sesi "Registrasi berhasil. Selamat datang!", terautentikasi. Admin: galat sesi pada `role` dan tetap tamu |
+| BB-AUTH-16 | FR-01, FR-02, NFR-05 | HTTP | Halaman login dan registrasi tampil | GET `/login`, GET `/register` | - | `/login` 200 memuat "Masuk" dan "Belum punya akun?"; `/register` 200 memuat "Daftar Akun", "Klien", "Arsitek", dan tidak memuat "Admin" |
+| BB-AUTH-17 | FR-02 | HTTP | Login API sukses | POST `/api/login`, lalu GET `/api/me` dengan token | Email dan kata sandi benar | Login 200, pesan "Berhasil masuk."; `/api/me` 200, pesan "OK", email sesuai |
+| BB-AUTH-18 | FR-02 | HTTP | Pesan login gagal identik (API) | POST `/api/login` dua kali | Kata sandi salah; email tidak terdaftar | Keduanya 401 dengan pesan identik "Email atau kata sandi tidak valid." |
+| BB-AUTH-19 | FR-02 | Service | Pesan login gagal identik (service) | `AuthService::attemptLogin` dua kali | Email tidak ada; kata sandi salah | Keduanya melempar `InvalidCredentialsException` dengan pesan identik "Email atau kata sandi tidak valid." |
+| BB-AUTH-20 | FR-02 | Service | Akun nonaktif dengan kata sandi salah | `AuthService::attemptLogin` | Akun `inactive`, kata sandi salah | Melempar `InvalidCredentialsException` (bukan `AccountInactiveException`), sehingga status akun tidak terungkap |
+| BB-AUTH-21 | FR-02 | Service | Akun nonaktif dengan kata sandi benar | `AuthService::attemptLogin` | Akun `inactive`, kata sandi benar | Melempar `AccountInactiveException` berpesan "Akun Anda dinonaktifkan." |
+| BB-AUTH-22 | FR-02 | HTTP | Akun nonaktif tidak bisa login (API) | POST `/api/login` | Akun `inactive`, kata sandi benar | 403, pesan "Akun Anda dinonaktifkan." |
+| BB-AUTH-23 | FR-02 | Service | Login sukses (service) | `AuthService::attemptLogin` | Kredensial benar | Mengembalikan pengguna yang sama |
+| BB-AUTH-24 | FR-02 | HTTP | Validasi login API | POST `/api/login` | email kosong | 422 dengan galat validasi pada `email` |
+| BB-AUTH-25 | FR-02, NFR-01 | Service | Token disimpan ter-hash dan dapat dicabut | `issueApiToken`, `findUserByApiToken`, `revokeApiToken` | Akun aktif | Token panjang 80 karakter; DB menyimpan SHA-256 token; token menemukan pengguna; setelah dicabut tidak menemukan siapa pun |
+| BB-AUTH-26 | FR-02 | Service | Token tidak dikenal | `findUserByApiToken` | `tidak-ada` | Mengembalikan null |
+| BB-AUTH-27 | FR-02 | HTTP | Login baru mencabut token lama | Login dua kali, lalu GET `/api/me` dengan token pertama | Akun sama | 401 untuk token pertama |
+| BB-AUTH-28 | FR-02 | HTTP | Pembatasan percobaan login API | 5 login salah lalu percobaan ke-6 | Email sama | 5 percobaan pertama 401; ke-6 429 dengan pesan diawali "Terlalu banyak percobaan masuk." |
+| BB-AUTH-29 | FR-02 | HTTP | Huruf besar/kecil email tidak menghindari batas | 5 login salah `Budi@x.test`, lalu `budi@x.test` | Email beda kapitalisasi | Percobaan berikutnya 429 |
+| BB-AUTH-30 | FR-02 | HTTP | Login web mengarahkan sesuai peran | POST `/login` untuk tiap peran | Klien, arsitek, admin; kata sandi benar | Redirect ke `home`, `architect.dashboard`, `admin.dashboard`; terautentikasi sebagai pengguna itu |
+| BB-AUTH-31 | FR-02 | HTTP | Tujuan semula dihormati | GET `/admin/dashboard` sebagai tamu, lalu POST `/login` sebagai admin | Akun admin | Tamu dialihkan ke `login`; setelah login redirect ke `/admin/dashboard` |
+| BB-AUTH-32 | FR-02 | HTTP | Login web gagal | POST `/login` dari `/login` | Kata sandi salah | Redirect ke `/login`; galat `email` "Email atau kata sandi tidak valid."; email lama terisi; kata sandi tidak ada di input lama |
+| BB-AUTH-33 | FR-02 | HTTP | Akun nonaktif di web | POST `/login` | Akun `inactive`, kata sandi benar | Galat sesi `email` "Akun Anda dinonaktifkan."; tetap tamu |
+| BB-AUTH-34 | FR-02 | HTTP | Pembatasan percobaan login web | 5 login salah lalu percobaan ke-6 | Email sama | Redirect ke `/login` dengan galat `email` diawali "Terlalu banyak percobaan masuk." |
+| BB-AUTH-35 | FR-02, FR-04 | HTTP | Pengguna login membuka halaman tamu | GET `/login` dan `/register` | Sesi arsitek | Redirect ke `architect.dashboard` |
+| BB-AUTH-36 | FR-02 | HTTP | Navigasi header | GET `tentangkami` sebagai tamu, lalu sebagai pengguna login | Pengguna `Budi Santoso` | Tamu: tampil "Masuk" dan "Daftar". Login: tampil nama, "Keluar", dan tautan login (`login"`) tidak ada |
+| BB-AUTH-37 | FR-03 | HTTP | Logout API | POST `/api/logout`, lalu GET `/api/me` dengan token sama | Token valid | Logout 200, pesan "Berhasil keluar."; `/api/me` 401 |
+| BB-AUTH-38 | FR-03 | HTTP | Logout web | POST `/logout` | Sesi aktif | Redirect ke `home`; menjadi tamu |
+| BB-AUTH-39 | FR-03 | HTTP | `GET /logout` web tidak diizinkan | GET `/logout` | - | 405 |
+| BB-AUTH-40 | FR-03 | HTTP | `GET /api/logout` tidak diizinkan | GET `/api/logout` | - | 405 |
+| BB-AUTH-41 | FR-04, NFR-02 | HTTP | Tanpa token atau token tidak valid | GET `/api/me` | Tanpa token; token `token-ngawur` | Keduanya 401, pesan "Anda belum masuk." |
+| BB-AUTH-42 | FR-04, NFR-02 | HTTP | RBAC route admin API | GET `/api/admin/ping` | Tanpa token; token klien; token admin | 401; 403 dengan pesan "Anda tidak memiliki akses ke fitur ini."; 200 dengan pesan "OK" |
+| BB-AUTH-43 | FR-04, NFR-02 | HTTP | Tamu ke area admin dan arsitek | GET `/admin/dashboard`, `/arsitek/dasbor` | Tanpa sesi | Redirect ke `login` |
+| BB-AUTH-44 | FR-04, NFR-02 | HTTP | Admin membuka halaman admin | GET `/admin/dashboard`, `/admin/pengguna`, `/admin/arsitek`, `/admin/portofolio` | Sesi admin | Semua 200 |
+| BB-AUTH-45 | FR-04, NFR-02 | HTTP | Klien dan arsitek ke halaman admin | GET empat halaman admin | Sesi klien; sesi arsitek | Semua 403 dan halaman memuat "Akses ditolak" |
+| BB-AUTH-46 | FR-04, NFR-02 | HTTP | Hanya arsitek ke dasbor arsitek | GET `/arsitek/dasbor` | Sesi arsitek, klien, admin | Arsitek 200 dan memuat namanya; klien 403; admin 403 |
+| BB-AUTH-47 | FR-04, FR-02 | HTTP | Akun dinonaktifkan saat sesi web aktif | GET `/admin/dashboard` sebagai admin `inactive` | Sesi admin nonaktif | Redirect ke `login` dengan galat "Akun Anda dinonaktifkan."; menjadi tamu |
+| BB-AUTH-48 | FR-04, FR-02 | HTTP | Akun dinonaktifkan saat token API aktif | Nonaktifkan akun, GET `/api/me`; aktifkan lagi, GET `/api/me` | Token lama | Pertama 403 "Akun Anda dinonaktifkan."; kedua 401 (token sudah dicabut) |
+| BB-AUTH-49 | NFR-02 | HTTP | Galat API selalu JSON | POST `/api/register` kosong, GET `/api/me`, GET `/api/tidak-ada` tanpa header Accept | - | 422, 401 ("Anda belum masuk."), 404 ("Data tidak ditemukan."); semuanya `application/json` |
+| BB-AUTH-50 | NFR-05 | Service | Galat domain dirender sesuai kanal | Render `InvalidCredentialsException` dan `AccountInactiveException` untuk request API dan web | Request `/api/login`; request `/login` | API: 401 dan 403 dengan pesan Indonesia. Web: redirect dengan galat `email` |
+| BB-AUTH-51 | FR-04 | HTTP | Sidebar admin | GET `/admin/arsitek` sebagai admin | Sesi admin | Memuat URL `admin.architects`, teks "Segera hadir", dan "Keluar"; tidak memuat `pemesanan.php` |
+| BB-AUTH-52 | FR-01 | Model/Skema | Migration konversi peran lama | `down()`, isi 3 baris (`pelanggan`, `arsitek`, `admin`), `up()` | 3 baris lama | Peran menjadi `client`, `architect`, `admin`; ketiganya berstatus `active` |
+| BB-AUTH-53 | FR-04, NFR-01 | Model/Skema | Cast model dan kolom tersembunyi | Buat akun arsitek lalu periksa | Akun arsitek | `role` = enum Architect; `isActive()` benar; `hasRole(Architect, Admin)` benar; `toArray()` tanpa `password` dan `api_token` |
+| BB-AUTH-54 | FR-01 | Unit | Peran yang bisa didaftarkan | `UserRole::registrable()` | - | Hanya Client dan Architect (tanpa Admin) |
+| BB-AUTH-55 | FR-02 | Unit | Tujuan beranda per peran | `UserRole::homeRoute()` | Tiga peran | `home`, `architect.dashboard`, `admin.dashboard` |
+| BB-AUTH-56 | FR-01 | Model/Skema | Seeder idempoten | Jalankan `DatabaseSeeder` dua kali | - | 1 admin, 7 klien, 6 arsitek, 2 akun nonaktif; kata sandi `klien1@temanarsitek.test` = `password` |
+| BB-AUTH-57 | FR-04 | Model/Skema | Seeder admin pada akun lama | Jalankan `AdminUserSeeder` | Akun klien berisi email admin konfigurasi, kata sandi `lama12345` | Menjadi admin aktif; kata sandi `lama12345` tetap berlaku; jumlah pengguna tetap 1 |
 
-Catatan: kasus yang mirip (mis. BB-AUTH-06 s.d. 11) dapat digabung menjadi satu baris bila tabel Bab 3.5 perlu lebih ringkas.
+Catatan: kasus Form Request yang mirip (BB-AUTH-05 s.d. 11) dapat digabung menjadi satu baris bila tabel Bab 3.5 perlu lebih ringkas. Tingkat "HTTP" untuk validasi registrasi hanya dibuktikan untuk kasus role `admin` (BB-AUTH-04) dan login email kosong (BB-AUTH-24); kasus lain diuji di tingkat Form Request.
 
 ## C. Laporan untuk kelompok
 
