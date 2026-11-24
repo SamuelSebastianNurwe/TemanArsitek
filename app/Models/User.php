@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,16 +22,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role',
-        'phone',
-        'address',
-        'skills',
-        'portfolio',
-        'hourly_rate',
-        'experience_years',
-        'certifications',
-        'bio',
-        'api_token',
     ];
 
     /**
@@ -41,6 +32,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'api_token',
     ];
 
     /**
@@ -53,29 +45,20 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
+            'status' => UserStatus::class,
             'skills' => 'array',
             'hourly_rate' => 'decimal:2',
         ];
     }
 
-    /**
-     * Generate and set an API token for the user and return the plain token.
-     */
-    public function generateApiToken(): string
+    public function isActive(): bool
     {
-        // store a hashed token in DB, return the plain token to the client
-        $plain = bin2hex(random_bytes(40));
-        $this->api_token = hash('sha256', $plain);
-        $this->save();
-        return $plain;
+        return $this->status === UserStatus::Active;
     }
 
-    /**
-     * Remove API token (logout)
-     */
-    public function revokeApiToken(): void
+    public function hasRole(UserRole ...$roles): bool
     {
-        $this->api_token = null;
-        $this->save();
+        return in_array($this->role, $roles, true);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Http\Controllers\Web\AuthController;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -33,21 +35,25 @@ Route::get('/tentangkami', function () {
 })->name('tentangkami');
 
 // Auth Routes
-Route::get('/login', function () {
-    return view('user.login');
-})->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.store');
+});
 
-Route::post('/login', function () {
-    // Handle login logic
-})->name('login.store');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::get('/logout', function () {
-    // Handle logout logic
-    session()->flush();
-    return redirect()->route('home');
-})->name('logout');
+// Area terlindungi
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
+        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::view('/pengguna', 'admin.manajemenuser')->name('users');
+        Route::view('/arsitek', 'admin.manajemenArsitek')->name('architects');
+        Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
+    });
 
-// Arsitek Dashboard
-Route::get('/arsitek', function () {
-    return view('user.arsitek.arsitek');
-})->name('arsitek');
+    Route::middleware('role:'.UserRole::Architect->value)->group(function () {
+        Route::view('/arsitek/dasbor', 'arsitek.dashboard')->name('architect.dashboard');
+    });
+});

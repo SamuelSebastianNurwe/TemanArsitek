@@ -2,27 +2,46 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    private const DEFAULT_PASSWORD = 'password';
 
-    /**
-     * Seed the application's database.
-     */
+    private const DEMO_ACCOUNT_COUNT = 5;
+
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(AdminUserSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->seedUser('Test User', 'test@example.com', UserRole::Client);
 
-        // create an admin user (email/password from .env)
-        $this->call(\Database\Seeders\AdminUserSeeder::class);
+        for ($i = 1; $i <= self::DEMO_ACCOUNT_COUNT; $i++) {
+            $this->seedUser("Klien $i", "klien$i@temanarsitek.test", UserRole::Client);
+            $this->seedUser("Arsitek $i", "arsitek$i@temanarsitek.test", UserRole::Architect);
+        }
+
+        $this->seedUser('Klien Nonaktif', 'klien.nonaktif@temanarsitek.test', UserRole::Client, UserStatus::Inactive);
+        $this->seedUser('Arsitek Nonaktif', 'arsitek.nonaktif@temanarsitek.test', UserRole::Architect, UserStatus::Inactive);
+    }
+
+    private function seedUser(string $name, string $email, UserRole $role, UserStatus $status = UserStatus::Active): void
+    {
+        $user = User::firstOrNew(['email' => $email]);
+
+        if ($user->exists) {
+            return;
+        }
+
+        $user->forceFill([
+            'name' => $name,
+            'password' => Hash::make(self::DEFAULT_PASSWORD),
+            'role' => $role,
+            'status' => $status,
+        ])->save();
     }
 }
