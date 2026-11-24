@@ -2,36 +2,33 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AuthService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\User;
 
 class AuthenticateWithApiToken
 {
-    /**
-     * Handle an incoming request.
-     */
+    public function __construct(private readonly AuthService $authService) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        $header = $request->bearerToken();
-        if (! $header) {
-            return response()->json(['message' => 'Unauthenticated'], 401);
-        }
+        $plainToken = $request->bearerToken();
+        $user = $plainToken ? $this->authService->findUserByApiToken($plainToken) : null;
 
-        $hash = hash('sha256', $header);
-        $user = User::where('api_token', $hash)->first();
         if (! $user) {
-            return response()->json(['message' => 'Invalid API token'], 401);
+            return response()->json(['message' => 'Anda belum masuk.'], Response::HTTP_UNAUTHORIZED);
         }
 
-        // set the authenticated user for the request using the request resolver
-        $request->setUserResolver(fn() => $user);
+        if (! $user->isActive()) {
+            $this->authService->revokeApiToken($user);
 
-        // also set guard user if available
-        if (function_exists('\Illuminate\Support\Facades\Auth')) {
-            \Illuminate\Support\Facades\Auth::setUser($user);
+            return response()->json(['message' => 'Akun Anda dinonaktifkan.'], Response::HTTP_FORBIDDEN);
         }
+
+        Auth::setUser($user);
+        $request->setUserResolver(fn () => $user);
 
         return $next($request);
     }
