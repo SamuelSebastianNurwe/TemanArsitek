@@ -1,0 +1,230 @@
+/* ==== RESET & GLOBAL ==== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  html, body {
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f5f5f5;
+    scroll-behavior: smooth;
+  }
+  
+  /* ==== TOPBAR / HEADER ==== */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background-color: #D8D0C7;
+    border-bottom: 1px solid #ddd;
+  }
+
+  /* make header fixed to top and keep above content */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+  }
+  
+  .topbar .logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #673D20;
+  }
+  
+  .topbar .logo span {
+    color: wheat;
+  }
+  
+  .topbar .nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  
+  .topbar .nav-links a {
+    text-decoration: none;
+    color: #673D20;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .topbar .nav-links a:hover {
+    background-color: #f0f0f0;
+    color: black;
+  }
+  
+  /* ==== WELCOME SECTION ==== */
+  .welcome-section {
+    background: url('/assests/rumah.jpg') no-repeat center center;
+    background-size: cover;
+    padding: 80px 20px 160px;
+    color: black;
+    text-align: center;
+    position: relative;
+  }
+
+  /* ensure main content sits below fixed header */
+  main {
+    padding-top: 72px;
+  }
+  
+  .welcome-section h1 {
+    font-size: 36px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  
+  /* ==== SUGGESTION BOXES ==== */
+  .suggestion-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -80px;
+    padding: 0 20px;
+    flex-wrap: wrap;
+  }
+  
+  .suggestion-box-link {
+    text-decoration: none;
+    color: inherit;
+    display: inline-block;
+  }
+  
+  .suggestion-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 25px 20px;
+    flex: 1;
+    max-width: 300px;
+    min-width: 260px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    text-align: left;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .suggestion-box:hover {
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+    transform: translateY(-6px);
+  }
+  
+  .suggestion-box h4 {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .suggestion-box strong {
+    font-size: 16px;
+    color: #222;
+    display: block;
+    margin-bottom: 5px;
+  }
+  
+  .suggestion-box p {
+    font-size: 13px;
+    color: #555;
+    margin: 0;
+  }
+  
+  /* ==== APP DESCRIPTION ==== */
+  .app-description {
+    padding: 100px 20px 60px;
+    background-color: #e5e5e5;
+    text-align: center;
+    border-top: 1px solid #eee;
+  }
+  
+  .app-description h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+    color: #333;
+  }
+  
+  .app-description p {
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 800px;
+    margin: 0 auto;
+    color: #555;
+  }
+  
+  /* ==== FOOTER ==== */
+  .site-footer {
+    width: 100%;
+    background-color: #A6703A;
+    padding: 40px 20px 20px;
+    color: white;
+    font-size: 14px;
+    margin-top: auto;
+    box-sizing: border-box;
+  }
+  
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 1100px;
+    margin: auto;
+  }
+  
+  .footer-left h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: white;
+  }
+  
+  .footer-right .footer-links {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 10px;
+  }
+  
+  .footer-right .footer-links li {
+    display: inline-block;
+    margin-right: 15px;
+  }
+  
+  .footer-right .footer-links a {
+    text-decoration: none;
+    color: white;
+    transition: color 0.3s ease;
+  }
+  
+  .footer-right .footer-links a:hover {
+    color: #dcdcdc;
+  }
+  
+  .social-icons a {
+    margin-right: 10px;
+    font-size: 16px;
+    color: white;
+    transition: color 0.3s ease;
+  }
+  
+  .social-icons a:hover {
+    color: #dcdcdc;
+  }
+  
+  .footer-bottom {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #e5e5e5;
+  }
+  

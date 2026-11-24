@@ -1,0 +1,190 @@
+/* ==== RESET & GLOBAL ==== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  html, body {
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f5f5f5;
+    scroll-behavior: smooth;
+  }
+  
+  /* ==== TOPBAR / HEADER ==== */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background-color: #D8D0C7;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .topbar .logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #673D20;
+  }
+  
+  .topbar .logo span {
+    color: wheat;
+  }
+  
+  .topbar .nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  
+  .topbar .nav-links a {
+    text-decoration: none;
+    color: #673D20;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .topbar .nav-links a:hover {
+    background-color: #f0f0f0;
+    color: black;
+  }
+
+  /* tutup header    */
+  
+  .container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+
+  .designer-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    gap: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .designer-photo {
+    flex: 1;
+    max-width: 200px;
+  }
+  .designer-photo img {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .designer-info {
+    flex: 3;
+  }
+
+  .designer-info h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+    color: #333;
+  }
+  .designer-info p {
+    margin: 0 0 12px;
+    color: #555;
+    line-height: 1.6;
+  }
+
+  .portfolio {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .portfolio img {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .consult-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #007bff;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+  }
+  .consult-btn:hover {
+    background: #0056b3;
+  }
+
+
+
+
+  /* ==== FOOTER ==== */
+  .site-footer {
+    width: 100%;
+    background-color: #A6703A;
+    padding: 40px 20px 20px;
+    color: white;
+    font-size: 14px;
+    margin-top: auto;
+    box-sizing: border-box;
+  }
+  
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    max-width: 1100px;
+    margin: auto;
+  }
+  
+  .footer-left h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: white;
+  }
+  
+  .footer-right .footer-links {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 10px;
+  }
+  
+  .footer-right .footer-links li {
+    display: inline-block;
+    margin-right: 15px;
+  }
+  
+  .footer-right .footer-links a {
+    text-decoration: none;
+    color: white;
+    transition: color 0.3s ease;
+  }
+  
+  .footer-right .footer-links a:hover {
+    color: #dcdcdc;
+  }
+  
+  .social-icons a {
+    margin-right: 10px;
+    font-size: 16px;
+    color: white;
+    transition: color 0.3s ease;
+  }
+  
+  .social-icons a:hover {
+    color: #dcdcdc;
+  }
+  
+  .footer-bottom {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #e5e5e5;
+  }
+  

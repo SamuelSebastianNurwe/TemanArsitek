@@ -1,0 +1,208 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+/* Topbar/Header */
+.topbar {
+  background-color: #e7d9c9;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #ccc;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: bold;
+  color: #5a3c1c;
+}
+
+.logo span {
+  color: #1dbf73;
+}
+
+.nav-links a,
+.nav-links span {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #5a3c1c;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+/* ==== DASHBOARD CARD - 2 KOLUMN ==== */
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  background-color: #f9f9f9;
+}
+
+.card h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.card p {
+  font-size: 14px;
+  color: #666;
+}
+
+/* Responsive Grid (ubah ke 1 kolom di HP) */
+@media (max-width: 700px) {
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==== FORM TAMBAH PROJECT ==== */
+.project-form-container {
+  max-width: 600px;
+  margin: 40px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.07);
+}
+
+.project-form-container label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.project-form-container input[type="text"],
+.project-form-container input[type="file"],
+.project-form-container textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+  background-color: #fafafa;
+}
+
+.project-form-container textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+.project-form-container button {
+  background-color: #1dbf73;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.project-form-container button:hover {
+  background-color: #17a65d;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .project-form-container {
+    padding: 20px;
+  }
+
+  .project-form-container button {
+    font-size: 15px;
+  }
+}
+
+/* ==== FOOTER ==== */
+.site-footer {
+  background-color: #A6703A;
+  padding: 40px 20px 20px;
+  color: white;
+  font-size: 14px;
+  margin-top: auto;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.footer-left h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.footer-right .footer-links {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.footer-right .footer-links li {
+  display: inline-block;
+  margin-right: 15px;
+}
+
+.footer-right .footer-links a {
+  text-decoration: none;
+  color: white;
+  transition: color 0.3s ease;
+}
+
+.footer-right .footer-links a:hover {
+  color: #dcdcdc;
+}
+
+.social-icons a {
+  margin-right: 10px;
+  font-size: 16px;
+  color: white;
+  transition: color 0.3s ease;
+}
+
+.social-icons a:hover {
+  color: #dcdcdc;
+}
+
+.footer-bottom {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: #e5e5e5;
+}
