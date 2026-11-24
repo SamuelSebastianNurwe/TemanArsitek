@@ -158,18 +158,7 @@
 <body>
 
   <!-- Sidebar -->
-  <div class="sidebar">
-    <h2>Admin Panel</h2>
-    <a href="dashboard.php">Dashboard</a>
-    <a href="manajemenuser.php">Manajemen User</a>
-    <a href="manajemenArsitek.php" class="active">Manajemen Arsitek</a>
-    <a href="portofolio.php">Portofolio</a>
-    <a href="paketjasa.php">Paket Jasa</a>
-    <a href="manajemenpemesanan.php">Pemesanan</a>
-    <a href="manajemenpembayaran.php">Pembayaran</a>
-    <a href="laporan.php">Laporan</a>
-    <a href="#">Logout</a>
-  </div>
+  @include('partials.admin-sidebar')
 
   <!-- Main Content -->
   <div class="main">

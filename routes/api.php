@@ -10,3 +10,7 @@ Route::middleware('auth.token')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
 });
+
+Route::middleware(['auth.token', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('ping', fn () => response()->json(['message' => 'OK']));
+});

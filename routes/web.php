@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -41,13 +43,24 @@ Route::post('/login', function () {
     // Handle login logic
 })->name('login.store');
 
-Route::get('/logout', function () {
-    // Handle logout logic
-    session()->flush();
-    return redirect()->route('home');
-})->name('logout');
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
-// Arsitek Dashboard
-Route::get('/arsitek', function () {
-    return view('user.arsitek.arsitek');
-})->name('arsitek');
+    return redirect()->route('home');
+})->middleware('auth')->name('logout');
+
+// Area terlindungi
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::view('/pengguna', 'admin.manajemenuser')->name('users');
+        Route::view('/arsitek', 'admin.manajemenArsitek')->name('architects');
+        Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
+    });
+
+    Route::middleware('role:architect')->group(function () {
+        Route::view('/arsitek/dasbor', 'arsitek.dashboard')->name('architect.dashboard');
+    });
+});
