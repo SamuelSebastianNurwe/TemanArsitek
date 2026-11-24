@@ -28,8 +28,12 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(config('teman_arsitek.auth.login_max_attempts'))
-            ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('login', function (Request $request) {
+            $email = $request->input('email');
+
+            return Limit::perMinute(config('teman_arsitek.auth.login_max_attempts'))
+                ->by(Str::lower(is_string($email) ? $email : '').'|'.$request->ip());
+        });
 
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(config('teman_arsitek.auth.register_max_attempts'))
             ->by($request->ip()));
