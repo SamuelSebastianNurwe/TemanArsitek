@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,6 @@ Route::middleware('auth.token')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
 });
 
-Route::middleware(['auth.token', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
     Route::get('ping', fn () => response()->json(['message' => 'OK']));
 });

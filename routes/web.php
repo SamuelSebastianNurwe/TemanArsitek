@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Web\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,14 +46,14 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // Area terlindungi
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
         Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
         Route::view('/pengguna', 'admin.manajemenuser')->name('users');
         Route::view('/arsitek', 'admin.manajemenArsitek')->name('architects');
         Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
     });
 
-    Route::middleware('role:architect')->group(function () {
+    Route::middleware('role:'.UserRole::Architect->value)->group(function () {
         Route::view('/arsitek/dasbor', 'arsitek.dashboard')->name('architect.dashboard');
     });
 });
