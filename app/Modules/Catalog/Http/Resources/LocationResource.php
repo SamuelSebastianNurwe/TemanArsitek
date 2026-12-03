@@ -23,6 +23,7 @@ class LocationResource extends JsonResource
             'type_label' => $this->type->label(),
             'province' => $this->province,
             'label' => $this->label(),
+            'architect_profiles_count' => $this->whenCounted('architectProfiles'),
         ];
     }
 }

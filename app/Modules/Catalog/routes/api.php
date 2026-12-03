@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\Api\Admin\CategoryController;
+use App\Modules\Catalog\Http\Controllers\Api\Admin\LocationController;
 use App\Modules\Catalog\Http\Controllers\Api\DesignController;
 use App\Modules\Catalog\Http\Controllers\Api\PublicCatalogController;
 use App\Modules\Catalog\Http\Controllers\Api\ReferenceDataController;
@@ -26,5 +28,17 @@ Route::prefix('v1/catalog')->group(function () {
         Route::get('me/packages/{package}', [ServicePackageController::class, 'show'])->whereNumber('package');
         Route::put('me/packages/{package}', [ServicePackageController::class, 'update'])->whereNumber('package');
         Route::delete('me/packages/{package}', [ServicePackageController::class, 'destroy'])->whereNumber('package');
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
+        Route::get('categories', [CategoryController::class, 'index']);
+        Route::post('categories', [CategoryController::class, 'store']);
+        Route::put('categories/{category}', [CategoryController::class, 'update'])->whereNumber('category');
+        Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->whereNumber('category');
+
+        Route::get('locations', [LocationController::class, 'index']);
+        Route::post('locations', [LocationController::class, 'store']);
+        Route::put('locations/{location}', [LocationController::class, 'update'])->whereNumber('location');
+        Route::delete('locations/{location}', [LocationController::class, 'destroy'])->whereNumber('location');
     });
 });

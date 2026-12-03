@@ -108,6 +108,22 @@ Didaftarkan di `CatalogServiceProvider::boot()` lewat `PublicProfileSlots` milik
 
 Eager load yang diminta: `activeServices`. Komponen `<x-catalog::design-card :design="$design" />` membaca `PublicDesignService::cardRelations()`.
 
+## Admin: kategori dan lokasi (FR-14)
+
+Middleware `auth` + `role:admin` (tamu diarahkan ke login, bukan admin 403), layout `shared::layouts.admin`.
+
+| Nama | Method & URI | Isi |
+|---|---|---|
+| `catalog.admin.categories.index` / `.store` | GET/POST `/admin/kategori` | Daftar (cari nama, jumlah desain, paginasi) + form tambah |
+| `catalog.admin.categories.edit` / `.update` / `.destroy` | GET `/admin/kategori/{category}/ubah`, PUT/DELETE `/admin/kategori/{category}` | Slug dibuat dari nama (bentrok: `-2`, `-3`) dan diperbarui bila nama berubah |
+| `catalog.admin.locations.*` (5 aksi sama) | `/admin/lokasi`, `/admin/lokasi/{location}/ubah`, `/admin/lokasi/{location}` | Daftar (cari, filter provinsi, jumlah arsitek), unik per (jenis, nama) |
+
+Hapus kategori yang dipakai desain atau lokasi yang dipakai profil arsitek ditolak oleh `CategoryService`/`LocationService` dengan `ValidationException` (kunci `category`/`location`; web: alert di index, API: 422). FK `restrictOnDelete` hanya pengaman terakhir.
+
+API admin (`auth.token` + `role:admin`): GET/POST `/api/v1/catalog/admin/categories`, PUT/DELETE `.../categories/{category}`; sama untuk `locations`. Daftar berpaginasi; `designs_count` / `architect_profiles_count` ikut disertakan.
+
+Perubahan `Shared` (perlu ditinjau ketiga pemilik): `admin-sidebar.blade.php` (`$teamMenu` kini 4-tuple dengan pola aktif; menu Moderasi Desain, Kategori, Lokasi ditambah; "Paket Jasa" dihapus) dan ikon `tag`, `map-pin` di `icon.blade.php`.
+
 ## Event
 
 Tidak ada yang ditetapkan.
@@ -119,7 +135,7 @@ Tidak ada yang ditetapkan.
 | FR-07 Detail desain + galeri + rentang harga | Selesai (web + API) | `tests/Feature/Catalog/PublicDesignWebTest.php`, `PublicDesignApiTest.php` |
 | FR-08 (layanan & harga di profil arsitek) | Selesai (slot profil + kartu, API paket) | `tests/Feature/Catalog/ProfileSlotsTest.php`, `PublicDesignApiTest.php` |
 | FR-12 (desain, layanan, harga oleh arsitek) | Selesai (desain dan layanan & harga, web + API) | `tests/Feature/Catalog/DesignWebTest.php`, `DesignApiTest.php`, `ServicePackageServiceTest.php`, `ServicePackageWebTest.php`, `ServicePackageApiTest.php` |
-| FR-14 (kategori, lokasi) | Belum | - |
+| FR-14 (kategori, lokasi) | Selesai (web + API admin; moderasi desain di task berikutnya) | `tests/Feature/Catalog/AdminCategoryTest.php`, `AdminLocationTest.php`, `tests/Feature/Shared/PanelLayoutTest.php` |
 
 ## Keputusan terkait
 

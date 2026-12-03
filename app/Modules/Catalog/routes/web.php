@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\Web\Admin\CategoryController;
+use App\Modules\Catalog\Http\Controllers\Web\Admin\LocationController;
 use App\Modules\Catalog\Http\Controllers\Web\DesignController;
 use App\Modules\Catalog\Http\Controllers\Web\PublicDesignController;
 use App\Modules\Catalog\Http\Controllers\Web\ServicePackageController;
@@ -54,4 +56,18 @@ Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek
     Route::get('/{package}/ubah', [ServicePackageController::class, 'edit'])->whereNumber('package')->name('edit');
     Route::put('/{package}', [ServicePackageController::class, 'update'])->whereNumber('package')->name('update');
     Route::delete('/{package}', [ServicePackageController::class, 'destroy'])->whereNumber('package')->name('destroy');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin')->name('catalog.admin.')->group(function () {
+    Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/kategori', [CategoryController::class, 'store'])->name('categories.store');
+    Route::get('/kategori/{category}/ubah', [CategoryController::class, 'edit'])->whereNumber('category')->name('categories.edit');
+    Route::put('/kategori/{category}', [CategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
+    Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->whereNumber('category')->name('categories.destroy');
+
+    Route::get('/lokasi', [LocationController::class, 'index'])->name('locations.index');
+    Route::post('/lokasi', [LocationController::class, 'store'])->name('locations.store');
+    Route::get('/lokasi/{location}/ubah', [LocationController::class, 'edit'])->whereNumber('location')->name('locations.edit');
+    Route::put('/lokasi/{location}', [LocationController::class, 'update'])->whereNumber('location')->name('locations.update');
+    Route::delete('/lokasi/{location}', [LocationController::class, 'destroy'])->whereNumber('location')->name('locations.destroy');
 });
