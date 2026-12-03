@@ -56,6 +56,18 @@ Kolom tambahan di luar ERD TA (keputusan P-03, K-13): `rejection_reason`, `submi
 
 `PortfolioApproved(portfolio, admin)`, `PortfolioRejected(portfolio, admin, reason)`; dipancarkan `PortfolioReviewService` setelah commit; belum ada listener.
 
+## Seeder
+
+`PortfolioSeeder` (`App\Modules\Portfolio\Database\Seeders`, dipanggil `DatabaseSeeder` setelah `ArchitectProfileSeeder`) memakai akun demo dari `AuthSeeder` dan tidak membuat akun. Idempoten per arsitek: hanya mengisi arsitek yang belum punya portofolio.
+
+| Akun | Portofolio |
+|---|---|
+| `arsitek@temanarsitek.test` | 3 `approved`, 1 `pending`, 1 `rejected` (dengan alasan) |
+| `arsitek1@temanarsitek.test` | 2 `approved` |
+| `arsitek2@temanarsitek.test` | 1 `pending` |
+
+Tiap portofolio berisi 2 sampai 4 gambar PNG gradasi (`DemoPng`, disimpan di `portfolio-images`); gambar pertama bercaption "Fasad depan". Keputusan admin demo dicatat di `reviewed_by`. Uji: `tests/Feature/Portfolio/PortfolioSeederTest.php`.
+
 ## Status FR
 
 | FR | Status | Bukti test |

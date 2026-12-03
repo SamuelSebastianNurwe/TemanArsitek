@@ -36,7 +36,9 @@
     <x-avatar :name="$name" :src="$photo" size="xl" />
     <div>
       <h1 class="page-title">{{ $name }}</h1>
-      <p><span class="badge badge--success">Terverifikasi</span></p>
+      @if ($profile->isPubliclyVisible())
+        <p><span class="badge badge--success">Terverifikasi</span></p>
+      @endif
       <p>{{ $profile->specialization }}</p>
       <p class="text-muted">{{ $profile->city }}</p>
     </div>
@@ -99,7 +101,9 @@
           <x-avatar :name="$name" :src="$photo" size="sm" />
           <div>
             <p class="public-card__title">{{ $name }}</p>
-            <span class="badge badge--success">Terverifikasi</span>
+            @if ($profile->isPubliclyVisible())
+              <span class="badge badge--success">Terverifikasi</span>
+            @endif
           </div>
         </div>
         <dl class="info-grid public-summary__info">

@@ -10,6 +10,7 @@ use App\Modules\Architect\Services\ArchitectProfileService;
 use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
+use App\Modules\Portfolio\Models\Portfolio;
 use App\Modules\Shared\Enums\UserRole;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,6 +73,14 @@ class SeederTest extends TestCase
         $this->assertNotNull($profile->photo_url);
         $this->assertSame(1, $profile->verificationLogs()->count());
         $this->assertSame(VerificationDecision::Approved, $profile->verificationLogs()->first()->decision);
+    }
+
+    public function test_database_seeder_seeds_portfolios(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(8, Portfolio::count());
+        $this->assertSame(5, Portfolio::where('status', 'approved')->count());
     }
 
     public function test_seeder_no_longer_creates_legacy_accounts(): void

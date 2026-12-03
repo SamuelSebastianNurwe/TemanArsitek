@@ -1,14 +1,14 @@
 # Peta Modul Teman Arsitek
 
-Terakhir diperbarui: Fase C (restrukturisasi modul). Aturan lengkap ada di `CLAUDE.md` §2 dan §3.
+Terakhir diperbarui: Iterasi 3 (2026-12-03). Aturan lengkap ada di `CLAUDE.md` §2 dan §3.
 
 | Modul | Pemilik | Folder | README | Namespace view | Prefiks rute web | Prefiks rute API | Tabel database |
 |---|---|---|---|---|---|---|---|
 | Shared | Bersama | `app/Modules/Shared` | [README](../app/Modules/Shared/README.md) | `shared::` | - | - | - |
 | Auth | Samuel | `app/Modules/Auth` | [README](../app/Modules/Auth/README.md) | `auth::` | `/login`, `/register`, `/logout` | `/api/register`, `/api/login`, `/api/logout`, `/api/me` | `users`, `personal_access_tokens` |
-| Architect | Samuel | `app/Modules/Architect` | [README](../app/Modules/Architect/README.md) | `architect::` | `/arsitek` | `/api/architect` | `architect_profiles`, `verification_logs` |
-| Portfolio | Samuel | `app/Modules/Portfolio` | [README](../app/Modules/Portfolio/README.md) | `portfolio::` | (belum ada) | (belum ada) | `portfolios`, `portfolio_images` |
-| AdminDashboard | Samuel | `app/Modules/AdminDashboard` | [README](../app/Modules/AdminDashboard/README.md) | `admin-dashboard::` | `/admin` | `/api/admin` | - |
+| Architect | Samuel | `app/Modules/Architect` | [README](../app/Modules/Architect/README.md) | `architect::` | `/arsitek` (profil saya, daftar dan profil publik, pratinjau `/arsitek/halaman-publik`) | `/api/architect`, `/api/v1/architect` (publik) | `architect_profiles`, `verification_logs` |
+| Portfolio | Samuel | `app/Modules/Portfolio` | [README](../app/Modules/Portfolio/README.md) | `portfolio::` | `/arsitek/portofolio`, `/portofolio` (publik) | `/api/v1/portfolio` | `portfolios`, `portfolio_images` |
+| AdminDashboard | Samuel | `app/Modules/AdminDashboard` | [README](../app/Modules/AdminDashboard/README.md) | `admin-dashboard::` | `/admin` (dashboard, `/admin/portofolio`) | `/api/admin`, `/api/v1/admin-dashboard` | - |
 | Catalog | Sandro | `app/Modules/Catalog` | [README](../app/Modules/Catalog/README.md) | `catalog::` | `/`, `/gallery`, `/rumah`, `/denah`, `/desaininterior`, `/tentangkami` | `/api/v1/catalog` (rencana) | `locations`, `categories`, `designs`, `design_images`, `services` |
 | Search | Sandro | `app/Modules/Search` | [README](../app/Modules/Search/README.md) | `search::` | (belum ada) | `/api/v1/search` (rencana) | - |
 | Consultation | Sandro | `app/Modules/Consultation` | [README](../app/Modules/Consultation/README.md) | `consultation::` | (belum ada) | `/api/v1/consultation` (rencana) | `consultations`, `consultation_messages` |
@@ -42,6 +42,8 @@ Namespace factory dan seeder modul dipetakan eksplisit di `composer.json` (huruf
 `database/seeders/DatabaseSeeder.php` hanya memanggil seeder modul dengan urutan `CLAUDE.md` §3a:
 
 Auth, Architect, Catalog, Portfolio, Consultation, Engagement, Booking, Payment, ProjectProgress.
+
+Saat ini `DatabaseSeeder` memanggil `AuthSeeder`, `ArchitectProfileSeeder`, dan `PortfolioSeeder`; posisi Catalog dibiarkan untuk Sandro (antara Architect dan Portfolio).
 
 1. Buat seeder di `app/Modules/<Modul>/database/seeders/` (pastikan psr-4 sudah ada, lihat resep di atas).
 2. Tambahkan `use` dan masukkan kelasnya ke array `$this->call([...])` **pada posisi yang sesuai urutan di atas**, bukan di akhir daftar begitu saja.

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Modules\Architect\Database\Seeders\ArchitectProfileSeeder;
 use App\Modules\Auth\Database\Seeders\AuthSeeder;
+use App\Modules\Portfolio\Database\Seeders\PortfolioSeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -16,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AuthSeeder::class,
             ArchitectProfileSeeder::class,
+            PortfolioSeeder::class,
         ]);
     }
 }

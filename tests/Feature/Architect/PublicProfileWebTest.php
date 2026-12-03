@@ -189,6 +189,15 @@ class PublicProfileWebTest extends TestCase
             ->assertDontSee('Karya Belum Tinjau');
     }
 
+    public function test_preview_hides_verified_badge_for_unverified_owner(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)->get('/arsitek/halaman-publik')
+            ->assertOk()
+            ->assertDontSee('Terverifikasi');
+    }
+
     public function test_preview_for_visible_owner_shows_visitor_banner(): void
     {
         $profile = $this->visible('Pemilik Publik');

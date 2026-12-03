@@ -194,7 +194,7 @@ Alur paket proyek:
 
 **Alasan:** Restrukturisasi harus bebas perubahan perilaku agar mudah di-review dan diverifikasi dengan jumlah test yang sama. Penggantian nama dipisah supaya penyebab kegagalan mudah dilacak.
 
-**Catatan untuk tim:** Slot menu "Segera hadir" di `partials/admin-sidebar` dan `layouts/architect` saat ini memakai nama rute lama (`admin.orders`, `admin.payments`, `admin.service-packages`, `admin.reports`, `architect.portfolios`, `architect.public-preview`). Saat Sandro/Azra membuat rute baru dengan konvensi, nama di slot itu diperbarui di PR yang sama (perubahan `Shared`, perlu review ketiganya).
+**Catatan untuk tim:** Slot menu "Segera hadir" di `partials/admin-sidebar` dan `layouts/architect` untuk `admin.orders`, `admin.payments`, `admin.service-packages`, dan `admin.reports` masih memakai nama rute lama; saat Sandro/Azra membuat rute baru dengan konvensi, nama di slot itu diperbarui di PR yang sama (perubahan `Shared`, perlu review ketiganya). Slot `architect.portfolios` dan `architect.public-preview` sudah diganti oleh rute nyata `portfolio.index` dan `architect.public.preview` pada iterasi 3 (K-13).
 
 ---
 
@@ -225,7 +225,7 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 ## K-09 · Kolom lama `users` dan Sanctum (audit D9, C12, C13)
 
 - **Tanggal:** 2026-12-03
-- **Status:** Final (tabel `users` milik Samuel)
+- **Status:** Final (tabel `users` milik Samuel). Migrasi: **Siap dijalankan (migrasi dibuat; dijalankan Samuel)**: `app/Modules/Auth/database/migrations/2026_12_03_100000_drop_legacy_profile_columns_from_users.php`
 - **Diputuskan oleh:** Samuel
 
 **Keputusan:**
@@ -295,3 +295,39 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 1. Setiap modul dikerjakan dalam iterasi tersendiri dengan rencana di `docs/plans/`, commit bertag modul (`[Booking] ...`), dan README modul + `docs/testing/<Modul>.md` diisi agar pemilik bisa memakainya untuk laporan.
 2. Batas antarmodul (§3) tetap berlaku: tulis lewat Service pemilik, status lintas modul lewat event.
 3. Pekerjaan masuk `main` hanya lewat PR yang di-review pemilik modul.
+
+---
+
+## K-13 · Iterasi 3: portofolio, profil publik arsitek, dan dashboard admin
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final (modul milik Samuel: `Portfolio`, `Architect`, `AdminDashboard`). Perubahan `Shared` (layout publik, menu arsitek, `DemoPng`, sidebar admin) menunggu review Sandro dan Azra di PR `samuel` ke `main`.
+- **Diputuskan oleh:** Samuel (rencana `docs/plans/2026-12-03-iterasi3-portofolio-profil-publik-admin.md`)
+
+**Keputusan perencana:**
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| P-01 | Arsitek berperan `architect` dan akun aktif boleh menambah portofolio, apa pun status verifikasinya. Portofolio tampil publik jika `approved` **dan** arsiteknya `publiclyVisible()`. | UC-07 hanya mensyaratkan login sebagai arsitek; pratinjau menampilkan arsitek Draft yang sudah punya portofolio; admin meninjau profil dan portofolio sebelum verifikasi. |
+| P-02 | Portofolio bisa diubah atau dihapus pada status apa pun. Setiap perubahan (data atau gambar) mengembalikan status ke `pending`, mengosongkan `rejection_reason`, `reviewed_at`, `reviewed_by`, dan mengisi ulang `submitted_at`. | Sama dengan aturan profil. Konten publik selalu konten yang sudah ditinjau. |
+| P-03 | Alasan penolakan disimpan di `portfolios.rejection_reason` (+ `reviewed_at`, `reviewed_by`, `submitted_at`), bukan tabel log. | ERD TA (Tabel 3.13) tidak punya log portofolio; hanya alasan terakhir yang ditampilkan. |
+| P-04 | Nama kolom mengikuti ERD TA: `portfolios.architect_id` (FK `architect_profiles.id`), `portfolio_images.image_url` (path relatif disk `public`), `caption`, `sort_order`. | Konsisten dengan TA dan tabel Samuel yang sudah ada. |
+| P-05 | `building_type` memakai enum PHP `BuildingType` (6 nilai) yang disimpan sebagai `string(80)`, bukan enum DB. Deskripsi opsional. | Nilai baru tidak butuh migrasi. |
+| P-06 | Gambar minimal 1, maksimal `portfolio.max_images` (10). Gambar dengan `sort_order` terkecil menjadi sampul. Ubah = pertahankan gambar lama, hapus yang dicentang (`remove_image_ids[]`), tambah gambar baru di akhir. Tanpa pengurutan ulang. | YAGNI. |
+| P-07 | Hanya portofolio `pending` yang bisa diputuskan admin, dengan `lockForUpdate` seperti `VerificationService`. Admin boleh menyetujui portofolio arsitek yang belum terverifikasi. | Mencegah keputusan ganda; publikasi tetap dijaga P-01. |
+| P-08 | Moderasi admin: daftar (tab + cari), halaman tinjau, Setujui atau Tolak (modal alasan). Tanpa tombol setujui langsung di daftar. | Admin melihat semua gambar sebelum memutuskan. |
+| P-09 | Rute baru bernama `<modul-kebab>.<sumber>.<aksi>`; API `/api/v1/<modul-kebab>/...` tanpa nama rute. `admin.dashboard` tetap; placeholder `admin.portfolios` diganti `admin-dashboard.portfolios.index` (URI `/admin/portofolio`). | K-07.1-2. |
+| P-10 | Penggantian nama rute lama Samuel (K-07.3) ditunda ke iterasi terpisah. | Memisahkan penyebab kegagalan. |
+| P-11 | Profil publik: daftar `/arsitek`, profil `/arsitek/{id}`, detail portofolio `/portofolio/{id}`, pratinjau milik sendiri `/arsitek/halaman-publik`. Tanpa cari/filter/urut (milik Sandro). Urutan daftar: portofolio disetujui terbanyak, lalu nama. | `docs/ui-profil-arsitek.md`. |
+| P-12 | Galeri publik memakai CSS `scroll-snap`, tanpa JavaScript carousel. | Tanpa dependensi baru. |
+| P-13 | Titik perluasan profil publik = kontrak `Architect\Contracts\PublicProfileSlots` (slot `layanan-harga`, `ulasan`, `profil-aksi`, `kartu-harga`), bukan `@stack`. `profil-aksi` kosong = tombol nonaktif "Segera hadir"; slot lain kosong = bagian disembunyikan. | `@stack` tidak bisa diisi modul lain yang tidak ikut dirender; Catalog cukup mendaftar view di provider-nya. |
+| P-14 | Telepon arsitek tampil di profil publik web hanya untuk pengguna yang sudah masuk; API publik tidak pernah mengirim `phone`. | Privasi. |
+| P-15 | Dashboard: kartu ringkasan, grafik batang CSS pendaftaran 6 bulan (`admin_dashboard.registration_months`), arsitek per status, antrean gabungan (arsitek dan portofolio menunggu, terlama dulu, maks `admin_dashboard.queue_limit` = 6). Tanpa library grafik. | Gambar 3.18; tanpa dependensi baru. |
+| P-16 | Generator PNG demo dipindah ke `Shared\Support\DemoPng`; layout publik baru `shared::layouts.public`. Keduanya perubahan `Shared`. | DRY; halaman publik butuh token panel tanpa bentrok dengan `style/style.css` lama. |
+| P-17 | `docs/testing/<Modul>.md` dibuat untuk `Portfolio`, `AdminDashboard`, `Architect` (baris FR iterasi ini saja); FR-01 sampai FR-09 tidak di-backfill. | DoD berlaku per FR yang dikerjakan. |
+
+**Keputusan pengendali saat implementasi (mengubah perilaku dari rencana):**
+1. **Unggahan melebihi `post_max_size`:** ditolak `ValidatePostSize` (413) sebelum sesi dimulai, sehingga pesan galat yang di-flash tidak akan tersimpan. Web menampilkan halaman 413 berbahasa Indonesia dengan tautan kembali; API menjawab JSON 413.
+2. **Menu mobile halaman publik:** nav berbasis CSS saja (melipat ke bawah) di `public.css`, tanpa mengubah `panel.js` (terikat ke shell admin). Tidak ada tombol hamburger di halaman publik.
+
+**Catatan untuk tim:** Sandro mengisi profil publik lewat `PublicProfileSlots`; Azra memakai event `ArchitectVerified` dan `PortfolioApproved` serta `ArchitectProfile::publiclyVisible()`. Detail di `docs/PANDUAN-TIM.md`.
