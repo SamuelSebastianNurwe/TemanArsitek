@@ -640,9 +640,17 @@ body.panel {
 }
 
 .data-table td {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
   padding: 0;
   min-width: 0;
+}
+
+.data-table td.cell-primary,
+.data-table td.cell-action {
+  display: block;
 }
 
 .data-table td[data-label]:not(.cell-primary):not(.cell-action)::before {
@@ -946,7 +954,8 @@ body.panel {
 .admin-nav__link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  white-space: nowrap;
   min-height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-md);
@@ -979,11 +988,12 @@ body.panel {
 
 .soon-tag {
   margin-left: auto;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 6px;
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
+  line-height: 1.4;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1207,6 +1217,7 @@ body.panel {
 .page-head {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -1220,6 +1231,33 @@ body.panel {
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'photo'
+    'data'
+    'steps';
+  gap: 20px;
+  align-items: start;
+}
+
+.profile-layout__photo {
+  grid-area: photo;
+}
+
+.profile-layout__data {
+  grid-area: data;
+}
+
+.profile-layout__steps {
+  grid-area: steps;
+}
+
+.profile-layout .card + .card {
+  margin-top: 0;
 }
 
 .profile-photo {
@@ -1779,6 +1817,13 @@ body.panel {
 
   .two-col--aside-right {
     grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .profile-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas:
+      'photo data'
+      'steps data';
   }
 
   .auth-shell {

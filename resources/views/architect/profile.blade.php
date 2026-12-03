@@ -67,9 +67,8 @@
       <fieldset class="fieldset-reset" @disabled(! $canEdit)>
         <legend class="sr-only">Data profil arsitek</legend>
 
-        <div class="two-col">
-          <div class="page-stack">
-            <section class="card profile-photo" aria-labelledby="photo-title">
+        <div class="profile-layout">
+            <section class="card profile-photo profile-layout__photo" aria-labelledby="photo-title">
               <h2 id="photo-title" class="sr-only">Foto profil</h2>
               <x-avatar :name="$profile->user->name" :src="$profile->photoPublicUrl()" size="xl" />
               @if ($canEdit)
@@ -83,10 +82,7 @@
               <x-form.error name="photo" />
             </section>
 
-            @include('architect.partials.verification-steps')
-          </div>
-
-          <section class="card" aria-labelledby="data-title">
+          <section class="card profile-layout__data" aria-labelledby="data-title">
             <h2 id="data-title" class="section-title" style="margin-bottom: 20px">Data Profil</h2>
 
             <div class="form-grid">
@@ -118,6 +114,10 @@
               </div>
             @endif
           </section>
+
+          <div class="profile-layout__steps">
+            @include('architect.partials.verification-steps')
+          </div>
         </div>
       </fieldset>
     </form>
