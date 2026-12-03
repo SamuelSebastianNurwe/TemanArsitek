@@ -8,6 +8,17 @@ Katalog desain, layanan, rentang harga, kategori, dan lokasi. Iterasi 4 sedang d
 
 ## Rute
 
+Web arsitek (`auth`, `role:architect`, controller `DesignController`):
+
+| Nama | Method & URI | Isi |
+|---|---|---|
+| `catalog.designs.index` | GET `/arsitek/desain` | Desain Saya, tab status (`?status=draft`, `published`, `hidden`) |
+| `catalog.designs.create` / `.store` | GET `/arsitek/desain/tambah`, POST `/arsitek/desain` | Tambah desain + foto |
+| `catalog.designs.edit` / `.update` | GET `/arsitek/desain/{design}/ubah`, PUT `/arsitek/desain/{design}` | Ubah; status desain `hidden` tidak bisa diubah arsitek |
+| `catalog.designs.destroy` | DELETE `/arsitek/desain/{design}` | Hapus beserta berkas foto |
+
+Input harga menerima "Rp 150.000.000" atau "150.000.000": trait `Http\Requests\Concerns\NormalizesRupiah` (helper publik, dipakai juga paket layanan dan pencarian) membuang karakter non-digit di `prepareForValidation()`.
+
 Web (halaman statis lama): `home` GET `/`, `gallery` GET `/gallery`, `rumah`, `denah`, `desaininterior`, `tentangkami`.
 
 API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]}`):
@@ -59,7 +70,7 @@ Tidak ada yang ditetapkan.
 |---|---|---|
 | FR-07 Detail desain + galeri + rentang harga | Belum | - |
 | FR-08 (layanan & harga di profil arsitek) | Belum | - |
-| FR-12 (desain, layanan, harga oleh arsitek) | Belum | - |
+| FR-12 (desain, layanan, harga oleh arsitek) | Sebagian: desain Selesai (web); layanan & harga belum | `tests/Feature/Catalog/DesignWebTest.php` |
 | FR-14 (kategori, lokasi) | Belum | - |
 
 ## Keputusan terkait

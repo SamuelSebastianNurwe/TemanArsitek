@@ -77,6 +77,16 @@ class ProfileWebTest extends TestCase
             ->assertDontSee('Nama studio');
     }
 
+    public function test_architect_menu_lists_catalog_pages(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)->get('/arsitek/profil')
+            ->assertOk()
+            ->assertSee(route('catalog.designs.index'))
+            ->assertSee('Desain Saya');
+    }
+
     public function test_pending_profile_is_read_only(): void
     {
         $profile = ArchitectProfile::factory()->pending()->create();

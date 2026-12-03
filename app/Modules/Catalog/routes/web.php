@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\Web\DesignController;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -31,3 +33,12 @@ Route::get('/denah', function () {
 Route::get('/tentangkami', function () {
     return view('catalog::tentangkami');
 })->name('tentangkami');
+
+Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/desain')->name('catalog.designs.')->group(function () {
+    Route::get('/', [DesignController::class, 'index'])->name('index');
+    Route::get('/tambah', [DesignController::class, 'create'])->name('create');
+    Route::post('/', [DesignController::class, 'store'])->name('store');
+    Route::get('/{design}/ubah', [DesignController::class, 'edit'])->whereNumber('design')->name('edit');
+    Route::put('/{design}', [DesignController::class, 'update'])->whereNumber('design')->name('update');
+    Route::delete('/{design}', [DesignController::class, 'destroy'])->whereNumber('design')->name('destroy');
+});
