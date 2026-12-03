@@ -68,18 +68,16 @@ body.panel {
   -webkit-font-smoothing: antialiased;
 }
 
-.panel h1,
-.panel h2,
-.panel h3,
-.panel p {
+/* Reset memakai :where() (spesifisitas 0) supaya kelas komponen tetap menang. */
+:where(.panel) :where(h1, h2, h3, p) {
   margin: 0;
 }
 
-.panel a {
+:where(.panel) a {
   color: var(--color-primary);
 }
 
-.panel img {
+:where(.panel) img {
   max-width: 100%;
   display: block;
 }
@@ -1424,215 +1422,6 @@ body.panel {
 }
 
 /* ============================================================
- * Halaman masuk & daftar
- * ============================================================ */
-
-.auth-shell {
-  display: grid;
-  min-height: 100vh;
-  grid-template-columns: 1fr;
-}
-
-.auth-hero {
-  display: none;
-  position: relative;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 48px 56px;
-  color: #fff;
-  background: linear-gradient(160deg, #14532d 0%, #166534 45%, #15803d 100%);
-  overflow: hidden;
-}
-
-.auth-hero::after {
-  content: '';
-  position: absolute;
-  right: -120px;
-  bottom: -120px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.auth-hero .brand {
-  color: #fff !important;
-}
-
-.auth-hero .brand__mark {
-  background: #fff;
-  color: var(--color-primary);
-}
-
-.auth-hero__title {
-  font-size: 38px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.auth-hero__text {
-  margin-top: 16px;
-  max-width: 420px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.auth-hero__points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.auth-hero__points li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14.5px;
-}
-
-.auth-hero__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.auth-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 32px 20px;
-  background: var(--color-surface);
-}
-
-.auth-main .brand {
-  margin-bottom: 32px;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-.auth-title {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.auth-subtitle {
-  margin: 8px 0 24px;
-  color: var(--color-text-muted);
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.auth-switch {
-  margin-top: 20px;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.auth-switch a {
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.auth-switch a:hover {
-  text-decoration: underline;
-}
-
-.auth-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 20px;
-  font-size: 13.5px;
-  color: var(--color-text-muted) !important;
-  text-decoration: none;
-}
-
-.auth-back:hover {
-  color: var(--color-primary) !important;
-}
-
-.role-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.role-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 120px;
-  padding: 16px;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  cursor: pointer;
-  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
-}
-
-.role-card:hover {
-  border-color: #cbd5e1;
-}
-
-.role-card input {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--color-primary);
-}
-
-.role-card .icon {
-  color: var(--color-text-muted);
-}
-
-.role-card__title {
-  font-weight: 650;
-}
-
-.role-card__desc {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-
-.role-card:has(input:checked) {
-  border-color: var(--color-primary);
-  background: #f0fdf4;
-}
-
-.role-card:has(input:checked) .icon {
-  color: var(--color-primary);
-}
-
-.role-card:has(input:focus-visible) {
-  outline: 3px solid var(--color-primary-ring);
-  outline-offset: 2px;
-}
-
-/* ============================================================
  * Breakpoint
  * ============================================================ */
 
@@ -1689,9 +1478,6 @@ body.panel {
     display: block;
   }
 
-  .auth-main {
-    padding: 48px 32px;
-  }
 }
 
 @media (min-width: 768px) {
@@ -1824,18 +1610,6 @@ body.panel {
     grid-template-areas:
       'photo data'
       'steps data';
-  }
-
-  .auth-shell {
-    grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
-  }
-
-  .auth-hero {
-    display: flex;
-  }
-
-  .auth-main .brand {
-    display: none;
   }
 
   .page-title {

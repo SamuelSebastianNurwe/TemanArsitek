@@ -27,6 +27,18 @@ enum UserRole: string
         return [self::Client, self::Architect];
     }
 
+    /**
+     * Penjelasan singkat pada kartu pilihan peran di halaman daftar.
+     */
+    public function registrationHint(): string
+    {
+        return match ($this) {
+            self::Client => 'Saya mencari arsitek untuk proyek saya',
+            self::Architect => 'Saya ingin menampilkan profil & karya',
+            self::Admin => '',
+        };
+    }
+
     public function homeRoute(): string
     {
         return match ($this) {
