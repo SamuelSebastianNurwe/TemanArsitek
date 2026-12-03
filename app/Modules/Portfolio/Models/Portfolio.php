@@ -7,7 +7,9 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Portfolio\Database\Factories\PortfolioFactory;
 use App\Modules\Portfolio\Enums\BuildingType;
 use App\Modules\Portfolio\Enums\PortfolioStatus;
+use App\Modules\Portfolio\Policies\PortfolioPolicy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[UseFactory(PortfolioFactory::class)]
+#[UsePolicy(PortfolioPolicy::class)]
 class Portfolio extends Model
 {
     /** @use HasFactory<PortfolioFactory> */
