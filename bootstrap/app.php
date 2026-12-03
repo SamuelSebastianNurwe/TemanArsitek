@@ -28,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureAccountIsActive::class,
         ]);
 
+        // Akun yang dinonaktifkan admin langsung keluar di halaman web mana pun.
+        $middleware->web(append: [EnsureAccountIsActive::class]);
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->role->homeRoute()));
     })
