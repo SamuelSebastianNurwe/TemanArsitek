@@ -32,6 +32,22 @@ class PublicLayoutTest extends TestCase
         $this->assertStringContainsString('Keluar', $html);
     }
 
+    public function test_client_menu_links(): void
+    {
+        $this->actingAs(User::factory()->client()->create());
+        $html = view('shared::layouts.public')->render();
+
+        $this->assertStringContainsString('Konsultasi Saya', $html);
+        $this->assertStringContainsString(route('consultation.client.index'), $html);
+
+        auth()->logout();
+        $guestHtml = view('shared::layouts.public')->render();
+        $this->assertStringNotContainsString('Konsultasi Saya', $guestHtml);
+
+        $this->actingAs(User::factory()->architect()->create());
+        $this->assertStringNotContainsString('Konsultasi Saya', view('shared::layouts.public')->render());
+    }
+
     public function test_client_has_no_dashboard_link(): void
     {
         $this->actingAs(User::factory()->client()->create());

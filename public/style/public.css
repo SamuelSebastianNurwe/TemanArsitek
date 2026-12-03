@@ -5,6 +5,11 @@
 
 /* ---------- Topbar publik ---------- */
 
+.public .topbar__user {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .public .topbar__user-name {
   display: none;
 }

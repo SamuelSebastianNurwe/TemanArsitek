@@ -15,6 +15,10 @@
         ['Tentang Kami', 'tentangkami'],
     ];
     $currentUser = auth()->user();
+    $clientMenu = [
+        ['Konsultasi Saya', 'consultation.client.index'],
+        ['Favorit Saya', 'engagement.favorites.index'],
+    ];
   @endphp
 
   <header class="topbar">
@@ -35,6 +39,14 @@
 
       <div class="topbar__user">
         @if ($currentUser)
+          @if ($currentUser->role === \App\Modules\Shared\Enums\UserRole::Client)
+            @foreach ($clientMenu as [$label, $routeName])
+              @if (Route::has($routeName))
+                @php $isActive = request()->routeIs($routeName); @endphp
+                <a href="{{ route($routeName) }}" @class(['topnav__link', 'is-active' => $isActive]) @if ($isActive) aria-current="page" @endif>{{ $label }}</a>
+              @endif
+            @endforeach
+          @endif
           <span class="topbar__user-name">{{ $currentUser->name }}</span>
           @unless ($currentUser->role === \App\Modules\Shared\Enums\UserRole::Client)
             <a href="{{ route($currentUser->role->homeRoute()) }}" class="btn btn-secondary btn-sm">Dasbor</a>

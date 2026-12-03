@@ -278,6 +278,11 @@ body.panel {
   color: var(--color-neutral);
 }
 
+.badge--info {
+  background: var(--color-surface-muted);
+  color: var(--color-text-label);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
