@@ -55,4 +55,16 @@ class SearchApiTest extends TestCase
         );
         $this->assertStringNotContainsString('hidden_reason', $response->getContent());
     }
+
+    public function test_architects_endpoint(): void
+    {
+        ArchitectProfile::factory()->verified()->count(2)->create();
+        ArchitectProfile::factory()->create();
+
+        $this->getJson('/api/v1/search/architects')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('message', 'OK')
+            ->assertJsonMissingPath('data.0.phone');
+    }
 }
