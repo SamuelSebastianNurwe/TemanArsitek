@@ -1,0 +1,22 @@
+CARA MEMASUKKAN KE FIGMA
+========================
+1. Buka file Figma kamu (Teman Arsitek - Wireframe & Prototype).
+2. Seret (drag & drop) file .svg dari folder ini ke kanvas Figma.
+   Bisa beberapa file sekaligus. Atau: menu Figma > File > Place image / Import.
+3. Setiap layar masuk sebagai satu frame berisi layer yang bisa diedit:
+   teks (font Inter), kotak, garis, ikon, dan warna.
+4. Saran susunan halaman di Figma:
+   - Halaman "Prototype (Hi-fi)"  -> isi folder 1-Prototype-HiFi
+   - Halaman "Wireframe (Lo-fi)"  -> isi folder 2-Wireframe-LoFi
+5. Untuk prototype yang bisa diklik di Figma: buka tab "Prototype",
+   lalu tarik panah dari tombol/kartu ke layar tujuan.
+   (Versi yang sudah bisa diklik ada di file TemanArsitek-Prototype.html.)
+
+Catatan:
+- Font memakai Inter (bawaan Figma). Kalau mau Plus Jakarta Sans,
+  pilih semua teks lalu ganti font-nya.
+- Foto masih berupa kotak gradasi pengganti gambar.
+- Kotak ungu putus-putus = slot fitur anggota lain (Sandro/Azra).
+
+Kode layar: A = autentikasi, P = publik, R = arsitek, D = admin, M = mobile,
+huruf "b" = keadaan khusus (login gagal, validasi gagal, modal tolak).
