@@ -1810,3 +1810,10 @@ body.panel {
 .page-flash {
   margin-bottom: 20px;
 }
+
+.fieldset-reset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

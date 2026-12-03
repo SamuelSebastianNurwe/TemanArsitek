@@ -42,7 +42,8 @@ class RoleAccessTest extends TestCase
     {
         $architect = User::factory()->architect()->create();
 
-        $this->actingAs($architect)->get('/arsitek/dasbor')->assertOk()->assertSee($architect->name);
+        $this->actingAs($architect)->get('/arsitek/dasbor')->assertRedirect('/arsitek/profil');
+        $this->actingAs($architect)->get('/arsitek/profil')->assertOk()->assertSee($architect->name);
         $this->actingAs(User::factory()->client()->create())->get('/arsitek/dasbor')->assertForbidden();
         $this->actingAs(User::factory()->admin()->create())->get('/arsitek/dasbor')->assertForbidden();
     }

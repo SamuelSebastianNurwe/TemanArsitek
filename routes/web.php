@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Web\Architect\ProfileController as ArchitectProfileController;
 use App\Http\Controllers\Web\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +54,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
     });
 
-    Route::middleware('role:'.UserRole::Architect->value)->group(function () {
-        Route::view('/arsitek/dasbor', 'arsitek.dashboard')->name('architect.dashboard');
+    Route::middleware('role:'.UserRole::Architect->value)->prefix('arsitek')->name('architect.')->group(function () {
+        // Tidak ada dasbor terpisah: nama route dipertahankan (kontrak iterasi 1) dan diarahkan ke Profil Saya.
+        Route::redirect('/dasbor', '/arsitek/profil')->name('dashboard');
+        Route::get('/profil', [ArchitectProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [ArchitectProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profil/ajukan', [ArchitectProfileController::class, 'submit'])->name('profile.submit');
     });
 });
