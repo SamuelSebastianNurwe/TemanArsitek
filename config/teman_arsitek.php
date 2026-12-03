@@ -6,10 +6,14 @@ return [
         'register_max_attempts' => 10,
     ],
 
+    // Akun demo tetap yang sama untuk seluruh tim (CLAUDE.md §3a, K-06).
+    'demo' => [
+        'password' => 'password123',
+    ],
+
     'admin' => [
         'name' => 'Admin',
-        'email' => env('ADMIN_EMAIL', 'admin@example.com'),
-        'password' => env('ADMIN_PASSWORD', 'password'),
+        'email' => 'admin@temanarsitek.test',
     ],
 
     // Bahasa nama bulan/hari di tampilan (NFR-05).

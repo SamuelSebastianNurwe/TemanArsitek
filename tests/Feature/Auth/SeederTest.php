@@ -38,10 +38,47 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, User::where('role', UserRole::Admin)->count());
-        $this->assertSame(6, User::where('role', UserRole::Architect)->count());
+        $this->assertSame(7, User::where('role', UserRole::Architect)->count());
         $this->assertSame(7, User::where('role', UserRole::Client)->count());
         $this->assertSame(2, User::where('status', UserStatus::Inactive)->count());
-        $this->assertTrue(Hash::check('password', User::where('email', 'klien1@temanarsitek.test')->value('password')));
+        $this->assertTrue(Hash::check('password123', User::where('email', 'klien1@temanarsitek.test')->value('password')));
+    }
+
+    public function test_seeder_creates_standard_demo_accounts(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $expected = [
+            'admin@temanarsitek.test' => UserRole::Admin,
+            'arsitek@temanarsitek.test' => UserRole::Architect,
+            'klien@temanarsitek.test' => UserRole::Client,
+        ];
+        foreach ($expected as $email => $role) {
+            $user = User::where('email', $email)->firstOrFail();
+            $this->assertSame($role, $user->role, $email);
+            $this->assertSame(UserStatus::Active, $user->status, $email);
+            $this->assertTrue(Hash::check('password123', $user->password), $email);
+        }
+    }
+
+    public function test_standard_architect_is_verified_and_complete(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $profile = $this->profileOf('arsitek@temanarsitek.test');
+
+        $this->assertSame(VerificationStatus::Verified, $profile->verification_status);
+        $this->assertSame([], app(ArchitectProfileService::class)->missingRequiredFields($profile->load('user')));
+        $this->assertNotNull($profile->photo_url);
+        $this->assertSame(1, $profile->verificationLogs()->count());
+        $this->assertSame(VerificationDecision::Approved, $profile->verificationLogs()->first()->decision);
+    }
+
+    public function test_seeder_no_longer_creates_legacy_accounts(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertFalse(User::whereIn('email', ['admin@example.com', 'test@example.com'])->exists());
     }
 
     public function test_admin_seeder_promotes_existing_account_without_changing_password(): void
@@ -115,6 +152,6 @@ class SeederTest extends TestCase
         $this->assertSame($logs, VerificationLog::count());
         $this->assertSame($files, count(Storage::disk('public')->allFiles()));
         $this->assertSame('Diisi manual', $this->profileOf('arsitek5@temanarsitek.test')->city);
-        $this->assertSame(6, ArchitectProfile::count());
+        $this->assertSame(7, ArchitectProfile::count());
     }
 }

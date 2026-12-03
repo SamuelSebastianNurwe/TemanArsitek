@@ -27,6 +27,13 @@ class ArchitectProfileSeeder extends Seeder
      * @var array<string, array{0: VerificationStatus, 1: string, 2: array<string, mixed>, 3?: string}>
      */
     private const DEMO_PROFILES = [
+        'arsitek@temanarsitek.test' => [VerificationStatus::Verified, self::COMPLETE, [
+            'specialization' => 'Rumah tinggal dan renovasi',
+            'city' => 'Bandung',
+            'experience_years' => 10,
+            'phone' => '0812-3456-7890',
+            'bio' => 'Akun arsitek standar tim untuk demo dan pengembangan modul lain. Berpengalaman merancang rumah tinggal, renovasi, dan interior.',
+        ]],
         'arsitek1@temanarsitek.test' => [VerificationStatus::Verified, self::COMPLETE, [
             'specialization' => 'Rumah modern tropis',
             'city' => 'Bandung',

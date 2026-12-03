@@ -19,7 +19,7 @@ class AdminUserSeeder extends Seeder
             $admin = new User([
                 'name' => config('teman_arsitek.admin.name'),
                 'email' => $email,
-                'password' => Hash::make(config('teman_arsitek.admin.password')),
+                'password' => Hash::make(config('teman_arsitek.demo.password')),
             ]);
         }
 
