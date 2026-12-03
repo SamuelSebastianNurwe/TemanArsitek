@@ -280,3 +280,18 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 | `T_MELIHAT` | tidak dibuat sekarang; jika Sandro butuh statistik "jumlah tampilan" dasbor arsitek, didaftarkan dulu di CLAUDE.md §3a | Sandro |
 
 **Alasan:** Satu konvensi untuk satu database bersama. ERD lama berasal dari kode lain dan bertentangan dengan K-01 sampai K-05 (portofolio berharga, pembayaran tanpa tahap, tanpa lokasi/kategori).
+
+---
+
+## K-12 · Pengerjaan modul Sandro dan Azra oleh Samuel (CLAUDE.md §1, §3.4)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Disetujui
+- **Diputuskan oleh:** Samuel, dengan izin Sandro dan Azra (menurut Samuel)
+
+**Keputusan:** Untuk menyelesaikan platform sampai semua fitur dapat dijalankan, Samuel (dibantu Claude Code) mengerjakan juga modul milik Sandro (`Catalog`, `Search`, `Consultation`, `Engagement`) dan Azra (`Booking`, `Payment`, `ProjectProgress`). Kepemilikan modul **tidak berubah**: Sandro dan Azra tetap pemilik dan penanggung jawab modulnya untuk TA, me-review PR yang menyentuh modulnya (CODEOWNERS), dan boleh mengubah apa pun di dalamnya.
+
+**Aturan pelaksanaan:**
+1. Setiap modul dikerjakan dalam iterasi tersendiri dengan rencana di `docs/plans/`, commit bertag modul (`[Booking] ...`), dan README modul + `docs/testing/<Modul>.md` diisi agar pemilik bisa memakainya untuk laporan.
+2. Batas antarmodul (§3) tetap berlaku: tulis lewat Service pemilik, status lintas modul lewat event.
+3. Pekerjaan masuk `main` hanya lewat PR yang di-review pemilik modul.
