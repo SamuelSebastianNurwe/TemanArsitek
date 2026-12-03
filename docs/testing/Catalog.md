@@ -1,6 +1,6 @@
 # Uji Black Box: Modul Catalog
 
-Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis (`tests/Feature/Catalog/DesignWebTest.php`).
+Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis (`tests/Feature/Catalog/DesignWebTest.php`, `DesignApiTest.php`).
 
 | ID | FR | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|---|
@@ -13,3 +13,6 @@ Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis 
 | CT-07 | FR-12 | Arsitek lain ditolak | Arsitek B membuka ubah, mengirim ubah, dan hapus milik arsitek A | Desain milik A | 403, data A utuh | Sesuai (otomatis: `DesignWebTest::test_other_architect_gets_403`) | Lulus |
 | CT-08 | FR-12 | Tamu, klien, admin ditolak | Tamu membuka `/arsitek/desain`; klien dan admin membukanya | Tanpa sesi; akun klien; akun admin | Tamu diarahkan ke masuk; klien dan admin 403 | Sesuai (otomatis: `DesignWebTest::test_guest_redirected_to_login`, `test_client_and_admin_get_403`) | Lulus |
 | CT-09 | FR-12 | Tampilan Desain Saya dan form pada lebar 360 px | Buka Desain Saya dan form Tambah Desain di peramban lebar 360 px | Akun arsitek | Tata letak tidak terpotong, tombol terjangkau | - | Menunggu cek manual |
+| CT-10 | FR-12 | API tambah desain berhasil | POST `/api/v1/catalog/designs` multipart dengan token arsitek | Judul, kategori valid, harga "Rp 5.000.000"/"15.000.000", 2 foto JPG, status terbit | 201, pesan "Desain disimpan.", data berisi harga 5000000/15000000 dan 2 foto | Sesuai (otomatis: `DesignApiTest::test_store_returns_201_with_images`) | Lulus |
+| CT-11 | FR-12 | API validasi gagal | POST dengan harga maksimum lebih kecil dari minimum | `price_min` 20.000.000, `price_max` 10.000.000 | 422, galat "Harga maksimum tidak boleh lebih kecil dari harga minimum.", tidak ada data tersimpan | Sesuai (otomatis: `DesignApiTest::test_store_validation_422_in_indonesian`) | Lulus |
+| CT-12 | FR-12 | API tanpa token dan peran/pemilik salah | Akses `/api/v1/catalog/designs` tanpa token; dengan token klien, admin, dan arsitek lain | Tanpa token; akun klien, admin; arsitek B atas desain arsitek A | 401 tanpa token; 403 untuk klien, admin, dan arsitek lain; data utuh | Sesuai (otomatis: `DesignApiTest::test_401_without_token`, `test_403_for_other_architect_client_and_admin`) | Lulus |

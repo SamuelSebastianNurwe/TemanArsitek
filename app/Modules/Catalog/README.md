@@ -28,6 +28,16 @@ API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]
 | GET | `/api/v1/catalog/locations` | `id`, `name`, `type`, `type_label`, `province`, `label`; urut provinsi utama (`catalog.primary_province`), provinsi, tipe, nama |
 | GET | `/api/v1/catalog/categories` | `id`, `name`, `slug`, `description`; urut nama |
 
+API desain milik arsitek (header `Authorization: Bearer <token>`, middleware `auth.token` + `role:architect`; 401 tanpa token, 403 untuk klien/admin dan arsitek lain; 422 berbahasa Indonesia). Memakai ulang `StoreDesignRequest`/`UpdateDesignRequest`/`DesignIndexRequest` milik web. Bentuk: `{"message": "...", "data": DesignResource}`; daftar berpaginasi dengan `meta`.
+
+| Method | URI | Isi |
+|---|---|---|
+| GET | `/api/v1/catalog/designs` | Desain milik sendiri, filter `?status=draft\|published\|hidden` |
+| POST | `/api/v1/catalog/designs` | Tambah (multipart), 201 "Desain disimpan." |
+| GET | `/api/v1/catalog/designs/{design}` | Detail + foto |
+| PUT | `/api/v1/catalog/designs/{design}` | Ubah; multipart dikirim sebagai POST + `_method=PUT` |
+| DELETE | `/api/v1/catalog/designs/{design}` | Hapus beserta berkas foto, "Desain dihapus." |
+
 ## Tabel milik modul
 
 `locations`, `categories`, `services`, `designs`, `design_images` (semua sudah dibuat).
@@ -70,7 +80,7 @@ Tidak ada yang ditetapkan.
 |---|---|---|
 | FR-07 Detail desain + galeri + rentang harga | Belum | - |
 | FR-08 (layanan & harga di profil arsitek) | Belum | - |
-| FR-12 (desain, layanan, harga oleh arsitek) | Sebagian: desain Selesai (web); layanan & harga belum | `tests/Feature/Catalog/DesignWebTest.php` |
+| FR-12 (desain, layanan, harga oleh arsitek) | Sebagian: desain Selesai (web + API); layanan & harga belum | `tests/Feature/Catalog/DesignWebTest.php`, `tests/Feature/Catalog/DesignApiTest.php` |
 | FR-14 (kategori, lokasi) | Belum | - |
 
 ## Keputusan terkait
