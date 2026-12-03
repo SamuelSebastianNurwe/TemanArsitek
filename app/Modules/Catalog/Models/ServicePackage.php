@@ -5,8 +5,10 @@ namespace App\Modules\Catalog\Models;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Catalog\Database\Factories\ServicePackageFactory;
 use App\Modules\Catalog\Enums\ServicePackageType;
+use App\Modules\Catalog\Policies\ServicePackagePolicy;
 use App\Modules\Catalog\Support\Rupiah;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Model untuk tabel `services` (P-05); dinamai ServicePackage agar tidak rancu dengan folder Services/.
  */
 #[UseFactory(ServicePackageFactory::class)]
+#[UsePolicy(ServicePackagePolicy::class)]
 class ServicePackage extends Model
 {
     /** @use HasFactory<ServicePackageFactory> */

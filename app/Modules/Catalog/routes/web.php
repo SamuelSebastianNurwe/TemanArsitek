@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Web\DesignController;
+use App\Modules\Catalog\Http\Controllers\Web\ServicePackageController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
@@ -41,4 +42,13 @@ Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek
     Route::get('/{design}/ubah', [DesignController::class, 'edit'])->whereNumber('design')->name('edit');
     Route::put('/{design}', [DesignController::class, 'update'])->whereNumber('design')->name('update');
     Route::delete('/{design}', [DesignController::class, 'destroy'])->whereNumber('design')->name('destroy');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/layanan')->name('catalog.packages.')->group(function () {
+    Route::get('/', [ServicePackageController::class, 'index'])->name('index');
+    Route::get('/tambah', [ServicePackageController::class, 'create'])->name('create');
+    Route::post('/', [ServicePackageController::class, 'store'])->name('store');
+    Route::get('/{package}/ubah', [ServicePackageController::class, 'edit'])->whereNumber('package')->name('edit');
+    Route::put('/{package}', [ServicePackageController::class, 'update'])->whereNumber('package')->name('update');
+    Route::delete('/{package}', [ServicePackageController::class, 'destroy'])->whereNumber('package')->name('destroy');
 });

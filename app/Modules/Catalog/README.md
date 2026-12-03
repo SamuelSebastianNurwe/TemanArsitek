@@ -16,6 +16,12 @@ Web arsitek (`auth`, `role:architect`, controller `DesignController`):
 | `catalog.designs.create` / `.store` | GET `/arsitek/desain/tambah`, POST `/arsitek/desain` | Tambah desain + foto |
 | `catalog.designs.edit` / `.update` | GET `/arsitek/desain/{design}/ubah`, PUT `/arsitek/desain/{design}` | Ubah; status desain `hidden` tidak bisa diubah arsitek |
 | `catalog.designs.destroy` | DELETE `/arsitek/desain/{design}` | Hapus beserta berkas foto |
+| `catalog.packages.index` | GET `/arsitek/layanan` | Layanan & Harga (tabel `services`, P-05): daftar paket milik sendiri |
+| `catalog.packages.create` / `.store` | GET `/arsitek/layanan/tambah`, POST `/arsitek/layanan` | Tambah paket; maksimal `catalog.max_packages_per_architect` (10) per arsitek |
+| `catalog.packages.edit` / `.update` | GET `/arsitek/layanan/{package}/ubah`, PUT `/arsitek/layanan/{package}` | Ubah paket |
+| `catalog.packages.destroy` | DELETE `/arsitek/layanan/{package}` | Hapus paket (P-18) |
+
+Aturan harga paket (K-05): konsultasi berbayar = harga tetap (`price_min`, `price_max` wajib kosong); paket proyek = "mulai dari" (`price_max` kosong) atau rentang (`price_max >= price_min`). Batas harga `catalog.max_price`.
 
 Input harga menerima "Rp 150.000.000" atau "150.000.000": trait `Http\Requests\Concerns\NormalizesRupiah` (helper publik, dipakai juga paket layanan dan pencarian) membuang karakter non-digit di `prepareForValidation()`.
 
@@ -37,6 +43,16 @@ API desain milik arsitek (header `Authorization: Bearer <token>`, middleware `au
 | GET | `/api/v1/catalog/designs/{design}` | Detail + foto |
 | PUT | `/api/v1/catalog/designs/{design}` | Ubah; multipart dikirim sebagai POST + `_method=PUT` |
 | DELETE | `/api/v1/catalog/designs/{design}` | Hapus beserta berkas foto, "Desain dihapus." |
+
+API paket layanan milik arsitek (`auth.token` + `role:architect`; 401/403/422; tanpa paginasi; `ServicePackageResource`: `id`, `type`, `type_label`, `name`, `description`, `price_min`, `price_max`, `price_label`, `is_active`):
+
+| Method | URI | Isi |
+|---|---|---|
+| GET | `/api/v1/catalog/me/packages` | Semua paket milik sendiri |
+| POST | `/api/v1/catalog/me/packages` | Tambah, 201 "Paket disimpan." |
+| GET | `/api/v1/catalog/me/packages/{package}` | Detail |
+| PUT | `/api/v1/catalog/me/packages/{package}` | Ubah, "Paket diperbarui." |
+| DELETE | `/api/v1/catalog/me/packages/{package}` | Hapus, "Paket dihapus." |
 
 ## Tabel milik modul
 
@@ -80,7 +96,7 @@ Tidak ada yang ditetapkan.
 |---|---|---|
 | FR-07 Detail desain + galeri + rentang harga | Belum | - |
 | FR-08 (layanan & harga di profil arsitek) | Belum | - |
-| FR-12 (desain, layanan, harga oleh arsitek) | Sebagian: desain Selesai (web + API); layanan & harga belum | `tests/Feature/Catalog/DesignWebTest.php`, `tests/Feature/Catalog/DesignApiTest.php` |
+| FR-12 (desain, layanan, harga oleh arsitek) | Selesai (desain dan layanan & harga, web + API) | `tests/Feature/Catalog/DesignWebTest.php`, `DesignApiTest.php`, `ServicePackageServiceTest.php`, `ServicePackageWebTest.php`, `ServicePackageApiTest.php` |
 | FR-14 (kategori, lokasi) | Belum | - |
 
 ## Keputusan terkait

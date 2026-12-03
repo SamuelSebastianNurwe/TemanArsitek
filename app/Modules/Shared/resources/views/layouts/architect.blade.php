@@ -11,6 +11,7 @@
         ['Profil Saya', 'architect.profile.edit', 'user', 'architect.profile.*'],
         ['Portofolio Saya', 'portfolio.index', 'image', 'portfolio.*'],
         ['Desain Saya', 'catalog.designs.index', 'home', 'catalog.designs.*'],
+        ['Layanan & Harga', 'catalog.packages.index', 'card', 'catalog.packages.*'],
         ['Lihat Halaman Publik', 'architect.public.preview', 'eye', 'architect.public.preview'],
     ];
   @endphp
