@@ -6,6 +6,7 @@ use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Enums\ServicePackageType;
 use App\Modules\Catalog\Models\ServicePackage;
+use App\Modules\Consultation\Enums\ArchitectInboxFilter;
 use App\Modules\Consultation\Enums\ConsultationFilter;
 use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\ConsultationType;
@@ -130,6 +131,42 @@ class ConsultationService
         $counts = [];
 
         foreach (ConsultationFilter::cases() as $filter) {
+            $statuses = $filter->statuses();
+            $counts[$filter->value] = $statuses === null
+                ? (int) $byStatus->sum()
+                : (int) collect($statuses)->sum(fn (ConsultationStatus $status) => $byStatus[$status->value] ?? 0);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Consultation>
+     */
+    public function paginateForArchitect(ArchitectProfile $architect, ?string $filter): LengthAwarePaginator
+    {
+        $statuses = (ArchitectInboxFilter::tryFrom((string) $filter) ?? ArchitectInboxFilter::Requested)->statuses();
+
+        return Consultation::query()
+            ->forArchitect($architect)
+            ->when($statuses !== null, fn ($query) => $query->whereIn('status', $statuses))
+            ->with(['client', 'firstMessage'])
+            ->withUnreadFor($architect->loadMissing('user')->user)
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->paginate((int) config('teman_arsitek.pagination.per_page'))
+            ->withQueryString();
+    }
+
+    /**
+     * @return array<string, int> jumlah per nilai ArchitectInboxFilter
+     */
+    public function countForArchitect(ArchitectProfile $architect): array
+    {
+        $byStatus = Consultation::query()->forArchitect($architect)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = [];
+
+        foreach (ArchitectInboxFilter::cases() as $filter) {
             $statuses = $filter->statuses();
             $counts[$filter->value] = $statuses === null
                 ? (int) $byStatus->sum()

@@ -105,6 +105,14 @@ class Consultation extends Model
     }
 
     /**
+     * @return HasOne<ConsultationMessage, $this>
+     */
+    public function firstMessage(): HasOne
+    {
+        return $this->hasOne(ConsultationMessage::class)->oldestOfMany('id');
+    }
+
+    /**
      * @param  Builder<Consultation>  $query
      */
     public function scopePaid(Builder $query): void

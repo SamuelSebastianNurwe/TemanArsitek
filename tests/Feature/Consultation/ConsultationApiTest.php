@@ -134,6 +134,60 @@ class ConsultationApiTest extends TestCase
         $architect = User::factory()->architect()->create();
 
         $this->asUser($architect)->postJson(self::BASE, ['service_id' => 1, 'topic' => 'x', 'message' => self::MESSAGE])->assertForbidden();
-        $this->asUser($architect)->getJson(self::BASE)->assertForbidden();
+        $this->asUser(User::factory()->admin()->create())->getJson(self::BASE)->assertForbidden();
+    }
+
+    public function test_architect_index_accept_reject(): void
+    {
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $first = Consultation::factory()->forArchitect($profile)->create(['topic' => 'Masuk satu']);
+        $second = Consultation::factory()->forArchitect($profile)->create(['topic' => 'Masuk dua']);
+        Consultation::factory()->active()->forArchitect($profile)->create(['topic' => 'Sudah berjalan']);
+        Consultation::factory()->create(['topic' => 'Milik arsitek lain']);
+
+        $this->asUser($profile->user)->getJson(self::BASE)
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.client.id', $second->client_id);
+        $this->asUser($profile->user)->getJson(self::BASE.'?status=all')->assertJsonCount(3, 'data');
+        $this->asUser($profile->user)->getJson(self::BASE.'?status=bogus')->assertUnprocessable()->assertJsonValidationErrors(['status']);
+
+        $this->asUser($profile->user)->postJson(self::BASE.'/'.$first->id.'/accept')
+            ->assertOk()
+            ->assertJsonPath('message', 'Pengajuan diterima.')
+            ->assertJsonPath('data.status', 'awaiting_payment');
+
+        $this->asUser($profile->user)->postJson(self::BASE.'/'.$second->id.'/reject', ['reason' => 'Jadwal penuh.'])
+            ->assertOk()
+            ->assertJsonPath('message', 'Pengajuan ditolak.')
+            ->assertJsonPath('data.status', 'rejected')
+            ->assertJsonPath('data.rejection_reason', 'Jadwal penuh.');
+
+        $this->asUser($profile->user)->postJson(self::BASE.'/'.$first->id.'/accept')
+            ->assertUnprocessable()->assertJsonValidationErrors(['status']);
+    }
+
+    public function test_accept_403_for_other_architect_and_client(): void
+    {
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $consultation = Consultation::factory()->forArchitect($profile)->create();
+        $other = ArchitectProfile::factory()->verified()->create();
+
+        $this->asUser($other->user)->postJson(self::BASE.'/'.$consultation->id.'/accept')->assertForbidden();
+        $this->asUser($consultation->client)->postJson(self::BASE.'/'.$consultation->id.'/accept')->assertForbidden();
+        $this->asUser($consultation->client)->postJson(self::BASE.'/'.$consultation->id.'/reject', ['reason' => 'x'])->assertForbidden();
+        $this->flushHeaders()->postJson(self::BASE.'/'.$consultation->id.'/accept')->assertUnauthorized();
+        $this->assertSame(ConsultationStatus::Requested, $consultation->refresh()->status);
+    }
+
+    public function test_reject_422_without_reason(): void
+    {
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $consultation = Consultation::factory()->forArchitect($profile)->create();
+
+        $this->asUser($profile->user)->postJson(self::BASE.'/'.$consultation->id.'/reject')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['reason']);
+        $this->assertSame(ConsultationStatus::Requested, $consultation->refresh()->status);
     }
 }

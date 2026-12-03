@@ -15,16 +15,28 @@
 | `consultation.client.create` | GET `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Form pengajuan konsultasi berbayar; arsitek harus publik (404) |
 | `consultation.client.store` | POST `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Kirim pengajuan (`service_id`, `topic`, `message`) |
 | `consultation.client.cancel` | POST `/konsultasi/{consultation}/batalkan` | `auth`, `role:client` + `ConsultationPolicy::cancel` | Batalkan saat `requested`/`awaiting_payment` |
+| `consultation.architect.index` | GET `/arsitek/konsultasi` (`?status=requested\|awaiting_payment\|active\|closed\|all`) | `auth`, `role:architect` | Permintaan Konsultasi: tab Menunggu tanggapan (bawaan) dan lainnya; filter tidak dikenal dialihkan ke rute tanpa query |
+| `consultation.architect.accept` | POST `/arsitek/konsultasi/{consultation}/terima` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Terima pengajuan |
+| `consultation.architect.reject` | POST `/arsitek/konsultasi/{consultation}/tolak` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Tolak dengan `reason` |
 
-API (`auth.token`, `role:client`), prefiks `/api/v1/consultation`:
+API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicatat lain:
 
 | Method & URI | Keterangan |
 |---|---|
 | GET `quick-questions/quota` | `{limit, used, remaining, renews_at}` |
 | POST `quick-questions` | `topic`, `question`, `architect_id?` → 201 `ConsultationResource` + `messages`; 422 bila kuota habis |
-| GET `consultations` | Konsultasi milik klien, terpaginasi; `?status=open\|closed\|all` (bawaan `open`; nilai lain 422) |
+| GET `consultations` | `role:client,architect`. Klien: konsultasi miliknya, terpaginasi; `?status=open\|closed\|all` (bawaan `open`; nilai lain 422). Arsitek: kotak masuk jenis `paid`; `?status=requested\|awaiting_payment\|active\|closed\|all` (bawaan `requested`) |
+| POST `consultations/{id}/accept` (`role:architect`) | 200 "Pengajuan diterima."; 422 `status`; 403 bila bukan arsitek pemilik atau bukan jenis berbayar |
+| POST `consultations/{id}/reject` (`role:architect`) | `reason` → 200 "Pengajuan ditolak."; 422 `reason`/`status` |
 | POST `consultations` | `service_id`, `topic`, `message` → 201; arsitek diambil dari paket; 422 `service_id` bila paket tidak ada/nonaktif/bukan paket konsultasi/arsitek tidak publik atau masih ada konsultasi berjalan |
 | POST `consultations/{id}/cancel` | 200 "Konsultasi dibatalkan."; 422 `status` bila tidak bisa dibatalkan; 403 bila bukan milik klien |
+
+## Kotak masuk arsitek: terima dan tolak (FR-13)
+
+- `ConsultationResponseService::accept` (transaksi + `lockForUpdate`): hanya `requested`, selain itu galat `status` "Pengajuan ini sudah ditanggapi atau dibatalkan." Bila `consultation.require_payment` true menjadi `awaiting_payment` dengan pesan sistem berisi DP (`Consultation::downPayment()`); bila false menjadi `active` dengan `started_at`. Mengisi `responded_at`, `last_message_at`, lalu `ConsultationAnswered`.
+- `reject`: `requested` → `rejected` dengan `rejection_reason` (wajib, maksimal `reason_max_length`) dan pesan sistem "Arsitek menolak pengajuan: {alasan}".
+- Otorisasi `ConsultationPolicy::respond`: arsitek pemilik dan jenis `paid` (Tanya Singkat 403).
+- Daftar memakai `ConsultationService::paginateForArchitect` (hanya `paid`, `withUnreadFor`, `with(client, firstMessage)`) dan `countForArchitect` (satu query GROUP BY).
 
 ## Konsultasi berbayar: pengajuan dan pembatalan (FR-10)
 
@@ -79,7 +91,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 
 ## Event
 
-`ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (belum dibuat); `ConsultationCompleted` diusulkan di rencana iterasi 5.
+`ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (dikirim `ConsultationResponseService::accept/reject` setelah commit; konstruktor `Consultation $consultation`, status pada model membedakan terima (`awaiting_payment`/`active`) dan tolak (`rejected`)); `ConsultationCompleted` diusulkan di rencana iterasi 5.
 
 ## Status FR
 
@@ -87,7 +99,8 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 |---|---|---|
 | FR-10 Klien mengajukan konsultasi | Selesai (pengajuan, pembatalan, Konsultasi Saya) | `tests/Feature/Consultation/ConsultationRequestTest.php`, `ConsultationApiTest.php`, `ConsultationSchemaTest.php`, `tests/Feature/Shared/PublicLayoutTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
 | K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai (tampilan jawaban di Task 6) | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
-| FR-13 Arsitek menanggapi + ubah status, percakapan | Belum | - |
+| FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai (percakapan/chat menyusul di Task 6) | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
+| FR-13 Percakapan (bubble chat) | Belum | - |
 
 ## Keputusan terkait
 

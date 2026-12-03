@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Consultation\Http\Controllers\Web\ArchitectConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\ClientConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\QuickQuestionController;
 use App\Modules\Shared\Enums\UserRole;
@@ -16,4 +17,12 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->group(function () 
         ->where('architect', '[0-9]{1,18}')->name('consultation.client.store');
     Route::post('/konsultasi/{consultation}/batalkan', [ClientConsultationController::class, 'cancel'])
         ->where('consultation', '[0-9]{1,18}')->name('consultation.client.cancel');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/konsultasi')->name('consultation.architect.')->group(function () {
+    Route::get('/', [ArchitectConsultationController::class, 'index'])->name('index');
+    Route::post('/{consultation}/terima', [ArchitectConsultationController::class, 'accept'])
+        ->where('consultation', '[0-9]{1,18}')->name('accept');
+    Route::post('/{consultation}/tolak', [ArchitectConsultationController::class, 'reject'])
+        ->where('consultation', '[0-9]{1,18}')->name('reject');
 });

@@ -10,9 +10,19 @@ Route::prefix('v1/consultation')->group(function () {
         Route::get('quick-questions/quota', [QuickQuestionController::class, 'quota']);
         Route::post('quick-questions', [QuickQuestionController::class, 'store']);
 
-        Route::get('consultations', [ConsultationController::class, 'index']);
         Route::post('consultations', [ConsultationController::class, 'store']);
         Route::post('consultations/{consultation}/cancel', [ConsultationController::class, 'cancel'])
+            ->where('consultation', '[0-9]{1,18}');
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Client->value.','.UserRole::Architect->value])->group(function () {
+        Route::get('consultations', [ConsultationController::class, 'index']);
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {
+        Route::post('consultations/{consultation}/accept', [ConsultationController::class, 'accept'])
+            ->where('consultation', '[0-9]{1,18}');
+        Route::post('consultations/{consultation}/reject', [ConsultationController::class, 'reject'])
             ->where('consultation', '[0-9]{1,18}');
     });
 });
