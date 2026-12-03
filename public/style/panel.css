@@ -646,8 +646,7 @@ body.panel {
   min-width: 0;
 }
 
-.data-table td.cell-primary,
-.data-table td.cell-action {
+.data-table td:where(.cell-primary, .cell-action) {
   display: block;
 }
 
