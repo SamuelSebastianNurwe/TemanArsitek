@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Portfolio\Http\Controllers\Web\PortfolioController;
+use App\Modules\Portfolio\Http\Controllers\Web\PublicPortfolioController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
@@ -12,3 +13,5 @@ Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek
     Route::put('/{portfolio}', [PortfolioController::class, 'update'])->whereNumber('portfolio')->name('update');
     Route::delete('/{portfolio}', [PortfolioController::class, 'destroy'])->whereNumber('portfolio')->name('destroy');
 });
+
+Route::get('/portofolio/{portfolio}', [PublicPortfolioController::class, 'show'])->whereNumber('portfolio')->name('portfolio.public.show');

@@ -19,6 +19,14 @@ Web (middleware `auth`, `role:architect`):
 | `portfolio.update` | PUT | `/arsitek/portofolio/{portfolio}` |
 | `portfolio.destroy` | DELETE | `/arsitek/portofolio/{portfolio}` |
 
+Publik (tanpa login; 404 bila portofolio tidak `approved` atau arsiteknya tidak `publiclyVisible()`):
+
+| Nama | Method | URI |
+|---|---|---|
+| `portfolio.public.show` | GET | `/portofolio/{id}` |
+
+Data dibaca lewat `PublicPortfolioService` (`findVisible`, `otherWorks`); API publik memakai `PublicPortfolioResource` (tanpa status/alasan penolakan). Komponen `<x-portfolio::portfolio-card :portfolio="$p" />` (muat `coverImage` dan `withCount('images')`).
+
 API (middleware `auth.token`, `role:architect`; rute tanpa nama, prefix `/api/v1/portfolio`):
 
 | Method | URI | Keterangan |
@@ -56,6 +64,7 @@ Kolom tambahan di luar ERD TA (keputusan P-03, K-13): `rejection_reason`, `submi
 | FR-11 Ubah portofolio milik sendiri | Selesai (web + API) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioApiTest.php`, `PortfolioServiceTest.php` |
 | FR-12 Hapus portofolio + gambar | Selesai (web + API) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioApiTest.php`, `PortfolioServiceTest.php` |
 | FR-13 Daftar portofolio milik arsitek + status tinjauan | Selesai (web + API) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioApiTest.php`, `PortfolioServiceTest.php` |
+| FR-15 (bagian detail portofolio publik) | Selesai | `tests/Feature/Portfolio/PublicPortfolioWebTest.php` |
 
 ## Keputusan terkait
 
