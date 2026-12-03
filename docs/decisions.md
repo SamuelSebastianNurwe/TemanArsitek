@@ -1,0 +1,282 @@
+# Keputusan Proyek Teman Arsitek
+
+Catatan jawaban final atas keputusan terbuka (CLAUDE.md §7) dan temuan audit (`docs/audit.md` §D).
+Perubahan berkas ini perlu review ketiga pemilik (`CODEOWNERS`).
+
+Status: **Final** = disetujui semua pemilik yang terdampak · **Menunggu** = sudah diputuskan Samuel, menunggu persetujuan pemilik lain.
+
+---
+
+## K-01 · Konsultasi (CLAUDE.md §7.1, audit D1)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Sandro (`Consultation`) dan Azra (`Payment`)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Ada dua jenis konsultasi.
+
+| Jenis | Penjawab | Batas | Bayar |
+|---|---|---|---|
+| **Konsultasi gratis** ("Tanya Singkat") | **Sistem**, dengan jawaban dari template | Ada batas pemakaian | Tidak |
+| **Konsultasi berbayar** | **Arsitek yang dipilih**, langsung lewat bubble chat | — | Ya |
+
+Tampilan dan alur mengikuti wireframe Figma Samuel: *Teman Arsitek — Wireframe & Prototype (Samuel)*, file `ryAijbDbok5xpltpCUtcTo`.
+
+**Alasan:** Menyatukan TA Sandro (pengajuan konsultasi + bubble chat, FR-10/FR-13) dengan Bab IV TA Azra (Tanya Singkat + konsultasi berbayar).
+
+**Pembagian modul (usulan, mengikuti CLAUDE.md §7.1):**
+- `Consultation` (Sandro): Tanya Singkat (template, batas pemakaian), pengajuan konsultasi berbayar, bubble chat arsitek–klien, status konsultasi.
+- `Payment` (Azra): pembayaran konsultasi berbayar. Konsultasi baru dibuka setelah pembayaran terverifikasi, lewat event `PaymentVerified`.
+
+**Belum ditentukan** (dijawab pemilik modul, dicatat di sini sebelum dikerjakan):
+1. Batas konsultasi gratis: berapa pertanyaan, per klien atau per arsitek, dan apakah di-reset per periode.
+2. Sumber template jawaban: dikelola admin, diisi arsitek, atau daftar tetap dari sistem.
+3. ~~Harga konsultasi berbayar~~ → K-05: harga tetap yang diisi arsitek pada paket konsultasinya di `Catalog`.
+4. ~~Skema bayar konsultasi~~ → diputuskan di K-02: DP 50% + pelunasan 50%.
+5. Detail layar: belum terbaca karena akun Figma yang tersambung ke Claude Code tidak punya akses ke file tersebut.
+
+**Dampak dokumen:** Bab IV TA Azra dan FR TA Sandro perlu diselaraskan oleh masing-masing pemilik.
+
+---
+
+## K-02 · Skema pembayaran (CLAUDE.md §7.2, audit D2) — direvisi
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Azra (`Payment`, `Booking`) dan Sandro (`Consultation`)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Semua layanan berbayar (**paket proyek** dan **konsultasi berbayar**) memakai **DP 50% + pelunasan 50%**, dengan bukti transfer (JPG/PNG ≤ 5 MB) yang diverifikasi admin, tanpa payment gateway.
+
+| Tahap | Proyek | Konsultasi berbayar | Dana |
+|---|---|---|---|
+| DP 50% | Setelah klien menyetujui penawaran | Saat memesan sesi | Setelah admin memverifikasi, **langsung disalurkan ke arsitek**; proyek dimulai / chat dibuka |
+| Pelunasan 50% | Setelah arsitek menandai selesai **dan klien mengonfirmasi** | Saat konsultasi ditutup | **Ditahan admin** sampai klien mengonfirmasi selesai, lalu disalurkan ke arsitek |
+
+Alur proyek: penawaran disetujui → DP → verifikasi → DP disalurkan → proyek aktif → progres (FR-07) → arsitek menandai selesai → klien mengonfirmasi → pelunasan → verifikasi → pelunasan disalurkan → selesai.
+
+**Perlindungan klien:** Pelunasan tidak dibayar sebelum klien mengonfirmasi selesai. Jika arsitek menghentikan pekerjaan, klien melapor dan pesanan berstatus **sengketa**. Admin memutuskan dan dapat menonaktifkan akun arsitek (FR-09 Samuel).
+
+**Alasan:**
+- Menahan seluruh dana sampai proyek selesai membuat arsitek tidak percaya pada platform dan berisiko meninggalkan proyek. DP yang langsung disalurkan memberi kepastian ke arsitek.
+- Pelunasan yang ditahan melindungi klien.
+
+**Konsekuensi teknis (usulan untuk Azra):**
+- Enum jenis layanan (`project`, `consultation`) dan tahap pembayaran (`down_payment`, `settlement`).
+- Status sengketa pada pesanan.
+- Persentase DP di config (`teman_arsitek.payment.down_payment_percent = 50`).
+- Penyaluran dana dicatat di `payouts` per tahap.
+
+**Perbedaan dengan TA Azra:** Bab III dan diagram urutan Azra menulis *DP ditahan admin sampai proyek selesai*. Keputusan ini mengubahnya: **DP disalurkan setelah verifikasi**, dan yang ditahan hanya pelunasan. Azra perlu merevisi TA-nya, termasuk Bab IV (yang tadinya skema berbeda per jenis layanan).
+
+**Belum ditentukan:**
+1. Kapan konsultasi berbayar dianggap "ditutup" (oleh arsitek, klien, atau keduanya) dan apakah chat terkunci sampai pelunasan masuk. Dijawab Sandro + Azra.
+2. Aturan sengketa: batas waktu klien mengonfirmasi selesai, dan apa yang terjadi jika klien tidak merespons. Dijawab Azra.
+
+---
+
+## K-03 · Lokasi arsitek (CLAUDE.md §7.3, audit D3)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Sandro (`Catalog`, pemilik `locations`)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Lokasi tetap dipakai sebagai **filter kota/kabupaten**, dengan daftar yang seragam.
+1. Sandro membuat tabel **`locations`** (kota/kabupaten, dikelola admin sesuai FR-14 Sandro), dengan data awal Kota Bandung dan sekitarnya.
+2. Samuel menambah **`architect_profiles.location_id`** (nullable, FK ke `locations.id`) lewat **migrasi baru** di modul `Architect`. Timestamp migrasi ini harus **setelah** migrasi `locations`.
+3. Di form profil arsitek, isian teks "Kota domisili" diganti menjadi pilihan dari `locations`. Lokasi tetap wajib sebelum mengajukan verifikasi.
+4. Kolom `city` dipertahankan sementara untuk data lama. Setelah datanya dipetakan ke `location_id`, kolom itu dihapus lewat migrasi baru (bukan dengan mengedit migrasi lama).
+5. Desain tidak punya kolom lokasi sendiri. Filter lokasi desain mengikuti lokasi arsitek pembuatnya.
+
+**Alasan:** Walaupun konsultasi dan pembayaran online, proyek rumah tetap melibatkan survei lahan, aturan bangunan daerah (PBG, KDB/KLB), dan harga material setempat. FR-03 Sandro dan batasan wilayah Bandung dan sekitarnya mensyaratkannya, dan FR-05 Samuel memuat kota domisili. Teks bebas tidak bisa difilter dengan akurat.
+
+**Urutan kerja:** Pertama, PR Sandro membuat `locations` + seeder lokasi. Kedua, PR Samuel menambah `location_id` dan mengganti form profil. Pencarian admin (FR-07) ikut memakai nama lokasi.
+
+**Catatan filter pencarian (FR-02–FR-06 Sandro), untuk referensi:**
+- Filter yang dipakai: kata kunci, lokasi, kategori, rentang harga min–maks, serta urutan termurah/termahal/terbaru.
+- Harga minimum yang lebih besar dari maksimum menghasilkan pesan galat.
+- Hanya arsitek `publiclyVisible()` yang muncul.
+- Filter rating, keahlian, dan jarak/peta **tidak** dibuat sekarang.
+
+---
+
+## K-04 · Desain vs portofolio (CLAUDE.md §7.4, audit D4 + D11)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Sandro (`Catalog`) dan Azra (`Booking`)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** **Dua entitas terpisah.**
+
+| Entitas | Pemilik | Isi | Ditinjau admin | Harga/kategori |
+|---|---|---|---|---|
+| `portfolios` + `portfolio_images` | Samuel (`Portfolio`) | Karya yang sudah dikerjakan: judul, deskripsi, jenis bangunan, tahun, lokasi, gambar | Ya (pending/approved/rejected, FR-14 Samuel) | Tidak |
+| `designs` + `design_images` | Sandro (`Catalog`) | Katalog desain rumah yang bisa dicari dan dipesan klien: kategori, galeri, rentang harga | Tidak wajib (bisa ditambah Sandro sebagai moderasi konten FR-14) | Ya |
+
+- Pesanan (`bookings`, Azra) merujuk ke **arsitek** (`architect_profiles.id`) dan **desain/layanan** dari `Catalog` (lihat K-05), **bukan** ke portofolio.
+- Profil publik arsitek (FR-15 Samuel) menampilkan portofolio yang disetujui. Sandro menyuplai tab "Layanan dan Harga" serta "Desain" (FR-08 Sandro) ke halaman yang sama.
+
+**Alasan:** Sesuai FR ketiga TA dan wireframe dasbor arsitek Sandro (menu "Portofolio" dan "Desain Rumah" terpisah). Pembagian tanggung jawab TA tetap bersih: bukti karya terverifikasi (Samuel), katalog dan harga (Sandro), pesanan (Azra).
+
+**Dampak dokumen:**
+- ERD Sandro dan Azra perlu direvisi: `M_PORTOFOLIO` dipecah menjadi portofolio (tanpa harga) dan desain (dengan kategori + harga), dan `M_ORDER.id_portofolio` diganti.
+- Nama tabel mengikuti CLAUDE.md §3a (lihat K-11).
+
+---
+
+## K-05 · Paket arsitek dan dasar harga pesanan (CLAUDE.md §7.5, audit D5)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Sandro (`Catalog`) dan Azra (`Booking`)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Setelah klien memilih arsitek, profil arsitek menampilkan **paket milik arsitek tersebut**, mengikuti wireframe Figma Samuel. Paket dikelola arsitek di `Catalog` (tabel `services`, FR-08/FR-12 Sandro).
+
+| Jenis paket | Harga di paket | Dasar tagihan |
+|---|---|---|
+| Tanya Singkat (gratis) | — | — (dijawab sistem, ada batas, K-01) |
+| Konsultasi berbayar | **Tetap** (diisi arsitek) | Harga paket → DP 50% + pelunasan 50% |
+| Paket proyek (mis. denah 2D, desain 3D, gambar kerja) | **"Mulai dari" / rentang**, sebagai acuan | **Penawaran final arsitek** di `Booking` |
+
+Alur paket proyek:
+1. Klien memilih paket dan mengisi kebutuhan (lokasi lahan, luas, perkiraan anggaran, catatan).
+2. Arsitek menerima dan mengirim **penawaran**: nominal, lingkup, jadwal. Arsitek juga bisa menolak dengan alasan (FR-03/FR-04 Azra).
+3. Klien menyetujui penawaran.
+4. DP 50% dihitung dari nominal penawaran (K-02).
+
+**Alasan:** TA Sandro menyatakan rentang harga bersifat indikatif dan bukan penawaran resmi. Bab IV Azra menyatakan pembayaran proyek berdasarkan penawaran yang disepakati. Konsultasi cukup memakai harga tetap karena lingkupnya jelas.
+
+**Pembagian modul:**
+- `Catalog` (Sandro): data paket (jenis, nama, deskripsi, harga tetap atau "mulai dari").
+- `Booking` (Azra): pesanan, kebutuhan klien, penawaran arsitek, persetujuan klien. Merujuk `architect_profiles.id` + `services.id`.
+- `Payment` (Azra): tagihan DP/pelunasan.
+
+**Ide opsional (belum diputuskan):** biaya konsultasi berbayar menjadi potongan harga paket proyek jika klien melanjutkan dengan arsitek yang sama.
+
+**Belum ditentukan:** apakah penawaran boleh di luar rentang "mulai dari" paket. Usulan: boleh, rentang hanya acuan. Dijawab Sandro + Azra.
+
+---
+
+## K-06 · Akun demo (CLAUDE.md §3a, audit D6)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final (seeder `Auth` dan `Architect` milik Samuel; mengikuti aturan CLAUDE.md yang disepakati tim)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Tambahkan tiga akun standar CLAUDE.md dan seragamkan semua sandi demo menjadi **`password123`**.
+
+| Akun | Peran | Kondisi |
+|---|---|---|
+| `admin@temanarsitek.test` | admin | aktif |
+| `arsitek@temanarsitek.test` | architect | aktif, profil **lengkap + terverifikasi** (siap dipakai `Catalog`/`Booking`) |
+| `klien@temanarsitek.test` | client | aktif |
+| `klien1–5@`, `arsitek1–5@temanarsitek.test`, `klien.nonaktif@`, `arsitek.nonaktif@` | sesuai nama | tetap ada untuk menguji status (arsitek1 terverifikasi, arsitek2 menunggu, arsitek3 ditolak, arsitek4 draf sebagian, arsitek5 draf kosong, nonaktif) |
+
+- `admin@example.com` dan `test@example.com` dihapus dari seeder. `ADMIN_EMAIL`/`ADMIN_PASSWORD` di `.env.example` disesuaikan.
+- Modul lain memakai akun ini dan tidak membuat akun demo sendiri.
+- Seeder tetap aman dijalankan ulang (tidak menimpa akun atau profil yang sudah ada).
+
+**Alasan:** Mematuhi CLAUDE.md §3a tanpa kehilangan data uji status verifikasi yang dipakai laporan iterasi 2.
+
+**Dikerjakan di:** Fase C, langkah penyusunan seeder per modul. Ikut diperbarui: `SeederTest`, `docs/PANDUAN-TIM.md`, `docs/laporan/iterasi-2-ringkasan.md` (bagian data uji), README.
+
+---
+
+## K-07 · Konvensi nama rute dan URL API (CLAUDE.md §2, audit D7)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final untuk rute milik Samuel. Rute baru Sandro/Azra wajib mengikuti CLAUDE.md §2.
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:**
+1. **Fase C (restrukturisasi):** nama rute dan URL yang sudah ada **tidak berubah**. File rute hanya dipindah ke `app/Modules/<Modul>/routes/`.
+2. **Rute baru** semua modul langsung memakai konvensi: nama `<modul-kebab>.<sumber>.<aksi>`, API `/api/v1/<modul-kebab>/...`.
+3. **Rute lama Samuel** dipindah ke konvensi baru pada iterasi portofolio. URL `/api/v1/...` ditambahkan, URL lama tetap berfungsi sementara sampai koleksi Postman, `PANDUAN-TIM.md`, dan slot menu tim diperbarui, lalu dihapus.
+
+**Alasan:** Restrukturisasi harus bebas perubahan perilaku agar mudah di-review dan diverifikasi dengan jumlah test yang sama. Penggantian nama dipisah supaya penyebab kegagalan mudah dilacak.
+
+**Catatan untuk tim:** Slot menu "Segera hadir" di `partials/admin-sidebar` dan `layouts/architect` saat ini memakai nama rute lama (`admin.orders`, `admin.payments`, `admin.service-packages`, `admin.reports`, `architect.portfolios`, `architect.public-preview`). Saat Sandro/Azra membuat rute baru dengan konvensi, nama di slot itu diperbarui di PR yang sama (perubahan `Shared`, perlu review ketiganya).
+
+---
+
+## K-08 · Kode lama yang tidak dipakai (audit D8, C1, C2, C17)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final. Sandro dan Azra diberi tahu lewat deskripsi PR restrukturisasi (mockup mereka bisa diambil dari riwayat git).
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Hapus semua view lama yang tidak dirutekan, dalam **satu commit terpisah** di Fase C:
+- `resources/views/layout/` (8 berkas `.php` mentah + `index.blade.php`)
+- `admin/manajemenuser`, `admin/manajemenArsitek`, `arsitek/dashboard`, `arsitek/arsitek`, `welcome`
+- `admin/manajemenpemesanan`, `admin/manajemenpembayaran` (mockup Azra), `admin/paketjasa` (mockup Sandro), `admin/laporan`
+
+Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa diambil kembali dengan `git show <hash>^:<path>`.
+
+**Tidak dihapus:** halaman publik yang dirutekan (`user/*`, dipindah ke modul Sandro), aset di `public/`, migrasi apa pun.
+
+**Alasan:**
+- Menutup risiko keamanan (PHP mentah dengan `mysqli` yang bisa diakses lewat htdocs XAMPP).
+- Membuat `pint --test` bersih untuk view.
+- Memenuhi aturan "tidak ada kode mati" (CLAUDE.md §4).
+
+**Commit penghapusan:** _(diisi di Fase C)_
+
+---
+
+## K-09 · Kolom lama `users` dan Sanctum (audit D9, C12, C13)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final (tabel `users` milik Samuel)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:**
+1. Delapan kolom lama yang tidak dipakai (`phone`, `address`, `skills`, `portfolio`, `hourly_rate`, `experience_years`, `certifications`, `bio`) dihapus lewat **migrasi baru** di modul `Auth`, beserta `down()` yang mengembalikannya. Cast `skills` dan `hourly_rate` di model `User` ikut dihapus.
+2. Waktunya: **awal iterasi portofolio Samuel**, setelah PR restrukturisasi di-merge dan **sebelum** Sandro/Azra menulis kode yang membaca `users`. Bukan di Fase C, karena itu perubahan skema.
+3. Sebelum migrasi dijalankan di database bersama, periksa dulu bahwa kolom tersebut tidak berisi data penting.
+4. Sanctum dan tabel `personal_access_tokens` **dibiarkan**. Login API tetap memakai `users.api_token` (SHA-256, satu token per akun).
+
+**Alasan:** Data profil arsitek ada di `architect_profiles`, dan harga ada di `Catalog`. Kolom ganda di `users` berisiko diisi keliru oleh anggota tim. Menghapus Sanctum tidak memberi manfaat yang sebanding dengan risikonya.
+
+**Catatan untuk tim (sampai migrasi dijalankan):** jangan membaca atau menulis kedelapan kolom tersebut.
+
+---
+
+## K-10 · Persiapan repo (audit D10)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Final
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:**
+1. Satu commit persiapan langsung ke `main` (sebelum proteksi branch aktif): `CLAUDE.md`, `.github/CODEOWNERS`, ketiga PDF TA di `docs/ta/` dengan nama sesuai CLAUDE.md §1.
+2. Branch `samuel`, `azra`, `sandro` dibuat dari commit itu dan di-push.
+3. `docs/audit.md` dan `docs/decisions.md` masuk lewat PR `samuel → main`.
+4. `PROMPT-LANJUTAN_1.md` tidak di-commit (catatan pribadi Samuel; dimasukkan ke `.git/info/exclude`).
+
+**Belum lengkap:** username GitHub Azra dan Sandro belum diisi di `.github/CODEOWNERS` (masih `@USERNAME_AZRA`, `@USERNAME_SANDRO`). Selama placeholder ada, GitHub mengabaikan baris tersebut, sehingga review Code Owners untuk modul mereka belum berlaku. **Samuel mengisinya** sebelum mengaktifkan proteksi `main`.
+
+---
+
+## K-11 · Nama tabel: ERD TA vs CLAUDE.md §3a (audit D11)
+
+- **Tanggal:** 2026-12-03
+- **Status:** Menunggu persetujuan Sandro dan Azra (rekomendasi diterapkan atas permintaan Samuel untuk melanjutkan)
+- **Diputuskan oleh:** Samuel
+
+**Keputusan:** Nama tabel di kode mengikuti **CLAUDE.md §3a** (bahasa Inggris, jamak, snake_case), bukan ERD lama (`M_USER`, `M_ARSITEK`, `M_PORTOFOLIO`, `M_ORDER`, `M_PEMBAYARAN`, `M_CHAT`, `M_PESAN`, `M_PENCARIAN`, `T_HASIL_PENCARIAN`, `T_MELIHAT`). Sandro dan Azra memperbarui ERD di TA masing-masing agar sesuai dengan K-01 sampai K-05:
+
+| ERD lama | Tabel kode | Pemilik |
+|---|---|---|
+| `M_USER` | `users` | Samuel |
+| `M_ARSITEK` | `architect_profiles` | Samuel |
+| `M_PORTOFOLIO` | `portfolios` + `portfolio_images` (Samuel) **dan** `designs` + `design_images` (Sandro), lihat K-04 | Samuel / Sandro |
+| (kolom kategori, kota) | `categories`, `locations` (K-03) | Sandro |
+| (paket di wireframe) | `services` (K-05) | Sandro |
+| `M_CHAT`, `M_PESAN` | `consultations`, `consultation_messages` (K-01) | Sandro |
+| (ulasan, favorit) | `reviews`, `favorites` | Sandro |
+| `M_ORDER` | `bookings` (+ penawaran, K-05) | Azra |
+| `M_PEMBAYARAN` | `payments` (jenis layanan + tahap, K-02), `payouts` | Azra |
+| (progres) | `project_progress` | Azra |
+| `M_PENCARIAN`, `T_HASIL_PENCARIAN` | tidak dibuat; riwayat pencarian di luar FR | — |
+| `T_MELIHAT` | tidak dibuat sekarang; jika Sandro butuh statistik "jumlah tampilan" dasbor arsitek, didaftarkan dulu di CLAUDE.md §3a | Sandro |
+
+**Alasan:** Satu konvensi untuk satu database bersama. ERD lama berasal dari kode lain dan bertentangan dengan K-01 sampai K-05 (portofolio berharga, pembayaran tanpa tahap, tanpa lokasi/kategori).
