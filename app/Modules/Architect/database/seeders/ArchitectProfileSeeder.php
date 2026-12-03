@@ -6,6 +6,8 @@ use App\Modules\Architect\Enums\VerificationDecision;
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Enums\LocationType;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Shared\Support\DemoPng;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +24,19 @@ class ArchitectProfileSeeder extends Seeder
     private const PARTIAL = 'partial';
 
     private const EMPTY = 'empty';
+
+    /**
+     * Kota demo => [tipe, nama] lokasi acuan di tabel locations.
+     *
+     * @var array<string, array{0: LocationType, 1: string}>
+     */
+    private const DEMO_LOCATIONS = [
+        'Bandung' => [LocationType::City, 'Bandung'],
+        'Jatinangor' => [LocationType::Regency, 'Sumedang'],
+        'Cianjur' => [LocationType::Regency, 'Cianjur'],
+        'Bogor' => [LocationType::City, 'Bogor'],
+        'Jakarta Selatan' => [LocationType::City, 'Jakarta Selatan'],
+    ];
 
     /**
      * email => [status, kelengkapan, data profil, alasan penolakan]
@@ -88,7 +103,23 @@ class ArchitectProfileSeeder extends Seeder
                 if ($this->isUntouchedDraft($profile)) {
                     $this->fill($profile, $admin, ...$demo);
                 }
+
+                $this->assignLocation($profile, $demo[2]['city'] ?? null);
             });
+        }
+    }
+
+    private function assignLocation(ArchitectProfile $profile, ?string $demoCity): void
+    {
+        if ($demoCity === null || $profile->location_id !== null || ! isset(self::DEMO_LOCATIONS[$demoCity])) {
+            return;
+        }
+
+        [$type, $name] = self::DEMO_LOCATIONS[$demoCity];
+        $location = Location::where('type', $type->value)->where('name', $name)->first();
+
+        if ($location !== null) {
+            $profile->forceFill(['location_id' => $location->id, 'city' => $location->label()])->save();
         }
     }
 

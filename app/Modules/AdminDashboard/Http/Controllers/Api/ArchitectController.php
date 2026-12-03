@@ -44,7 +44,7 @@ class ArchitectController extends Controller
 
     private function respond(string $message, ArchitectProfile $profile): JsonResponse
     {
-        $profile->load(['user', 'latestRejection', 'verificationLogs.admin']);
+        $profile->load(['user', 'location', 'latestRejection', 'verificationLogs.admin']);
 
         return response()->json(['message' => $message, 'data' => new ArchitectProfileResource($profile)]);
     }

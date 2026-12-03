@@ -29,6 +29,7 @@ class PublicArchitectResource extends JsonResource
             'photo_url' => $this->photoPublicUrl(),
             'specialization' => $this->specialization,
             'city' => $this->city,
+            'location' => $this->whenLoaded('location', fn () => $this->location ? ['id' => $this->location->id, 'label' => $this->location->label()] : null),
             'experience_years' => $this->experience_years,
             'bio' => $this->bio,
             'joined_at' => $this->user->created_at?->toIso8601String(),

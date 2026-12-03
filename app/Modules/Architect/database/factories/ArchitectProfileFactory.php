@@ -5,6 +5,7 @@ namespace App\Modules\Architect\Database\Factories;
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -35,6 +36,7 @@ class ArchitectProfileFactory extends Factory
             'bio' => null,
             'specialization' => null,
             'city' => null,
+            'location_id' => null,
             'experience_years' => null,
             'phone' => null,
             'photo_url' => null,
@@ -49,6 +51,7 @@ class ArchitectProfileFactory extends Factory
             'bio' => fake('id_ID')->paragraph(),
             'specialization' => fake()->randomElement(['Rumah modern tropis', 'Rumah kos & hunian sewa', 'Interior minimalis']),
             'city' => fake('id_ID')->city(),
+            'location_id' => Location::factory(),
             'experience_years' => fake()->numberBetween(1, 20),
             'phone' => '0812'.fake()->numerify('########'),
             'photo_url' => 'architect-photos/fake.jpg',

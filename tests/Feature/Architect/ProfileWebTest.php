@@ -6,6 +6,8 @@ use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Architect\Models\VerificationLog;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Enums\LocationType;
+use App\Modules\Catalog\Models\Location;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,13 +23,18 @@ class ProfileWebTest extends TestCase
         Storage::fake('public');
     }
 
+    private function bandungId(): int
+    {
+        return Location::where('type', LocationType::City->value)->where('name', 'Bandung')->value('id');
+    }
+
     private function completeData(array $override = []): array
     {
         return array_merge([
             'name' => 'Dimas Ardiansyah',
             'bio' => 'Arsitek rumah tropis.',
             'specialization' => 'Rumah modern tropis',
-            'city' => 'Bandung',
+            'location_id' => $this->bandungId(),
             'experience_years' => 5,
             'phone' => '0812-7777-1212',
         ], $override);
@@ -114,7 +121,7 @@ class ProfileWebTest extends TestCase
             ->assertSessionHas('status', 'Profil berhasil disimpan.');
 
         $fresh = $profile->fresh();
-        $this->assertSame('Bandung', $fresh->city);
+        $this->assertSame('Kota Bandung', $fresh->city);
         Storage::disk('public')->assertExists($fresh->photo_url);
         $this->assertSame(VerificationStatus::Draft, $fresh->verification_status);
     }
@@ -149,12 +156,12 @@ class ProfileWebTest extends TestCase
 
         $this->actingAs($profile->user)
             ->from('/arsitek/profil')
-            ->put('/arsitek/profil', ['name' => 'Dimas', 'city' => 'Bandung', 'intent' => 'submit'])
+            ->put('/arsitek/profil', ['name' => 'Dimas', 'location_id' => $this->bandungId(), 'intent' => 'submit'])
             ->assertRedirect('/arsitek/profil')
             ->assertSessionHasErrors(['photo' => 'Foto profil wajib diisi sebelum mengajukan verifikasi.']);
 
         $fresh = $profile->fresh();
-        $this->assertSame('Bandung', $fresh->city);
+        $this->assertSame($this->bandungId(), $fresh->location_id);
         $this->assertSame(VerificationStatus::Draft, $fresh->verification_status);
     }
 
@@ -200,5 +207,49 @@ class ProfileWebTest extends TestCase
             $this->actingAs($user)->put('/arsitek/profil', $this->completeData())->assertForbidden();
             $this->actingAs($user)->get('/arsitek/dasbor')->assertForbidden();
         }
+    }
+
+    public function test_update_saves_location_and_copies_label_to_city(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)
+            ->put('/arsitek/profil', $this->completeData())
+            ->assertRedirect('/arsitek/profil');
+
+        $fresh = $profile->fresh();
+        $this->assertSame($this->bandungId(), $fresh->location_id);
+        $this->assertSame('Kota Bandung', $fresh->city);
+    }
+
+    public function test_unknown_location_is_rejected(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)
+            ->from('/arsitek/profil')
+            ->put('/arsitek/profil', $this->completeData(['location_id' => 999999]))
+            ->assertSessionHasErrors(['location_id' => 'Pilih kota/kabupaten dari daftar.']);
+    }
+
+    public function test_submit_requires_location(): void
+    {
+        $profile = ArchitectProfile::factory()->complete()->create(['location_id' => null]);
+
+        $this->actingAs($profile->user)
+            ->from('/arsitek/profil')
+            ->post('/arsitek/profil/ajukan')
+            ->assertSessionHasErrors(['location_id' => 'Kota/kabupaten domisili wajib diisi sebelum mengajukan verifikasi.']);
+    }
+
+    public function test_form_shows_location_select_grouped_by_province(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)->get('/arsitek/profil')
+            ->assertOk()
+            ->assertSee('<optgroup label="Jawa Barat">', false)
+            ->assertSee('Pilih kota/kabupaten')
+            ->assertSee('Kota Bandung');
     }
 }

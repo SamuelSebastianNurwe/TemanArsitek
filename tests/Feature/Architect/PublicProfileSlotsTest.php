@@ -4,6 +4,7 @@ namespace Tests\Feature\Architect;
 
 use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Architect\Models\ArchitectProfile;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\View;
 use Tests\TestCase;
@@ -63,5 +64,22 @@ class PublicProfileSlotsTest extends TestCase
         $this->slots()->register(PublicProfileSlots::ULASAN, self::PROBE_VIEW);
 
         $this->assertSame([self::PROBE_VIEW], $this->slots()->viewsFor(PublicProfileSlots::ULASAN));
+    }
+
+    public function test_eager_loads_are_applied_to_index_and_show(): void
+    {
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $this->slots()->eagerLoad('location');
+        $this->slots()->eagerLoad('location');
+        $this->assertSame(['location'], $this->slots()->eagerLoads());
+
+        Model::preventLazyLoading();
+
+        try {
+            $this->get('/arsitek')->assertOk();
+            $this->get("/arsitek/{$profile->id}")->assertOk();
+        } finally {
+            Model::preventLazyLoading(false);
+        }
     }
 }

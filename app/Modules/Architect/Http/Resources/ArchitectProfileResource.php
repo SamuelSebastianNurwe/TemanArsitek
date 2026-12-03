@@ -28,6 +28,8 @@ class ArchitectProfileResource extends JsonResource
             'bio' => $this->bio,
             'specialization' => $this->specialization,
             'city' => $this->city,
+            'location_id' => $this->location_id,
+            'location' => $this->whenLoaded('location', fn () => $this->location ? ['id' => $this->location->id, 'label' => $this->location->label()] : null),
             'experience_years' => $this->experience_years,
             'phone' => $this->phone,
             'photo_url' => $this->photoPublicUrl(),

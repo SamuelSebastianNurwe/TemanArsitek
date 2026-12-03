@@ -163,4 +163,15 @@ class SeederTest extends TestCase
         $this->assertSame('Diisi manual', $this->profileOf('arsitek5@temanarsitek.test')->city);
         $this->assertSame(7, ArchitectProfile::count());
     }
+
+    public function test_demo_architect_has_location(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $profile = $this->profileOf('arsitek@temanarsitek.test');
+
+        $this->assertSame('Kota Bandung', $profile->location->label());
+        $this->assertSame('Kota Bandung', $profile->city);
+        $this->assertSame('Kabupaten Sumedang', $this->profileOf('arsitek2@temanarsitek.test')->location->label());
+    }
 }

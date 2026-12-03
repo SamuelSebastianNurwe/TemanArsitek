@@ -30,6 +30,8 @@ Profil arsitek, pengajuan verifikasi, dan log keputusan verifikasi. Setiap akun 
 
 `architect_profiles`, `verification_logs`.
 
+`architect_profiles.location_id` (K-03): FK nullable ke `locations` (milik Catalog), `restrictOnDelete`, migrasi `300003`. Arsitek memilih kota/kabupaten dari daftar; kolom `city` dipertahankan sebagai **salinan label** lokasi (mis. "Kota Bandung", P-09) yang diisi `ArchitectProfileService::update()`. Wajib diisi sebelum pengajuan verifikasi (menggantikan `city`). Profil lama tidak di-backfill (C10): arsitek mengisinya saat menyunting profil.
+
 ## Event
 
 `ArchitectVerified`, `ArchitectRejected` (CLAUDE.md §3.6). Dipancarkan oleh `VerificationService` (after commit): `ArchitectVerified(profile, admin)`, `ArchitectRejected(profile, admin, reason)`.
@@ -53,6 +55,12 @@ $this->app->make(PublicProfileSlots::class)->register(PublicProfileSlots::LAYANA
 | `ULASAN` | `ulasan` | profil, setelah Portofolio | bagian disembunyikan |
 | `PROFIL_AKSI` | `profil-aksi` | kartu ringkasan kanan | tombol nonaktif "Segera hadir" |
 | `KARTU_HARGA` | `kartu-harga` | kartu arsitek di daftar | tidak tampil |
+
+Slot yang membutuhkan relasi tambahan memanggil `eagerLoad('relasi')` (unik, urut pendaftaran; dibaca lewat `eagerLoads()`); relasi itu ikut dimuat pada daftar, `cardQuery()`, dan halaman profil sehingga tidak ada N+1.
+
+### Kontrak baca untuk `Search`: `PublicArchitectService::cardQuery()`
+
+Mengembalikan `Builder<ArchitectProfile>` yang sudah `publiclyVisible()`, memuat `user`, `latestApprovedPortfolio.coverImage`, `location`, relasi slot, dan `approved_portfolios_count`. Modul `Search` menambah filter/urutan di atas builder ini, bukan menulis ulang kondisi publik.
 
 Kartu arsitek dapat dipakai ulang: `<x-architect::architect-card :profile="$profile" />` (muat `user`, `latestApprovedPortfolio.coverImage`, dan `approved_portfolios_count`). Telepon hanya tampil di web untuk pengguna yang masuk; API publik tidak pernah mengirim `phone`.
 

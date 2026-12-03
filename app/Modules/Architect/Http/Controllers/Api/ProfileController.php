@@ -42,7 +42,7 @@ class ProfileController extends Controller
 
     private function ownProfile(Request $request): ArchitectProfile
     {
-        return $request->user()->architectProfile()->with(['user', 'latestRejection'])->firstOrFail();
+        return $request->user()->architectProfile()->with(['user', 'location', 'latestRejection'])->firstOrFail();
     }
 
     private function respond(string $message, ArchitectProfile $profile): JsonResponse

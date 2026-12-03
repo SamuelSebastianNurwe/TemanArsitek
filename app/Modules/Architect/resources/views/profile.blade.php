@@ -88,7 +88,20 @@
             <div class="form-grid">
               <x-form.input name="name" label="Nama lengkap" :value="$profile->user->name" required autocomplete="name" maxlength="100" />
               <x-form.input name="specialization" label="Keahlian" :value="$profile->specialization" required maxlength="100" placeholder="mis. Rumah modern tropis" />
-              <x-form.input name="city" label="Kota domisili" :value="$profile->city" required autocomplete="address-level2" maxlength="80" placeholder="mis. Bandung" />
+              <div class="form-group">
+                <label for="location_id">Kota/kabupaten domisili<span class="form-required" aria-hidden="true">*</span></label>
+                <select id="location_id" name="location_id" required autocomplete="address-level2" @error('location_id') aria-invalid="true" @enderror class="@error('location_id') is-invalid @enderror">
+                  <option value="">Pilih kota/kabupaten</option>
+                  @foreach ($locationsByProvince as $province => $locations)
+                    <optgroup label="{{ $province }}">
+                      @foreach ($locations as $location)
+                        <option value="{{ $location->id }}" @selected((int) old('location_id', $profile->location_id) === $location->id)>{{ $location->label() }}</option>
+                      @endforeach
+                    </optgroup>
+                  @endforeach
+                </select>
+                <x-form.error name="location_id" />
+              </div>
               <x-form.input name="experience_years" label="Pengalaman (tahun)" type="number" :value="$profile->experience_years" required min="0" :max="$maxExperience" inputmode="numeric" />
               <x-form.input name="phone" label="Nomor telepon" type="tel" :value="$profile->phone" required autocomplete="tel" maxlength="20" placeholder="mis. 0812-3456-7890" hint="Hanya terlihat oleh pengguna yang sudah masuk." />
               <div class="form-grid__full">

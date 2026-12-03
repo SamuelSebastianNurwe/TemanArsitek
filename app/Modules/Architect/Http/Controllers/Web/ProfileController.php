@@ -5,6 +5,7 @@ namespace App\Modules\Architect\Http\Controllers\Web;
 use App\Modules\Architect\Http\Requests\UpdateArchitectProfileRequest;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Architect\Services\ArchitectProfileService;
+use App\Modules\Catalog\Contracts\CatalogFilterOptions;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,10 @@ class ProfileController extends Controller
 
     private const SAVED_NOT_SUBMITTED_MESSAGE = 'Perubahan disimpan, tetapi profil belum bisa diajukan. Lengkapi kolom yang ditandai.';
 
-    public function __construct(private readonly ArchitectProfileService $profileService) {}
+    public function __construct(
+        private readonly ArchitectProfileService $profileService,
+        private readonly CatalogFilterOptions $filterOptions,
+    ) {}
 
     public function edit(Request $request): View
     {
@@ -28,6 +32,7 @@ class ProfileController extends Controller
         return view('architect::profile', [
             'profile' => $profile,
             'missingFields' => $this->profileService->missingRequiredFields($profile),
+            'locationsByProvince' => $this->filterOptions->locationsByProvince(),
         ]);
     }
 
@@ -78,6 +83,6 @@ class ProfileController extends Controller
 
     private function ownProfile(Request $request): ArchitectProfile
     {
-        return $request->user()->architectProfile()->with(['user', 'latestRejection'])->firstOrFail();
+        return $request->user()->architectProfile()->with(['user', 'location', 'latestRejection'])->firstOrFail();
     }
 }

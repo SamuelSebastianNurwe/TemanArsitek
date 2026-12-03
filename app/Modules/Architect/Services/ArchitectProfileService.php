@@ -4,6 +4,7 @@ namespace App\Modules\Architect\Services;
 
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Catalog\Models\Location;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,7 @@ class ArchitectProfileService
     /**
      * Simpan profil milik arsitek. Profil verified yang diubah kembali ke pending.
      *
-     * @param  array{name: string, bio?: ?string, specialization?: ?string, city?: ?string, experience_years?: ?int, phone?: ?string}  $data
+     * @param  array{name: string, bio?: ?string, specialization?: ?string, location_id?: ?int, experience_years?: ?int, phone?: ?string}  $data
      *
      * @throws ValidationException profil verified yang disimpan dalam keadaan tidak lengkap
      */
@@ -30,6 +31,7 @@ class ArchitectProfileService
             DB::transaction(function () use ($profile, $data, $newPhoto) {
                 $profile->user->forceFill(['name' => $data['name']])->save();
                 $profile->fill(collect($data)->except('name')->all());
+                $this->syncCityLabel($profile, $data);
 
                 if ($newPhoto !== null) {
                     $profile->forceFill(['photo_url' => $newPhoto]);
@@ -52,7 +54,19 @@ class ArchitectProfileService
             $this->deletePhoto($oldPhoto);
         }
 
-        return $profile->refresh();
+        return $profile->refresh()->load('location');
+    }
+
+    /**
+     * P-09: kolom city menyalin label lokasi yang dipilih (null jika lokasi dikosongkan).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function syncCityLabel(ArchitectProfile $profile, array $data): void
+    {
+        if (array_key_exists('location_id', $data)) {
+            $profile->city = $data['location_id'] === null ? null : Location::find($data['location_id'])?->label();
+        }
     }
 
     /**
@@ -101,7 +115,7 @@ class ArchitectProfileService
             'photo' => $profile->photo_url,
             'bio' => $profile->bio,
             'specialization' => $profile->specialization,
-            'city' => $profile->city,
+            'location_id' => $profile->location_id,
             'experience_years' => $profile->experience_years,
             'phone' => $profile->phone,
         ];

@@ -36,7 +36,7 @@ class VerificationService
 
         return $this->searchQuery($search)
             ->when($status, fn (Builder $query) => $query->where('verification_status', $status->value))
-            ->with(['user', 'latestRejection'])
+            ->with(['user', 'location', 'latestRejection'])
             ->orderByRaw($pendingFirst)
             ->orderByRaw("CASE WHEN ({$pendingFirst}) = 0 THEN architect_profiles.submitted_at END ASC")
             ->orderByDesc('architect_profiles.updated_at')

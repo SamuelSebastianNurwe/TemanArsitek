@@ -8,6 +8,7 @@ use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Policies\ArchitectProfilePolicy;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Models\Location;
 use App\Modules\Portfolio\Enums\PortfolioStatus;
 use App\Modules\Portfolio\Models\Portfolio;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -37,7 +38,7 @@ class ArchitectProfile extends Model
         'photo' => 'Foto profil',
         'bio' => 'Bio',
         'specialization' => 'Keahlian',
-        'city' => 'Kota domisili',
+        'location_id' => 'Kota/kabupaten domisili',
         'experience_years' => 'Pengalaman',
         'phone' => 'Nomor telepon',
     ];
@@ -51,6 +52,7 @@ class ArchitectProfile extends Model
         'bio',
         'specialization',
         'city',
+        'location_id',
         'experience_years',
         'phone',
     ];
@@ -77,6 +79,14 @@ class ArchitectProfile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Location, $this>
+     */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
     }
 
     /**

@@ -8,6 +8,8 @@ use App\Modules\Architect\Models\VerificationLog;
 use App\Modules\Architect\Services\ArchitectProfileService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\AuthService;
+use App\Modules\Catalog\Enums\LocationType;
+use App\Modules\Catalog\Models\Location;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -50,13 +52,18 @@ class ProfileApiTest extends TestCase
         return $this->asOwner($profile)->post(self::URL, $data + ['_method' => 'PUT'], ['Accept' => 'application/json']);
     }
 
+    private function locationId(string $type, string $name): int
+    {
+        return Location::where('type', $type)->where('name', $name)->value('id');
+    }
+
     private function completeData(array $override = []): array
     {
         return array_merge([
             'name' => 'Galih Ramadhan',
             'bio' => 'Arsitek rumah kos.',
             'specialization' => 'Rumah kos',
-            'city' => 'Jatinangor',
+            'location_id' => $this->locationId(LocationType::Regency->value, 'Sumedang'),
             'experience_years' => 7,
             'phone' => '0813-4545-6767',
         ], $override);
@@ -88,12 +95,12 @@ class ProfileApiTest extends TestCase
     {
         $profile = ArchitectProfile::factory()->draft()->create();
 
-        $this->putProfile($profile, ['name' => 'Nama Baru', 'city' => 'Bandung'])
+        $this->putProfile($profile, ['name' => 'Nama Baru', 'location_id' => $this->locationId(LocationType::City->value, 'Bandung')])
             ->assertOk()
             ->assertJsonPath('message', 'Profil berhasil disimpan.')
             ->assertJsonPath('data.verification_status', 'draft');
 
-        $this->assertSame('Bandung', $profile->fresh()->city);
+        $this->assertSame('Kota Bandung', $profile->fresh()->city);
         $this->assertSame('Nama Baru', $profile->user->fresh()->name);
     }
 
@@ -205,7 +212,7 @@ class ProfileApiTest extends TestCase
     {
         $profile = ArchitectProfile::factory()->verified()->create();
 
-        $this->putProfile($profile, $this->completeData(['city' => 'Cianjur']))
+        $this->putProfile($profile, $this->completeData(['location_id' => $this->locationId(LocationType::Regency->value, 'Cianjur')]))
             ->assertOk()
             ->assertJsonPath('data.verification_status', 'pending');
 
@@ -251,12 +258,12 @@ class ProfileApiTest extends TestCase
 
     public function test_submit_incomplete_lists_missing_fields(): void
     {
-        $profile = ArchitectProfile::factory()->complete()->create(['photo_url' => null, 'city' => null]);
+        $profile = ArchitectProfile::factory()->complete()->create(['photo_url' => null, 'location_id' => null]);
 
         $this->asOwner($profile)->postJson(self::URL.'/submit')
             ->assertStatus(422)
             ->assertJsonPath('errors.photo.0', 'Foto profil wajib diisi sebelum mengajukan verifikasi.')
-            ->assertJsonPath('errors.city.0', 'Kota domisili wajib diisi sebelum mengajukan verifikasi.');
+            ->assertJsonPath('errors.location_id.0', 'Kota/kabupaten domisili wajib diisi sebelum mengajukan verifikasi.');
 
         $this->assertSame(VerificationStatus::Draft, $profile->fresh()->verification_status);
     }
@@ -324,5 +331,15 @@ class ProfileApiTest extends TestCase
 
         $this->assertStringNotContainsString('password', $content);
         $this->assertStringNotContainsString('api_token', $content);
+    }
+
+    public function test_update_accepts_location_id(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->putProfile($profile, $this->completeData(['location_id' => $this->locationId(LocationType::City->value, 'Bandung')]))
+            ->assertOk()
+            ->assertJsonPath('data.location.label', 'Kota Bandung')
+            ->assertJsonPath('data.city', 'Kota Bandung');
     }
 }

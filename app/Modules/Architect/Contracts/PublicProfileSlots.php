@@ -23,6 +23,16 @@ interface PublicProfileSlots
     public function register(string $slot, string $view): void;
 
     /**
+     * Minta relasi ArchitectProfile ikut dimuat pada kartu dan halaman profil (hindari N+1 pada slot).
+     */
+    public function eagerLoad(string $relation): void;
+
+    /**
+     * @return list<string> relasi unik, urut pendaftaran
+     */
+    public function eagerLoads(): array;
+
+    /**
      * @return list<string> nama view terdaftar untuk slot, urut pendaftaran
      */
     public function viewsFor(string $slot): array;
