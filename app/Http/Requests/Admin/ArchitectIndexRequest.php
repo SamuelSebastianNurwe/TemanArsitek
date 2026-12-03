@@ -8,6 +8,9 @@ use Illuminate\Validation\Rule;
 
 class ArchitectIndexRequest extends FormRequest
 {
+    /** Nilai filter "Semua" (tanpa filter status). */
+    public const ALL_STATUSES = 'all';
+
     public function authorize(): bool
     {
         return true;
@@ -20,7 +23,7 @@ class ArchitectIndexRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(VerificationStatus::class)],
+            'status' => ['nullable', Rule::in([...array_column(VerificationStatus::cases(), 'value'), self::ALL_STATUSES])],
         ];
     }
 
@@ -31,13 +34,21 @@ class ArchitectIndexRequest extends FormRequest
     {
         return [
             'search.max' => 'Kata kunci pencarian maksimal :max karakter.',
-            'status.enum' => 'Status verifikasi tidak dikenal.',
+            'status.in' => 'Status verifikasi tidak dikenal.',
         ];
     }
 
     public function search(): ?string
     {
         return $this->validated('search');
+    }
+
+    /**
+     * Nilai tab aktif; $default dipakai bila parameter status tidak dikirim.
+     */
+    public function statusParam(string $default): string
+    {
+        return $this->validated('status') ?? $default;
     }
 
     public function status(): ?VerificationStatus

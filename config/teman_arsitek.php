@@ -12,6 +12,9 @@ return [
         'password' => env('ADMIN_PASSWORD', 'password'),
     ],
 
+    // Bahasa nama bulan/hari di tampilan (NFR-05).
+    'date_locale' => 'id',
+
     'pagination' => [
         'per_page' => 10,
     ],
