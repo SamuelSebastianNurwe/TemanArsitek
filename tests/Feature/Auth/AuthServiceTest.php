@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Exceptions\Auth\AccountInactiveException;
 use App\Exceptions\Auth\InvalidCredentialsException;
 use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
 use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

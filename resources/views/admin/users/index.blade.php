@@ -1,11 +1,11 @@
-@extends('layouts.admin')
+@extends('shared::layouts.admin')
 
 @section('title', 'Kelola Pengguna')
 @section('page_title', 'Kelola Pengguna')
 @section('page_subtitle', 'Akun nonaktif tidak bisa masuk ke sistem')
 
 @php
-  use App\Enums\UserRole;
+  use App\Modules\Shared\Enums\UserRole;
   use App\Enums\UserStatus;
 
   $tabs = collect(UserRole::cases())

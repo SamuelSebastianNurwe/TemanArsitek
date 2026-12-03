@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\UserStatus;
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ChangeUserStatusRequest;
 use App\Http\Requests\Admin\UserIndexRequest;
 use App\Models\User;
+use App\Modules\Shared\Http\Controllers\Controller;
 use App\Services\UserAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;

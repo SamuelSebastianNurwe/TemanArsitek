@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  @include('partials.panel-head')
+  @include('shared::partials.panel-head')
 </head>
 <body class="panel">
   <a class="skip-link" href="#konten">Lewati ke konten</a>

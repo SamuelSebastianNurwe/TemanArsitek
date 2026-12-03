@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Enums\UserRole;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Validation\Rule;
 
 class RegisterRequest extends AuthFormRequest

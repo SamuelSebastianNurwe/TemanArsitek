@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Ui;
+namespace Tests\Feature\Shared;
 
 use App\Enums\UserStatus;
 use App\Enums\VerificationStatus;

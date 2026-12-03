@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  @include('partials.panel-head')
+  @include('shared::partials.panel-head')
   <link rel="stylesheet" href="{{ asset('style/auth.css') }}">
 </head>
 <body class="panel">

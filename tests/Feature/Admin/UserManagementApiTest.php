@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
 use App\Services\AuthService;
 use App\Services\UserAccountService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

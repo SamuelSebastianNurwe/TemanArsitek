@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  @include('partials.panel-head')
+  @include('shared::partials.panel-head')
 </head>
 <body class="panel">
   <a class="skip-link" href="#konten">Lewati ke konten</a>
 
   <div class="admin-shell" data-admin-shell>
-    @include('partials.admin-sidebar')
+    @include('shared::partials.admin-sidebar')
     <div class="admin-backdrop" data-nav-close aria-hidden="true"></div>
 
     <div class="admin-main">

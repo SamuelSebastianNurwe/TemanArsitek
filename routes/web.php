@@ -1,10 +1,10 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Web\Admin\ArchitectController as AdminArchitectController;
 use App\Http\Controllers\Web\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Web\Architect\ProfileController as ArchitectProfileController;
 use App\Http\Controllers\Web\AuthController;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 // Home

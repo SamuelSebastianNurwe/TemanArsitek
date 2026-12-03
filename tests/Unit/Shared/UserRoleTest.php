@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\Unit\Enums;
+namespace Tests\Unit\Shared;
 
-use App\Enums\UserRole;
+use App\Modules\Shared\Enums\UserRole;
 use PHPUnit\Framework\TestCase;
 
 class UserRoleTest extends TestCase

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;

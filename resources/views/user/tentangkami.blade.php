@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('shared::layouts.app')
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('style/tk.css') }}">

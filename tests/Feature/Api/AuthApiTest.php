@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Api;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;

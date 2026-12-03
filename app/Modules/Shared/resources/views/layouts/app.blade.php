@@ -13,7 +13,7 @@
 <body>
 
   <!-- 🔝 Header -->
-  @include('components.header')
+  @include('shared::components.header')
 
   <!-- Main Content -->
   <main>
@@ -21,7 +21,7 @@
   </main>
 
   <!-- 🔚 Footer -->
-  @include('components.footer')
+  @include('shared::components.footer')
 
   @stack('scripts')
 </body>

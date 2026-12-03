@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Modules\Shared\Http\Middleware;
 
-use App\Enums\UserRole;
+use App\Modules\Shared\Enums\UserRole;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;

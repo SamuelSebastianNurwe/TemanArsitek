@@ -7,6 +7,6 @@
     <a href="#">Furniture</a>
     <a href="{{ route('tentangkami') }}">Tentang Kami</a>
 
-    @include('partials.auth-nav')
+    @include('shared::partials.auth-nav')
   </nav>
 </header>

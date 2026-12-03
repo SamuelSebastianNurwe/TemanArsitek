@@ -1,11 +1,11 @@
-@extends('layouts.auth')
+@extends('shared::layouts.auth')
 
 @section('title', 'Daftar Akun')
 @section('hero_title', 'Bergabung dengan Teman Arsitek')
 @section('hero_text', 'Calon klien bisa menemukan arsitek terverifikasi. Arsitek bisa memamerkan karyanya ke lebih banyak orang.')
 
 @php
-  use App\Enums\UserRole;
+  use App\Modules\Shared\Enums\UserRole;
 
   $roleIcons = [UserRole::Client->value => 'user', UserRole::Architect->value => 'ruler'];
 @endphp

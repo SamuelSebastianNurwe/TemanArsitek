@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Web\Architect;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Architect\UpdateArchitectProfileRequest;
 use App\Models\ArchitectProfile;
+use App\Modules\Shared\Http\Controllers\Controller;
 use App\Services\ArchitectProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

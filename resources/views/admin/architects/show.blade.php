@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('shared::layouts.admin')
 
 @section('title', 'Tinjau '.$profile->user->name)
 @section('page_title', 'Tinjau Arsitek')

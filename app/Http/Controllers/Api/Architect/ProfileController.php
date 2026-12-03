@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\Architect;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Architect\UpdateArchitectProfileRequest;
 use App\Http\Resources\ArchitectProfileResource;
 use App\Models\ArchitectProfile;
+use App\Modules\Shared\Http\Controllers\Controller;
 use App\Services\ArchitectProfileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -33,7 +33,7 @@
 
 @auth
   <span class="auth-nav-user">{{ auth()->user()->name }} <small>({{ auth()->user()->role->label() }})</small></span>
-  @if (auth()->user()->role !== \App\Enums\UserRole::Client)
+  @if (auth()->user()->role !== \App\Modules\Shared\Enums\UserRole::Client)
     <a href="{{ route(auth()->user()->role->homeRoute()) }}">Dasbor</a>
   @endif
   <form method="POST" action="{{ route('logout') }}" class="auth-nav-logout">

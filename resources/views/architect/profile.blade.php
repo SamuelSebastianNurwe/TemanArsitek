@@ -1,4 +1,4 @@
-@extends('layouts.architect')
+@extends('shared::layouts.architect')
 
 @section('title', 'Profil Saya')
 

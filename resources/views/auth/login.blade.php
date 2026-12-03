@@ -1,4 +1,4 @@
-@extends('layouts.auth')
+@extends('shared::layouts.auth')
 
 @section('title', 'Masuk')
 @section('hero_title', 'Temukan arsitek terpercaya untuk rumah impianmu')

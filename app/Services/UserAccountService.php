@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
-use App\Support\LikePattern;
+use App\Modules\Shared\Enums\UserRole;
+use App\Modules\Shared\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 

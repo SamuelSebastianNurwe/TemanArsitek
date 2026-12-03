@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Enums\VerificationDecision;
 use App\Enums\VerificationStatus;
 use App\Models\ArchitectProfile;
 use App\Models\User;
 use App\Models\VerificationLog;
+use App\Modules\Shared\Enums\UserRole;
 use App\Services\ArchitectProfileService;
 use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\DatabaseSeeder;

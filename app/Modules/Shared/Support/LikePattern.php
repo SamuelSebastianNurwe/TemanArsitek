@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Modules\Shared\Support;
 
 /**
  * Pola LIKE yang memperlakukan input pengguna secara harfiah (% dan _ bukan wildcard).

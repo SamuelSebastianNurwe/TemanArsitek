@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Enums\UserRole;
 use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Auth\Access\Response;
 
 class UserPolicy

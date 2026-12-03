@@ -1,10 +1,10 @@
 <?php
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Api\Admin\ArchitectController as AdminArchitectController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Architect\ProfileController as ArchitectProfileController;
 use App\Http\Controllers\Api\AuthController;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');

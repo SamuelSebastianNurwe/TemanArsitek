@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Enums\VerificationStatus;
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArchitectIndexRequest;
 use App\Http\Requests\Admin\RejectArchitectRequest;
 use App\Models\ArchitectProfile;
+use App\Modules\Shared\Http\Controllers\Controller;
 use App\Services\VerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

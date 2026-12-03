@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Exceptions\Auth\AccountInactiveException;
 use App\Exceptions\Auth\InvalidCredentialsException;
 use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 

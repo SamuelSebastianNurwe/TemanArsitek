@@ -2,7 +2,7 @@
 
 use App\Http\Middleware\AuthenticateWithApiToken;
 use App\Http\Middleware\EnsureAccountIsActive;
-use App\Http\Middleware\EnsureUserHasRole;
+use App\Modules\Shared\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

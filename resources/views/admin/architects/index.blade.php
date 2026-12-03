@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('shared::layouts.admin')
 
 @section('title', 'Kelola Arsitek')
 @section('page_title', 'Kelola Arsitek')

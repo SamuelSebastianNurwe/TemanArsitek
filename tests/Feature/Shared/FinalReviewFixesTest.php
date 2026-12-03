@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Shared;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArchitectIndexRequest;
 use App\Http\Requests\Admin\RejectArchitectRequest;
 use App\Http\Resources\ArchitectProfileResource;
 use App\Models\ArchitectProfile;
+use App\Modules\Shared\Http\Controllers\Controller;
 use App\Services\VerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
