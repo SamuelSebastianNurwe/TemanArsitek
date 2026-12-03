@@ -25,6 +25,12 @@ Aturan harga paket (K-05): konsultasi berbayar = harga tetap (`price_min`, `pric
 
 Input harga menerima "Rp 150.000.000" atau "150.000.000": trait `Http\Requests\Concerns\NormalizesRupiah` (helper publik, dipakai juga paket layanan dan pencarian) membuang karakter non-digit di `prepareForValidation()`.
 
+Web publik (tamu boleh):
+
+| Nama | Method & URI | Isi |
+|---|---|---|
+| `catalog.public.designs.show` | GET `/desain/{design}` | Detail desain: galeri, kisaran harga, spesifikasi (baris kosong disembunyikan), deskripsi, arsitek, desain lain dari arsitek yang sama. 404 bila draf, disembunyikan, atau arsitek tidak `publiclyVisible()` |
+
 Web (halaman statis lama): `home` GET `/`, `gallery` GET `/gallery`, `rumah`, `denah`, `desaininterior`, `tentangkami`.
 
 API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]}`):
@@ -33,6 +39,10 @@ API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]
 |---|---|---|
 | GET | `/api/v1/catalog/locations` | `id`, `name`, `type`, `type_label`, `province`, `label`; urut provinsi utama (`catalog.primary_province`), provinsi, tipe, nama |
 | GET | `/api/v1/catalog/categories` | `id`, `name`, `slug`, `description`; urut nama |
+| GET | `/api/v1/catalog/designs/{design}` | `PublicDesignResource`: `DesignResource` tanpa `status`, `status_label`, `hidden_reason`, ditambah `architect` (`id`, `name`, `photo_url`, `location`); 404 bila tidak tampil publik |
+| GET | `/api/v1/catalog/architects/{architectProfile}/packages` | Paket aktif (`ServicePackageResource`); 404 bila arsitek tidak `publiclyVisible()` |
+
+`DesignSummaryResource` (`id`, `title`, `category`, `price_min`, `price_max`, `starting_price_label`, `cover_url`, `location`, `architect`, `published_at`) dipakai daftar desain (Search, beranda); relasi `PublicDesignService::cardRelations()` harus dimuat.
 
 API desain milik arsitek (header `Authorization: Bearer <token>`, middleware `auth.token` + `role:architect`; 401 tanpa token, 403 untuk klien/admin dan arsitek lain; 422 berbahasa Indonesia). Memakai ulang `StoreDesignRequest`/`UpdateDesignRequest`/`DesignIndexRequest` milik web. Bentuk: `{"message": "...", "data": DesignResource}`; daftar berpaginasi dengan `meta`.
 
@@ -86,6 +96,18 @@ Migrasi `2026_12_03_300002_insert_reference_locations_and_categories` memanggil 
 - `locationsByProvince(): array<string, Collection<Location>>` diurutkan `Location::ordered()`.
 - `categories(): Collection<Category>` diurutkan nama.
 
+### Slot profil arsitek yang didaftarkan Catalog
+
+Didaftarkan di `CatalogServiceProvider::boot()` lewat `PublicProfileSlots` milik `Architect` (setelah `parent::boot()`):
+
+| Slot | View | Isi |
+|---|---|---|
+| `layanan-harga` | `catalog::slots.services` | "Layanan dan Harga": paket aktif (`priceLabel()`), catatan harga acuan, pesan kosong |
+| `layanan-harga` | `catalog::slots.designs` | "Desain Rumah": desain terbit arsitek (maks `catalog.profile_designs_limit`); view composer mengisi `$designs`; tidak dirender bila kosong |
+| `kartu-harga` | `catalog::slots.card-price` | "Mulai dari Rp X" (harga terendah paket aktif) pada kartu arsitek |
+
+Eager load yang diminta: `activeServices`. Komponen `<x-catalog::design-card :design="$design" />` membaca `PublicDesignService::cardRelations()`.
+
 ## Event
 
 Tidak ada yang ditetapkan.
@@ -94,8 +116,8 @@ Tidak ada yang ditetapkan.
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-07 Detail desain + galeri + rentang harga | Belum | - |
-| FR-08 (layanan & harga di profil arsitek) | Belum | - |
+| FR-07 Detail desain + galeri + rentang harga | Selesai (web + API) | `tests/Feature/Catalog/PublicDesignWebTest.php`, `PublicDesignApiTest.php` |
+| FR-08 (layanan & harga di profil arsitek) | Selesai (slot profil + kartu, API paket) | `tests/Feature/Catalog/ProfileSlotsTest.php`, `PublicDesignApiTest.php` |
 | FR-12 (desain, layanan, harga oleh arsitek) | Selesai (desain dan layanan & harga, web + API) | `tests/Feature/Catalog/DesignWebTest.php`, `DesignApiTest.php`, `ServicePackageServiceTest.php`, `ServicePackageWebTest.php`, `ServicePackageApiTest.php` |
 | FR-14 (kategori, lokasi) | Belum | - |
 

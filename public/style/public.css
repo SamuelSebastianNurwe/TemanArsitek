@@ -245,3 +245,48 @@
     order: -1;
   }
 }
+
+/* ---------- Katalog: harga, daftar paket layanan ---------- */
+
+.public-card__price {
+  font-weight: 650;
+  color: var(--color-primary);
+}
+
+.public-price {
+  margin: 4px 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.service-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.service-list__item {
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.service-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.service-list__name {
+  margin: 0;
+  font-size: 16px;
+}
+
+.service-list__price {
+  margin: 6px 0;
+  font-weight: 650;
+}

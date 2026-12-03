@@ -71,7 +71,7 @@ class PublicProfileSlotsTest extends TestCase
         $profile = ArchitectProfile::factory()->verified()->create();
         $this->slots()->eagerLoad('location');
         $this->slots()->eagerLoad('location');
-        $this->assertSame(['location'], $this->slots()->eagerLoads());
+        $this->assertSame(1, array_count_values($this->slots()->eagerLoads())['location']);
 
         Model::preventLazyLoading();
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Web\DesignController;
+use App\Modules\Catalog\Http\Controllers\Web\PublicDesignController;
 use App\Modules\Catalog\Http\Controllers\Web\ServicePackageController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,8 @@ Route::get('/denah', function () {
 Route::get('/tentangkami', function () {
     return view('catalog::tentangkami');
 })->name('tentangkami');
+
+Route::get('/desain/{design}', [PublicDesignController::class, 'show'])->whereNumber('design')->name('catalog.public.designs.show');
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/desain')->name('catalog.designs.')->group(function () {
     Route::get('/', [DesignController::class, 'index'])->name('index');

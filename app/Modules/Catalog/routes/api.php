@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Api\DesignController;
+use App\Modules\Catalog\Http\Controllers\Api\PublicCatalogController;
 use App\Modules\Catalog\Http\Controllers\Api\ReferenceDataController;
 use App\Modules\Catalog\Http\Controllers\Api\ServicePackageController;
 use App\Modules\Shared\Enums\UserRole;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1/catalog')->group(function () {
     Route::get('locations', [ReferenceDataController::class, 'locations']);
     Route::get('categories', [ReferenceDataController::class, 'categories']);
+    Route::get('designs/{design}', [PublicCatalogController::class, 'show'])->whereNumber('design');
+    Route::get('architects/{architectProfile}/packages', [PublicCatalogController::class, 'packages'])->whereNumber('architectProfile');
 
     Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {
         Route::get('me/designs', [DesignController::class, 'index']);
