@@ -3,6 +3,7 @@
 namespace Tests\Feature\Portfolio;
 
 use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Auth\Models\User;
 use App\Modules\Portfolio\Enums\BuildingType;
 use App\Modules\Portfolio\Enums\PortfolioStatus;
 use App\Modules\Portfolio\Models\Portfolio;
@@ -82,7 +83,7 @@ class PortfolioServiceTest extends TestCase
     public function test_update_resets_approved_to_pending_and_clears_review(): void
     {
         $portfolio = $this->portfolioWithFiles(1);
-        $portfolio->forceFill(['status' => PortfolioStatus::Approved, 'reviewed_at' => now(), 'reviewed_by' => \App\Modules\Auth\Models\User::factory()->admin()->create()->id])->save();
+        $portfolio->forceFill(['status' => PortfolioStatus::Approved, 'reviewed_at' => now(), 'reviewed_by' => User::factory()->admin()->create()->id])->save();
 
         $updated = $this->service->update($portfolio, $this->data(['title' => 'Baru']));
 
@@ -100,7 +101,7 @@ class PortfolioServiceTest extends TestCase
             'status' => PortfolioStatus::Rejected,
             'rejection_reason' => 'Buram',
             'reviewed_at' => now(),
-            'reviewed_by' => \App\Modules\Auth\Models\User::factory()->admin()->create()->id,
+            'reviewed_by' => User::factory()->admin()->create()->id,
         ])->save();
 
         $updated = $this->service->update($portfolio, $this->data());
@@ -153,6 +154,7 @@ class PortfolioServiceTest extends TestCase
         $this->assertDatabaseHas('portfolio_images', ['id' => $image->id]);
         Storage::disk('public')->assertExists($image->image_url);
         $this->assertNotSame('Ubah', $portfolio->fresh()->title);
+        $this->assertSame(PortfolioStatus::Pending, $portfolio->fresh()->status);
     }
 
     public function test_update_rejects_more_than_max_images(): void
@@ -185,6 +187,57 @@ class PortfolioServiceTest extends TestCase
 
         $this->assertSame([], Storage::disk('public')->allFiles('portfolio-images'));
         $this->assertSame(0, Portfolio::count());
+    }
+
+    public function test_create_rejects_zero_images(): void
+    {
+        $owner = ArchitectProfile::factory()->verified()->create();
+
+        try {
+            $this->service->create($owner, $this->data(), []);
+            $this->fail('ValidationException tidak dilempar.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Portofolio harus memiliki minimal 1 foto.', $e->errors()['images'][0]);
+        }
+
+        $this->assertSame(0, Portfolio::count());
+    }
+
+    public function test_create_rejects_more_than_max_images(): void
+    {
+        config(['teman_arsitek.portfolio.max_images' => 2]);
+        $owner = ArchitectProfile::factory()->verified()->create();
+
+        try {
+            $this->service->create($owner, $this->data(), [$this->image('1.jpg'), $this->image('2.jpg'), $this->image('3.jpg')]);
+            $this->fail('ValidationException tidak dilempar.');
+        } catch (ValidationException $e) {
+            $this->assertSame('Maksimal 2 foto per portofolio.', $e->errors()['images'][0]);
+        }
+
+        $this->assertSame(0, Portfolio::count());
+        $this->assertSame([], Storage::disk('public')->allFiles('portfolio-images'));
+    }
+
+    public function test_failed_update_transaction_removes_new_files_and_keeps_old(): void
+    {
+        $portfolio = $this->portfolioWithFiles(1);
+        $portfolio->forceFill(['status' => PortfolioStatus::Rejected, 'rejection_reason' => 'Buram'])->save();
+        $old = $portfolio->images[0];
+        Portfolio::saving(fn () => throw new RuntimeException('gagal'));
+
+        try {
+            $this->service->update($portfolio, $this->data(['title' => 'Ubah']), [$this->image('new.jpg')], [], [$old->id]);
+            $this->fail('RuntimeException tidak dilempar.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('gagal', $e->getMessage());
+        }
+
+        $this->assertSame([$old->image_url], Storage::disk('public')->allFiles('portfolio-images'));
+        $this->assertDatabaseHas('portfolio_images', ['id' => $old->id]);
+        $fresh = Portfolio::find($portfolio->id);
+        $this->assertSame(PortfolioStatus::Rejected, $fresh->status);
+        $this->assertNotSame('Ubah', $fresh->title);
     }
 
     public function test_delete_removes_rows_and_files(): void

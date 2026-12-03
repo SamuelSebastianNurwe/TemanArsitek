@@ -23,6 +23,7 @@ class PortfolioService
      */
     public function create(ArchitectProfile $owner, array $data, array $images, array $captions = []): Portfolio
     {
+        $this->ensureImageCount(count($images));
         $paths = $this->storeMany($images);
 
         try {

@@ -50,6 +50,7 @@ class Portfolio extends Model
         return [
             'status' => PortfolioStatus::class,
             'building_type' => BuildingType::class,
+            'architect_id' => 'integer',
             'year' => 'integer',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
