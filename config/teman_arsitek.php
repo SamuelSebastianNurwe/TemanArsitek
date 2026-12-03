@@ -31,5 +31,21 @@ return [
         'max_image_kb' => 5120,
         'image_mimes' => 'jpg,jpeg,png',
         'architect_photo_dir' => 'architect-photos',
+        'portfolio_image_dir' => 'portfolio-images',
+    ],
+
+    'portfolio' => [
+        'max_images' => 10,
+        'min_year' => 1900,
+    ],
+
+    'public_profile' => [
+        'per_page' => 12,
+        'other_works_limit' => 4,
+    ],
+
+    'admin_dashboard' => [
+        'queue_limit' => 6,
+        'registration_months' => 6,
     ],
 ];

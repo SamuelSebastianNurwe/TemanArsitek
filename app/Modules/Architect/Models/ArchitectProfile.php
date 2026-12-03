@@ -8,6 +8,8 @@ use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Policies\ArchitectProfilePolicy;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
+use App\Modules\Portfolio\Enums\PortfolioStatus;
+use App\Modules\Portfolio\Models\Portfolio;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,6 +95,33 @@ class ArchitectProfile extends Model
         return $this->hasOne(VerificationLog::class, 'architect_id')
             ->ofMany(['decided_at' => 'max', 'id' => 'max'], function (Builder $query) {
                 $query->where('decision', VerificationDecision::Rejected->value);
+            });
+    }
+
+    /**
+     * @return HasMany<Portfolio, $this>
+     */
+    public function portfolios(): HasMany
+    {
+        return $this->hasMany(Portfolio::class, 'architect_id');
+    }
+
+    /**
+     * @return HasMany<Portfolio, $this>
+     */
+    public function approvedPortfolios(): HasMany
+    {
+        return $this->portfolios()->approved()->latest('reviewed_at')->latest('id');
+    }
+
+    /**
+     * @return HasOne<Portfolio, $this>
+     */
+    public function latestApprovedPortfolio(): HasOne
+    {
+        return $this->hasOne(Portfolio::class, 'architect_id')
+            ->ofMany(['reviewed_at' => 'max', 'id' => 'max'], function (Builder $query) {
+                $query->where('status', PortfolioStatus::Approved->value);
             });
     }
 
