@@ -81,6 +81,34 @@ class PortfolioWebTest extends TestCase
             ->assertDontSee('Karya Disetujui');
     }
 
+    public function test_index_links_public_page_only_for_approved_and_visible(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = ArchitectProfile::factory()->verified()->create();
+        $approved = Portfolio::factory()->approved($admin)->create(['architect_id' => $owner->id]);
+        $pending = Portfolio::factory()->pending()->create(['architect_id' => $owner->id]);
+
+        $response = $this->actingAs($owner->user)->get(self::INDEX_URL)->assertOk();
+        $response->assertSee(route('portfolio.public.show', $approved->id), false);
+        $response->assertDontSee(route('portfolio.public.show', $pending->id), false);
+        $response->assertSee('Lihat halaman publik');
+    }
+
+    public function test_index_hides_public_link_when_profile_not_visible(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $owner = ArchitectProfile::factory()->draft()->create();
+        $approved = Portfolio::factory()->approved($admin)->create(['architect_id' => $owner->id]);
+
+        $this->actingAs($owner->user)->get(self::INDEX_URL)->assertOk()
+            ->assertDontSee(route('portfolio.public.show', $approved->id), false);
+    }
+
+    public function test_new_portfolio_defaults_to_pending_status_enum(): void
+    {
+        $this->assertSame(PortfolioStatus::Pending->value, (new Portfolio)->getAttributes()['status']);
+    }
+
     public function test_index_past_last_page_shows_back_link(): void
     {
         $owner = ArchitectProfile::factory()->verified()->create();

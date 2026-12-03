@@ -39,7 +39,7 @@ class Portfolio extends Model
     ];
 
     protected $attributes = [
-        'status' => 'pending',
+        'status' => PortfolioStatus::Pending->value,
     ];
 
     /**

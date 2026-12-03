@@ -61,6 +61,10 @@
 
       <h3 class="text-muted text-small" style="font-weight: 500; margin-bottom: 6px">Bio</h3>
       <p class="prose">{{ $value($profile->bio) }}</p>
+
+      <hr class="divider">
+
+      <a href="{{ route('admin-dashboard.portfolios.index', ['search' => $profile->user->email]) }}" class="btn btn-secondary btn-sm">Lihat portofolio arsitek ini</a>
     </section>
 
     <div class="page-stack">

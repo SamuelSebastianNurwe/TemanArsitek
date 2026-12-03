@@ -189,6 +189,28 @@ class PublicProfileWebTest extends TestCase
             ->assertDontSee('Karya Belum Tinjau');
     }
 
+    public function test_preview_for_unverified_owner_does_not_link_portfolio_cards(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+        $this->portfolios($profile, 1, 'approved', ['title' => 'Karya Tanpa Tautan']);
+        $id = $profile->approvedPortfolios()->first()->id;
+
+        $this->actingAs($profile->user)->get('/arsitek/halaman-publik')
+            ->assertOk()
+            ->assertSee('Karya Tanpa Tautan')
+            ->assertSee('Tampil publik setelah profil terverifikasi')
+            ->assertDontSee(route('portfolio.public.show', $id), false);
+    }
+
+    public function test_preview_for_visible_owner_links_portfolio_cards(): void
+    {
+        $profile = $this->visible('Pemilik Tautan', 1);
+        $id = $profile->approvedPortfolios()->first()->id;
+
+        $this->actingAs($profile->user)->get('/arsitek/halaman-publik')
+            ->assertSee(route('portfolio.public.show', $id), false);
+    }
+
     public function test_preview_hides_verified_badge_for_unverified_owner(): void
     {
         $profile = ArchitectProfile::factory()->draft()->create();

@@ -50,6 +50,16 @@ class VerificationWebTest extends TestCase
             ->assertSee($draft->user->name);
     }
 
+    public function test_show_links_to_architect_portfolio_moderation(): void
+    {
+        $profile = ArchitectProfile::factory()->pending()->create();
+
+        $this->actingAs($this->admin)->get("/admin/arsitek/{$profile->id}")
+            ->assertOk()
+            ->assertSee('Lihat portofolio arsitek ini')
+            ->assertSee(route('admin-dashboard.portfolios.index', ['search' => $profile->user->email]), false);
+    }
+
     public function test_index_search_and_pagination_keep_query(): void
     {
         foreach (range(1, 15) as $i) {

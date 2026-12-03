@@ -27,6 +27,7 @@ class PortfolioController extends Controller
             'items' => $this->portfolioService->paginateForOwner($owner, $request->status()),
             'counts' => $this->portfolioService->countForOwner($owner),
             'currentStatus' => $request->statusParam(),
+            'publiclyVisible' => $owner->isPubliclyVisible(),
         ]);
     }
 

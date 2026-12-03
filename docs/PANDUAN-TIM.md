@@ -32,7 +32,7 @@ php artisan storage:link   # abaikan jika sudah ada
 
 Tidak perlu `migrate:fresh`. Di database bersama hanya `php artisan migrate` (CLAUDE.md §3a); sebelum itu cek kolom lama `users` (K-09.3).
 
-Catatan XAMPP: unggahan gambar portofolio sampai 10 foto x 5 MB. Di `php.ini` set `upload_max_filesize` minimal `5M` dan `post_max_size` minimal `55M`, lalu restart Apache. Unggahan yang melebihi `post_max_size` menampilkan halaman 413 (web) atau JSON 413 (API).
+Catatan XAMPP: unggahan gambar portofolio sampai 10 foto x 5 MB. Di `php.ini` set `upload_max_filesize` minimal `5M` dan `post_max_size` minimal `55M`, lalu restart Apache. Alasannya, 10 foto x 5 MB bisa mencapai 50 MB dalam satu permintaan, sehingga `post_max_size` harus minimal `55M` (bawaan XAMPP hanya `40M`); jika tidak, halaman 413 muncul. Unggahan yang melebihi `post_max_size` menampilkan halaman 413 (web) atau JSON 413 (API).
 
 ## 1. Menjalankan dari nol
 

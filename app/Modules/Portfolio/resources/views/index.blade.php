@@ -51,6 +51,9 @@
                 <p class="portfolio-card__reason"><strong>Alasan:</strong> {{ $portfolio->rejection_reason }}</p>
               @endif
               <div class="portfolio-card__actions">
+                @if ($publiclyVisible && $portfolio->status === PortfolioStatus::Approved)
+                  <a href="{{ route('portfolio.public.show', $portfolio->id) }}" class="btn btn-secondary btn-sm">Lihat halaman publik</a>
+                @endif
                 <a href="{{ route('portfolio.edit', $portfolio) }}" class="btn btn-secondary btn-sm">{{ $rejected ? 'Perbaiki' : 'Ubah' }}</a>
                 <form method="POST" action="{{ route('portfolio.destroy', $portfolio) }}" data-confirm="Hapus portofolio ini beserta semua fotonya?">
                   @csrf

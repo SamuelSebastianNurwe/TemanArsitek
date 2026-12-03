@@ -86,7 +86,7 @@
         @else
           <div class="public-grid public-grid--wide">
             @foreach ($portfolios as $portfolio)
-              <x-portfolio::portfolio-card :portfolio="$portfolio" />
+              <x-portfolio::portfolio-card :portfolio="$portfolio" :linked="$profile->isPubliclyVisible()" />
             @endforeach
           </div>
         @endif
