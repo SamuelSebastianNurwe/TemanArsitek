@@ -17,7 +17,8 @@ class PublicLayoutTest extends TestCase
         $this->assertStringContainsString('style/public.css', $html);
         $this->assertStringContainsString(route('login'), $html);
         $this->assertStringContainsString(route('register'), $html);
-        $this->assertStringContainsString(route('gallery'), $html);
+        $this->assertStringContainsString(route('search.index'), $html);
+        $this->assertStringContainsString('Cari Desain', $html);
         $this->assertStringNotContainsString('Keluar', $html);
     }
 

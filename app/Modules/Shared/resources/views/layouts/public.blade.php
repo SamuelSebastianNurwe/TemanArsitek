@@ -11,7 +11,7 @@
     $publicMenu = [
         ['Beranda', 'home'],
         ['Arsitek', 'architect.public.index'],
-        ['Galeri Desain', 'gallery'],
+        ['Cari Desain', 'search.index'],
         ['Tentang Kami', 'tentangkami'],
     ];
     $currentUser = auth()->user();
