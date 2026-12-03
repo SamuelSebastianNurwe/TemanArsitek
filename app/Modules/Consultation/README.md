@@ -7,7 +7,24 @@
 
 ## Rute
 
-Belum ada. Prefiks API yang akan dipakai: `/api/v1/consultation/...`.
+| Nama | Method & URI | Middleware | Keterangan |
+|---|---|---|---|
+| `consultation.quick.create` | GET `/tanya-singkat` (`?arsitek={id}`) | `auth`, `role:client` | Form Tanya Singkat + sisa kuota; arsitek harus publik (404) |
+| `consultation.quick.store` | POST `/tanya-singkat` | `auth`, `role:client` | Kirim pertanyaan; dijawab sistem |
+
+API (`auth.token`, `role:client`), prefiks `/api/v1/consultation`:
+
+| Method & URI | Keterangan |
+|---|---|
+| GET `quick-questions/quota` | `{limit, used, remaining, renews_at}` |
+| POST `quick-questions` | `topic`, `question`, `architect_id?` → 201 `ConsultationResource` + `messages`; 422 bila kuota habis |
+
+## Tanya Singkat (P-01 s.d. P-03)
+
+- Klien memilih topik (`QuickTopic`) dan menulis pertanyaan; `QuickQuestionService::ask` langsung membuat konsultasi `quick`/`answered` dengan 2 pesan (pertanyaan klien + jawaban `system` dari `config('teman_arsitek.consultation.quick_answers')`).
+- Bila `architect_id` diberikan (arsitek publik) dan arsitek punya paket konsultasi aktif, jawaban ditambah ajakan konsultasi berbayar dengan harga termurah.
+- Kuota 5 pertanyaan per klien per 30 hari bergulir (`quick_limit`, `quick_period_days`); `QuickQuota` menyimpan `limit`, `used`, `remaining`, `renewsAt`. Pemeriksaan dilakukan dalam transaksi dengan `lockForUpdate` pada baris `users` klien.
+- Setelah kirim, web sementara kembali ke form (`?arsitek=` dipertahankan); Task 6 mengalihkan ke `consultation.show`.
 
 ## Tabel milik modul
 
@@ -54,6 +71,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 | FR | Status | Bukti test |
 |---|---|---|
 | FR-10 Klien mengajukan konsultasi | Sebagian (skema + model) | `tests/Feature/Consultation/ConsultationSchemaTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
+| K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai (tampilan jawaban di Task 6) | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
 | FR-13 Arsitek menanggapi + ubah status, percakapan | Belum | - |
 
 ## Keputusan terkait

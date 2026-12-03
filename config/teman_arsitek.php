@@ -78,7 +78,14 @@ return [
         'reason_max_length' => 1000,
         'messages_page_size' => 50,
         'poll_interval_seconds' => 10,
-        'quick_answers' => [],
+        'quick_answers' => [
+            'cost' => 'Biaya jasa desain umumnya dihitung per meter persegi luas bangunan atau per paket (denah 2D, desain 3D, gambar kerja). Kisaran harga tiap arsitek tampil di bagian Layanan dan Harga pada profilnya. Harga di katalog bersifat indikatif; nilai akhir disepakati lewat penawaran arsitek.',
+            'duration' => 'Desain denah sederhana biasanya selesai dalam 1–2 minggu, desain 3D 2–4 minggu, dan gambar kerja lengkap 4–8 minggu, tergantung luas bangunan dan jumlah revisi. Jadwal pasti dicantumkan arsitek dalam penawarannya.',
+            'permit' => 'Persetujuan Bangunan Gedung (PBG) diajukan lewat SIMBG pemerintah daerah dengan dokumen gambar arsitektur, struktur, dan utilitas. Aturan KDB/KLB berbeda di tiap kota/kabupaten, jadi pilih arsitek yang mengenal daerah lahan Anda.',
+            'process' => 'Alurnya: pilih arsitek, berkonsultasi untuk menyamakan kebutuhan, ajukan paket proyek, terima penawaran, bayar DP 50%, pantau progres, lalu lunasi 50% setelah Anda mengonfirmasi pekerjaan selesai.',
+            'payment' => 'Pembayaran memakai transfer bank: DP 50% di awal dan pelunasan 50% di akhir. Unggah bukti transfer di Teman Arsitek, lalu admin memverifikasinya. Pelunasan ditahan admin sampai Anda mengonfirmasi pekerjaan selesai.',
+            'other' => 'Terima kasih atas pertanyaan Anda. Pertanyaan ini memerlukan jawaban langsung dari arsitek. Gunakan konsultasi berbayar agar arsitek dapat menjawab sesuai kondisi Anda.',
+        ],
     ],
 
     'engagement' => [
