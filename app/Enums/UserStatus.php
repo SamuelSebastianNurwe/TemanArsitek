@@ -14,4 +14,12 @@ enum UserStatus: string
             self::Inactive => 'Nonaktif',
         };
     }
+
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Active => 'success',
+            self::Inactive => 'neutral',
+        };
+    }
 }

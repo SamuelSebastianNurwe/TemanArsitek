@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -50,6 +51,16 @@ class User extends Authenticatable
             'skills' => 'array',
             'hourly_rate' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Selalu ada untuk akun arsitek (dibuat saat registrasi).
+     *
+     * @return HasOne<ArchitectProfile, $this>
+     */
+    public function architectProfile(): HasOne
+    {
+        return $this->hasOne(ArchitectProfile::class);
     }
 
     public function isActive(): bool

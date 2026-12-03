@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Exceptions\Auth\AccountInactiveException;
 use App\Exceptions\Auth\InvalidCredentialsException;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthService
@@ -16,17 +17,23 @@ class AuthService
      */
     public function register(array $data): User
     {
-        $user = new User([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => $data['password'], // di-hash oleh cast "hashed"
-        ]);
-        $user->forceFill([
-            'role' => UserRole::from($data['role']),
-            'status' => UserStatus::Active,
-        ])->save();
+        return DB::transaction(function () use ($data): User {
+            $user = new User([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => $data['password'], // di-hash oleh cast "hashed"
+            ]);
+            $user->forceFill([
+                'role' => UserRole::from($data['role']),
+                'status' => UserStatus::Active,
+            ])->save();
 
-        return $user;
+            if ($user->role === UserRole::Architect) {
+                $user->architectProfile()->create();
+            }
+
+            return $user;
+        });
     }
 
     /**
