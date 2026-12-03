@@ -4,11 +4,22 @@
 - **Namespace:** `App\Modules\Portfolio` · **View:** `portfolio::` · **Provider:** `PortfolioServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Samuel_Akun-Arsitek-Portofolio-Admin.pdf`
 
-Skema, enum, model, dan factory sudah ada (iterasi 3, Task 4). Rute, service, dan halaman menyusul di task berikutnya. Tinjauan portofolio oleh admin berada di modul `AdminDashboard`.
+Skema, enum, model, factory, service, dan halaman web arsitek sudah ada (iterasi 3, Task 4-6). API menyusul. Tinjauan portofolio oleh admin berada di modul `AdminDashboard`.
 
 ## Rute
 
-Belum ada.
+Web (middleware `auth`, `role:architect`):
+
+| Nama | Method | URI |
+|---|---|---|
+| `portfolio.index` | GET | `/arsitek/portofolio` (filter `?status=pending\|approved\|rejected\|all`) |
+| `portfolio.create` | GET | `/arsitek/portofolio/tambah` |
+| `portfolio.store` | POST | `/arsitek/portofolio` |
+| `portfolio.edit` | GET | `/arsitek/portofolio/{portfolio}/ubah` |
+| `portfolio.update` | PUT | `/arsitek/portofolio/{portfolio}` |
+| `portfolio.destroy` | DELETE | `/arsitek/portofolio/{portfolio}` |
+
+Unggahan melebihi `post_max_size` ditolak `ValidatePostSize` (413) sebelum sesi dimulai: web menampilkan `errors/413`, API menjawab JSON 413.
 
 ## Tabel milik modul
 
@@ -31,10 +42,10 @@ Kolom tambahan di luar ERD TA (keputusan P-03, K-13): `rejection_reason`, `submi
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-10 Tambah portofolio + gambar | Belum (skema siap) | `PortfolioSchemaTest` |
-| FR-11 Ubah portofolio milik sendiri | Belum | - |
-| FR-12 Hapus portofolio + gambar | Belum | - |
-| FR-13 Daftar portofolio milik arsitek + status tinjauan | Belum | - |
+| FR-10 Tambah portofolio + gambar | Selesai (web) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioServiceTest.php` |
+| FR-11 Ubah portofolio milik sendiri | Selesai (web) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioServiceTest.php` |
+| FR-12 Hapus portofolio + gambar | Selesai (web) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioServiceTest.php` |
+| FR-13 Daftar portofolio milik arsitek + status tinjauan | Selesai (web) | `tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioServiceTest.php` |
 
 ## Keputusan terkait
 

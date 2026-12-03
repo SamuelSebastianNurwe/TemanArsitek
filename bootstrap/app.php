@@ -78,6 +78,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $message = match ($e->getStatusCode()) {
                 Response::HTTP_METHOD_NOT_ALLOWED => 'Metode tidak diizinkan.',
                 419 => 'Sesi Anda telah berakhir. Silakan muat ulang halaman.',
+                Response::HTTP_REQUEST_ENTITY_TOO_LARGE => 'Ukuran total berkas terlalu besar. Kurangi jumlah atau ukuran foto.',
                 Response::HTTP_INTERNAL_SERVER_ERROR => config('app.debug') ? null : 'Terjadi kesalahan pada server.',
                 default => null,
             };
