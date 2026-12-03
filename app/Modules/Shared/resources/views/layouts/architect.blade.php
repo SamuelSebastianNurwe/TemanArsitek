@@ -12,6 +12,7 @@
         ['Portofolio Saya', 'portfolio.index', 'image', 'portfolio.*'],
         ['Desain Saya', 'catalog.designs.index', 'home', 'catalog.designs.*'],
         ['Layanan & Harga', 'catalog.packages.index', 'card', 'catalog.packages.*'],
+        ['Permintaan Konsultasi', 'consultation.architect.index', 'chat', 'consultation.architect.*'],
         ['Lihat Halaman Publik', 'architect.public.preview', 'eye', 'architect.public.preview'],
     ];
   @endphp
