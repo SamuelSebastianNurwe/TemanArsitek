@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Consultation` · **View:** `consultation::` · **Provider:** `ConsultationServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini baru **skema, enum, model, dan factory** (Task 1); rute, service, dan halaman menyusul.
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia skema, Tanya Singkat, serta pengajuan/pembatalan konsultasi berbayar dan "Konsultasi Saya" (Task 1–3); tanggapan arsitek, chat, dan admin menyusul.
 
 ## Rute
 
@@ -11,6 +11,10 @@
 |---|---|---|---|
 | `consultation.quick.create` | GET `/tanya-singkat` (`?arsitek={id}`) | `auth`, `role:client` | Form Tanya Singkat + sisa kuota; arsitek harus publik (404) |
 | `consultation.quick.store` | POST `/tanya-singkat` | `auth`, `role:client` | Kirim pertanyaan; dijawab sistem |
+| `consultation.client.index` | GET `/konsultasi` (`?status=open\|closed\|all`) | `auth`, `role:client` | "Konsultasi Saya": tab Berjalan (bawaan)/Selesai/Semua; filter tidak dikenal dialihkan ke rute tanpa query |
+| `consultation.client.create` | GET `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Form pengajuan konsultasi berbayar; arsitek harus publik (404) |
+| `consultation.client.store` | POST `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Kirim pengajuan (`service_id`, `topic`, `message`) |
+| `consultation.client.cancel` | POST `/konsultasi/{consultation}/batalkan` | `auth`, `role:client` + `ConsultationPolicy::cancel` | Batalkan saat `requested`/`awaiting_payment` |
 
 API (`auth.token`, `role:client`), prefiks `/api/v1/consultation`:
 
@@ -18,6 +22,17 @@ API (`auth.token`, `role:client`), prefiks `/api/v1/consultation`:
 |---|---|
 | GET `quick-questions/quota` | `{limit, used, remaining, renews_at}` |
 | POST `quick-questions` | `topic`, `question`, `architect_id?` → 201 `ConsultationResource` + `messages`; 422 bila kuota habis |
+| GET `consultations` | Konsultasi milik klien, terpaginasi; `?status=open\|closed\|all` (bawaan `open`; nilai lain 422) |
+| POST `consultations` | `service_id`, `topic`, `message` → 201; arsitek diambil dari paket; 422 `service_id` bila paket tidak ada/nonaktif/bukan paket konsultasi/arsitek tidak publik atau masih ada konsultasi berjalan |
+| POST `consultations/{id}/cancel` | 200 "Konsultasi dibatalkan."; 422 `status` bila tidak bisa dibatalkan; 403 bila bukan milik klien |
+
+## Konsultasi berbayar: pengajuan dan pembatalan (FR-10)
+
+- `ConsultationService::request` memeriksa arsitek `isPubliclyVisible()` (selain itu 404), paket milik arsitek itu, bertipe konsultasi, dan aktif; menolak bila klien masih punya konsultasi terbuka dengan arsitek yang sama (dicek dalam transaksi dengan `lockForUpdate` baris `users` klien). Membuat konsultasi `paid`/`requested` dengan salinan `package_name` dan `price` (= `price_min` paket), pesan pertama klien, dan penanda baca klien; lalu mengirim `ConsultationRequested`.
+- `ConsultationService::requestByPackage` dipakai API: arsitek diambil dari paket, sehingga setiap paket yang tidak bisa dipakai (termasuk milik arsitek tidak publik) menjadi galat 422 `service_id`; rute web memakai 404 untuk arsitek tidak publik.
+- `cancel` (dengan `lockForUpdate`): hanya `requested`/`awaiting_payment` → `cancelled`, mengisi `cancelled_at`, menambah pesan sistem "Konsultasi dibatalkan oleh klien."
+- "Konsultasi Saya" memakai `paginateForClient` (semua jenis, `withUnreadFor`, urut `last_message_at` desc) dan `countsForClient` untuk jumlah pada tab; Tanya Singkat ada di tab Selesai.
+- Setelah pengajuan terkirim web sementara menuju `consultation.client.index`; Task 6 mengalihkan ke `consultation.show`. Tombol "Buka" pada baris konsultasi baru tampil setelah rute `consultation.show` ada.
 
 ## Tanya Singkat (P-01 s.d. P-03)
 
@@ -64,13 +79,13 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 
 ## Event
 
-`ConsultationRequested`, `ConsultationAnswered` (belum dibuat); `ConsultationCompleted` diusulkan di rencana iterasi 5.
+`ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (belum dibuat); `ConsultationCompleted` diusulkan di rencana iterasi 5.
 
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-10 Klien mengajukan konsultasi | Sebagian (skema + model) | `tests/Feature/Consultation/ConsultationSchemaTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
+| FR-10 Klien mengajukan konsultasi | Selesai (pengajuan, pembatalan, Konsultasi Saya) | `tests/Feature/Consultation/ConsultationRequestTest.php`, `ConsultationApiTest.php`, `ConsultationSchemaTest.php`, `tests/Feature/Shared/PublicLayoutTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
 | K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai (tampilan jawaban di Task 6) | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
 | FR-13 Arsitek menanggapi + ubah status, percakapan | Belum | - |
 

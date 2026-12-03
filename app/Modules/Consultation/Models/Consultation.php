@@ -11,8 +11,10 @@ use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Enums\QuickTopic;
+use App\Modules\Consultation\Policies\ConsultationPolicy;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Semua kolom diisi service lewat forceFill (tidak ada mass assignment).
  */
 #[UseFactory(ConsultationFactory::class)]
+#[UsePolicy(ConsultationPolicy::class)]
 class Consultation extends Model
 {
     /** @use HasFactory<ConsultationFactory> */
@@ -157,6 +160,22 @@ class Consultation extends Model
             $messages->where('sender_role', '!=', $role->value)
                 ->whereColumn('consultation_messages.id', '>', 'consultations.'.$readColumn);
         }]);
+    }
+
+    /**
+     * Menyimpan satu pesan; pengirim diisi lewat forceFill karena bukan kolom yang boleh di-fill.
+     */
+    public function appendMessage(MessageSenderRole $role, ?int $senderId, string $body): ConsultationMessage
+    {
+        $message = $this->messages()->make(['body' => $body]);
+        $message->forceFill(['sender_id' => $senderId, 'sender_role' => $role])->save();
+
+        return $message;
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return in_array($this->status, [ConsultationStatus::Requested, ConsultationStatus::AwaitingPayment], true);
     }
 
     public function isParticipant(User $user): bool

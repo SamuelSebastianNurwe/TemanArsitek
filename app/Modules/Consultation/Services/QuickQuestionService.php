@@ -11,7 +11,6 @@ use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Enums\QuickTopic;
 use App\Modules\Consultation\Models\Consultation;
-use App\Modules\Consultation\Models\ConsultationMessage;
 use App\Modules\Consultation\Support\QuickQuota;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -70,8 +69,8 @@ class QuickQuestionService
             $this->ensureQuotaAvailable($client);
 
             $consultation = $this->createConsultation($client, $topic, $question, $architect);
-            $this->addMessage($consultation, MessageSenderRole::Client, $client->id, $question);
-            $answer = $this->addMessage($consultation, MessageSenderRole::System, null, $this->answerFor($topic, $architect));
+            $consultation->appendMessage(MessageSenderRole::Client, $client->id, $question);
+            $answer = $consultation->appendMessage(MessageSenderRole::System, null, $this->answerFor($topic, $architect));
 
             $consultation->forceFill([
                 'last_message_at' => now(),
@@ -129,14 +128,6 @@ class QuickQuestionService
         ])->save();
 
         return $consultation;
-    }
-
-    private function addMessage(Consultation $consultation, MessageSenderRole $role, ?int $senderId, string $body): ConsultationMessage
-    {
-        $message = $consultation->messages()->make(['body' => $body]);
-        $message->forceFill(['sender_id' => $senderId, 'sender_role' => $role])->save();
-
-        return $message;
     }
 
     private function cheapestConsultationPrice(ArchitectProfile $architect): ?int
