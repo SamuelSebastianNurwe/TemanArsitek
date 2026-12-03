@@ -8,9 +8,9 @@
 
   @php
     $architectMenu = [
-        ['Profil Saya', 'architect.profile.edit', 'user'],
-        ['Portofolio Saya', 'architect.portfolios', 'image'],
-        ['Lihat Halaman Publik', 'architect.public-preview', 'eye'],
+        ['Profil Saya', 'architect.profile.edit', 'user', 'architect.profile.*'],
+        ['Portofolio Saya', 'portfolio.index', 'image', 'portfolio.*'],
+        ['Lihat Halaman Publik', 'architect.public.preview', 'eye', 'architect.public.preview'],
     ];
   @endphp
 
@@ -22,9 +22,9 @@
       </a>
 
       <nav class="topnav" aria-label="Menu arsitek">
-        @foreach ($architectMenu as [$label, $routeName, $icon])
+        @foreach ($architectMenu as [$label, $routeName, $icon, $activePattern])
           @if (Route::has($routeName))
-            @php $isActive = request()->routeIs($routeName); @endphp
+            @php $isActive = request()->routeIs($activePattern); @endphp
             <a href="{{ route($routeName) }}" @class(['topnav__link', 'is-active' => $isActive]) @if ($isActive) aria-current="page" @endif>
               <x-icon :name="$icon" size="sm" />
               {{ $label }}

@@ -6,7 +6,9 @@ use App\Modules\Architect\Enums\VerificationDecision;
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
+use App\Modules\Shared\Support\DemoPng;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -80,11 +82,13 @@ class ArchitectProfileSeeder extends Seeder
                 continue;
             }
 
-            $profile = $user->architectProfile()->firstOrCreate([]);
+            DB::transaction(function () use ($user, $admin, $demo) {
+                $profile = $user->architectProfile()->firstOrCreate([]);
 
-            if ($this->isUntouchedDraft($profile)) {
-                $this->fill($profile, $admin, ...$demo);
-            }
+                if ($this->isUntouchedDraft($profile)) {
+                    $this->fill($profile, $admin, ...$demo);
+                }
+            });
         }
     }
 
@@ -139,27 +143,8 @@ class ArchitectProfileSeeder extends Seeder
     private function storeDemoPhoto(int $seed): string
     {
         $path = config('teman_arsitek.uploads.architect_photo_dir')."/demo-{$seed}.png";
-        Storage::disk('public')->put($path, $this->gradientPng(240, 240, $seed));
+        Storage::disk('public')->put($path, DemoPng::gradient(240, 240, $seed));
 
         return $path;
-    }
-
-    private function gradientPng(int $width, int $height, int $seed): string
-    {
-        $hueShift = ($seed * 37) % 60;
-        $rows = '';
-        for ($y = 0; $y < $height; $y++) {
-            $t = $y / ($height - 1);
-            $channel = fn (float $value) => chr(max(0, min(255, (int) $value)));
-            $pixel = $channel(220 - 120 * $t).$channel(240 - 60 * $t + $hueShift / 3).$channel(195 - 100 * $t + $hueShift);
-            $rows .= "\0".str_repeat($pixel, $width);
-        }
-
-        $chunk = fn (string $type, string $data) => pack('N', strlen($data)).$type.$data.pack('N', crc32($type.$data));
-
-        return "\x89PNG\r\n\x1a\n"
-            .$chunk('IHDR', pack('NNCCCCC', $width, $height, 8, 2, 0, 0, 0))
-            .$chunk('IDAT', gzcompress($rows))
-            .$chunk('IEND', '');
     }
 }

@@ -10,8 +10,9 @@ Enum peran, base class, middleware peran, layout, komponen Blade, dan helper yan
 - `Enums/UserRole` (`client`, `architect`, `admin`): satu sumber kebenaran peran.
 - `Http/Controllers/Controller`, `Http/Middleware/EnsureUserHasRole` (alias `role:`).
 - `Providers/ModuleServiceProvider`: base class provider modul (memuat rute, view, migrasi).
-- `Support/LikePattern`.
-- `resources/views/layouts` (`app`, `admin`, `architect`, `auth`), `partials`, dan `components` (komponen anonim dipanggil tanpa prefiks: `<x-alert>`, `<x-form.input>`).
+- `Support/LikePattern`, `Support/DemoPng` (generator PNG gradasi untuk data demo).
+- `public/style/public.css`: gaya halaman publik, dipakai `layouts/public`.
+- `resources/views/layouts` (`app`, `admin`, `architect`, `auth`, `public`), `partials`, dan `components` (komponen anonim dipanggil tanpa prefiks: `<x-alert>`, `<x-form.input>`).
 - Halaman galat `resources/views/errors/{403,404,419}` tetap di `resources/views/errors` (lokasi yang dicari Laravel), dimiliki modul ini.
 
 ## Rute
