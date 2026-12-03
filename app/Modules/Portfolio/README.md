@@ -46,7 +46,7 @@ Kolom tambahan di luar ERD TA (keputusan P-03, K-13): `rejection_reason`, `submi
 
 ## Event
 
-`PortfolioApproved`, `PortfolioRejected` (belum dibuat).
+`PortfolioApproved(portfolio, admin)`, `PortfolioRejected(portfolio, admin, reason)`; dipancarkan `PortfolioReviewService` setelah commit; belum ada listener.
 
 ## Status FR
 

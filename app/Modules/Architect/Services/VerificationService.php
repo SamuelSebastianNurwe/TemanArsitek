@@ -11,6 +11,7 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -64,6 +65,20 @@ class VerificationService
         $result['all'] = array_sum($result);
 
         return $result;
+    }
+
+    /**
+     * @return Collection<int, ArchitectProfile>
+     */
+    public function oldestPending(int $limit): Collection
+    {
+        return ArchitectProfile::query()
+            ->where('verification_status', VerificationStatus::Pending->value)
+            ->with('user')
+            ->orderBy('submitted_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
     }
 
     /**

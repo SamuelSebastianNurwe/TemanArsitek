@@ -56,6 +56,20 @@ class VerificationEventsTest extends TestCase
         }
     }
 
+    public function test_oldest_pending_architects(): void
+    {
+        $newest = ArchitectProfile::factory()->pending()->create(['submitted_at' => now()->subDay()]);
+        $oldest = ArchitectProfile::factory()->pending()->create(['submitted_at' => now()->subDays(5)]);
+        $middle = ArchitectProfile::factory()->pending()->create(['submitted_at' => now()->subDays(2)]);
+        ArchitectProfile::factory()->verified()->create();
+
+        $result = app(VerificationService::class)->oldestPending(2);
+
+        $this->assertSame([$oldest->id, $middle->id], $result->pluck('id')->all());
+        $this->assertTrue($result->first()->relationLoaded('user'));
+        $this->assertNotContains($newest->id, $result->pluck('id')->all());
+    }
+
     public function test_web_approve_dispatches_event_once(): void
     {
         Event::fake([ArchitectVerified::class]);
