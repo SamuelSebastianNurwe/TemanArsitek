@@ -6,6 +6,7 @@ use App\Modules\Architect\Database\Factories\ArchitectProfileFactory;
 use App\Modules\Architect\Enums\VerificationDecision;
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Policies\ArchitectProfilePolicy;
+use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -101,6 +102,23 @@ class ArchitectProfile extends Model
     public function scopeVerified(Builder $query): void
     {
         $query->where('verification_status', VerificationStatus::Verified->value);
+    }
+
+    /**
+     * Satu-satunya definisi "tampil di publik": terverifikasi dan akunnya aktif (CLAUDE.md §3.8).
+     *
+     * @param  Builder<ArchitectProfile>  $query
+     */
+    public function scopePubliclyVisible(Builder $query): void
+    {
+        $query->where('verification_status', VerificationStatus::Verified->value)
+            ->whereHas('user', fn (Builder $user) => $user->where('status', UserStatus::Active->value));
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return $this->verification_status === VerificationStatus::Verified
+            && $this->user->status === UserStatus::Active;
     }
 
     public function photoPublicUrl(): ?string

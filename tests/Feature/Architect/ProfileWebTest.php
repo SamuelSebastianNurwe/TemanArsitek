@@ -157,6 +157,21 @@ class ProfileWebTest extends TestCase
         $this->assertSame(VerificationStatus::Draft, $fresh->verification_status);
     }
 
+    public function test_submit_intent_on_incomplete_form_saves_and_explains(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->actingAs($profile->user)
+            ->from('/arsitek/profil')
+            ->put('/arsitek/profil', $this->completeData(['name' => 'Nama Baru', 'intent' => 'submit']))
+            ->assertRedirect('/arsitek/profil')
+            ->assertSessionHas('status', 'Perubahan disimpan, tetapi profil belum bisa diajukan. Lengkapi kolom yang ditandai.')
+            ->assertSessionHasErrors('photo');
+
+        $this->assertSame('Nama Baru', $profile->user->fresh()->name);
+        $this->assertSame(VerificationStatus::Draft, $profile->fresh()->verification_status);
+    }
+
     public function test_validation_error_returns_to_form(): void
     {
         $profile = ArchitectProfile::factory()->draft()->create();

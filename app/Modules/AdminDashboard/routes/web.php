@@ -5,7 +5,7 @@ use App\Modules\AdminDashboard\Http\Controllers\Web\UserController as AdminUserC
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
         Route::view('/dashboard', 'admin-dashboard::dashboard')->name('dashboard');
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users');

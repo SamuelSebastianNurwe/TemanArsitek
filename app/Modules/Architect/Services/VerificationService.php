@@ -4,6 +4,8 @@ namespace App\Modules\Architect\Services;
 
 use App\Modules\Architect\Enums\VerificationDecision;
 use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Events\ArchitectRejected;
+use App\Modules\Architect\Events\ArchitectVerified;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Support\LikePattern;
@@ -108,7 +110,21 @@ class VerificationService
                 'decided_at' => now(),
             ])->forceFill(['admin_id' => $admin->id])->save();
 
-            return $profile->refresh();
+            $profile->refresh();
+            $this->dispatchDecision($profile, $admin, $decision, $reason);
+
+            return $profile;
         });
+    }
+
+    private function dispatchDecision(ArchitectProfile $profile, User $admin, VerificationDecision $decision, ?string $reason): void
+    {
+        if ($decision === VerificationDecision::Approved) {
+            event(new ArchitectVerified($profile, $admin));
+
+            return;
+        }
+
+        event(new ArchitectRejected($profile, $admin, (string) $reason));
     }
 }

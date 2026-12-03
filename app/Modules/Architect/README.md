@@ -27,7 +27,11 @@ Profil arsitek, pengajuan verifikasi, dan log keputusan verifikasi. Setiap akun 
 
 ## Event
 
-`ArchitectVerified`, `ArchitectRejected` (CLAUDE.md §3.6). **Belum dipancarkan**; ditambahkan saat pemilik modul lain membutuhkannya.
+`ArchitectVerified`, `ArchitectRejected` (CLAUDE.md §3.6). Dipancarkan oleh `VerificationService` (after commit): `ArchitectVerified(profile, admin)`, `ArchitectRejected(profile, admin, reason)`.
+
+## Kontrak untuk modul lain
+
+`ArchitectProfile::publiclyVisible()` (scope) dan `isPubliclyVisible()`: terverifikasi **dan** akun aktif. Pakai ini, jangan menulis ulang kondisinya (CLAUDE.md §3.8).
 
 ## Status FR
 

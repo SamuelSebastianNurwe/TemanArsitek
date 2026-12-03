@@ -9,12 +9,15 @@ use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /** Tombol "Ajukan Verifikasi" mengirim form yang sama dengan intent=submit: simpan, lalu ajukan. */
     private const SUBMIT_INTENT = 'submit';
+
+    private const SAVED_NOT_SUBMITTED_MESSAGE = 'Perubahan disimpan, tetapi profil belum bisa diajukan. Lengkapi kolom yang ditandai.';
 
     public function __construct(private readonly ArchitectProfileService $profileService) {}
 
@@ -37,7 +40,7 @@ class ProfileController extends Controller
         $profile = $this->profileService->update($profile, $request->profileData(), $request->file('photo'));
 
         if ($request->input('intent') === self::SUBMIT_INTENT && $profile->verification_status->canBeSubmitted()) {
-            return $this->submitAndRedirect($request, $profile);
+            return $this->submitAfterSave($request, $profile);
         }
 
         $message = $wasVerified
@@ -50,6 +53,17 @@ class ProfileController extends Controller
     public function submit(Request $request): RedirectResponse
     {
         return $this->submitAndRedirect($request, $this->ownProfile($request));
+    }
+
+    private function submitAfterSave(Request $request, ArchitectProfile $profile): RedirectResponse
+    {
+        try {
+            return $this->submitAndRedirect($request, $profile);
+        } catch (ValidationException $exception) {
+            session()->flash('status', self::SAVED_NOT_SUBMITTED_MESSAGE);
+
+            throw $exception->redirectTo(route('architect.profile.edit'));
+        }
     }
 
     private function submitAndRedirect(Request $request, ArchitectProfile $profile): RedirectResponse
