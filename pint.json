@@ -1,0 +1,6 @@
+{
+    "preset": "laravel",
+    "notPath": [
+        "app/Modules/Auth/database/migrations/0001_01_02_add_profile_fields_to_users.php"
+    ]
+}
