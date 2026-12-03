@@ -30,6 +30,13 @@ Rute tidak diubah saat restrukturisasi (K-07).
 
 `users`, `personal_access_tokens` (Sanctum, belum dipakai; token API saat ini di `users.api_token`). Migrasi pembuat `users` juga membuat `sessions` dan `password_reset_tokens` (tabel bawaan Laravel, tidak dipecah).
 
+### Migrasi K-09: hapus kolom lama `users`
+
+Migrasi `2026_12_03_100000_drop_legacy_profile_columns_from_users.php` menghapus `phone`, `address`, `skills`, `portfolio`, `hourly_rate`, `experience_years`, `certifications`, `bio` (data profil kini di `architect_profiles`). `down()` menambahkannya kembali (nullable, tanpa data).
+
+- Berisi data di DB lokal: belum dicek (perintah tinker ke DB ditolak di sesi otomatis; Samuel menjalankan cek dan `php artisan migrate` sendiri).
+- **Pengingat:** sebelum `php artisan migrate` di DB bersama, cek dulu apakah kolom-kolom itu berisi data; migrasi ini menghapusnya permanen.
+
 ## Event
 
 Tidak ada.

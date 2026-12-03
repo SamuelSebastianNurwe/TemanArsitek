@@ -9,9 +9,12 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthService
 {
+    private static ?string $dummyHash = null;
+
     /**
      * @param  array{name: string, email: string, password: string, role: string}  $data
      */
@@ -44,7 +47,10 @@ class AuthService
     {
         $user = User::where('email', $email)->first();
 
-        if (! $user || ! Hash::check($password, $user->password)) {
+        // Email tak dikenal tetap menjalankan Hash::check agar waktu respons tidak membocorkan keberadaan akun.
+        $hash = $user?->password ?? self::dummyHash();
+
+        if (! Hash::check($password, $hash) || ! $user) {
             throw new InvalidCredentialsException;
         }
 
@@ -72,5 +78,10 @@ class AuthService
     public function findUserByApiToken(string $plainToken): ?User
     {
         return User::where('api_token', hash('sha256', $plainToken))->first();
+    }
+
+    private static function dummyHash(): string
+    {
+        return self::$dummyHash ??= Hash::make(Str::random(32));
     }
 }

@@ -55,8 +55,6 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'status' => UserStatus::class,
-            'skills' => 'array',
-            'hourly_rate' => 'decimal:2',
         ];
     }
 

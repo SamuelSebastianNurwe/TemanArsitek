@@ -117,4 +117,16 @@ class AuthServiceTest extends TestCase
         $this->assertTrue($response->isRedirection());
         $this->assertSame('Email atau kata sandi tidak valid.', $response->getSession()->get('errors')->first('email'));
     }
+
+    public function test_unknown_email_still_runs_hash_check(): void
+    {
+        Hash::spy();
+
+        try {
+            $this->service()->attemptLogin('tidak-ada@contoh.test', 'rahasia123');
+            $this->fail('InvalidCredentialsException diharapkan.');
+        } catch (InvalidCredentialsException) {
+            Hash::shouldHaveReceived('check')->once();
+        }
+    }
 }
