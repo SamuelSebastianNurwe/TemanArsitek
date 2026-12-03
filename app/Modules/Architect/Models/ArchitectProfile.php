@@ -8,7 +8,9 @@ use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Policies\ArchitectProfilePolicy;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Models\Design;
 use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Models\ServicePackage;
 use App\Modules\Portfolio\Enums\PortfolioStatus;
 use App\Modules\Portfolio\Models\Portfolio;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -106,6 +108,38 @@ class ArchitectProfile extends Model
             ->ofMany(['decided_at' => 'max', 'id' => 'max'], function (Builder $query) {
                 $query->where('decision', VerificationDecision::Rejected->value);
             });
+    }
+
+    /**
+     * @return HasMany<Design, $this>
+     */
+    public function designs(): HasMany
+    {
+        return $this->hasMany(Design::class, 'architect_id');
+    }
+
+    /**
+     * @return HasMany<Design, $this>
+     */
+    public function publishedDesigns(): HasMany
+    {
+        return $this->designs()->published()->latest('published_at')->latest('id');
+    }
+
+    /**
+     * @return HasMany<ServicePackage, $this>
+     */
+    public function servicePackages(): HasMany
+    {
+        return $this->hasMany(ServicePackage::class, 'architect_id');
+    }
+
+    /**
+     * @return HasMany<ServicePackage, $this>
+     */
+    public function activeServices(): HasMany
+    {
+        return $this->servicePackages()->active()->orderBy('type')->orderBy('price_min');
     }
 
     /**

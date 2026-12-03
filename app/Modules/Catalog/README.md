@@ -4,7 +4,7 @@
 - **Namespace:** `App\Modules\Catalog` · **View:** `catalog::` · **Provider:** `CatalogServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
 
-Katalog desain, layanan, rentang harga, kategori, dan lokasi. Iterasi 4 sedang dikerjakan bertahap (dibangun Samuel atas dasar K-12; kepemilikan tetap Sandro). Tahap ini: lokasi dan kategori.
+Katalog desain, layanan, rentang harga, kategori, dan lokasi. Iterasi 4 sedang dikerjakan bertahap (dibangun Samuel atas dasar K-12; kepemilikan tetap Sandro). Tahap ini: lokasi, kategori, serta skema desain dan paket layanan.
 
 ## Rute
 
@@ -19,11 +19,25 @@ API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]
 
 ## Tabel milik modul
 
-`locations`, `categories` (sudah dibuat); `designs`, `design_images`, `services` (belum dibuat).
+`locations`, `categories`, `services`, `designs`, `design_images` (semua sudah dibuat).
 
 **`locations`**: `id`, `name` (100, tanpa awalan "Kota"/"Kabupaten"), `type` (`kota`/`kabupaten`), `province` (80), timestamps. Unik `(type, name)`, indeks `(province, name)`. Label tampilan "Kota Bandung" lewat `Location::label()`.
 
 **`categories`**: `id`, `name` (60, unik), `slug` (80, unik), `description` (255, nullable), timestamps.
+
+**`services`** (model `ServicePackage`, P-05): `id`, `architect_id` (FK `architect_profiles`, cascade), `type` (`consultation`/`project`), `name` (120), `description` (nullable), `price_min`, `price_max` (nullable), `is_active` (default true), timestamps. Indeks `(architect_id, is_active)`. Konsultasi = harga tetap; proyek = "Mulai dari" atau rentang.
+
+**`designs`**: `id`, `architect_id` (FK, cascade), `category_id` (FK `categories`, restrict), `title` (150), `description`, `price_min`, `price_max`, `building_area`, `land_area`, `floors`, `bedrooms`, `bathrooms` (semua nullable), `status` (`draft`/`published`/`hidden`, default `draft`), `published_at`, `hidden_reason`, `hidden_at`, `hidden_by` (FK `users`, nullOnDelete), timestamps. Indeks `(status, published_at)`, `(architect_id, status)`, `price_min`, `price_max`.
+
+**`design_images`**: `id`, `design_id` (FK, cascade), `image_url` (255), `caption` (200, nullable), `sort_order` (default 0), timestamps. Indeks `(design_id, sort_order)`.
+
+### Enum
+
+`LocationType`, `ServicePackageType` (`consultation` "Konsultasi berbayar", `project` "Paket proyek"), `DesignStatus` (`draft` "Draf", `published` "Terbit", `hidden` "Disembunyikan admin"; `architectChoices()` = Draft, Published).
+
+### Kontrak baca
+
+`Design::publiclyVisible()` (terbit + arsitek `ArchitectProfile::publiclyVisible()`) dan `Design::isPubliclyVisible()` adalah satu-satunya definisi visibilitas desain; jangan tulis ulang. `ArchitectProfile` memiliki relasi `designs`, `publishedDesigns`, `servicePackages`, `activeServices` (P-11). Format rupiah: `Catalog\Support\Rupiah::format()` / `range()`.
 
 ### Data acuan (P-07)
 
