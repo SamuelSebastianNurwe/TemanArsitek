@@ -6,8 +6,10 @@ use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Database\Factories\DesignFactory;
 use App\Modules\Catalog\Enums\DesignStatus;
+use App\Modules\Catalog\Policies\DesignPolicy;
 use App\Modules\Catalog\Support\Rupiah;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[UseFactory(DesignFactory::class)]
+#[UsePolicy(DesignPolicy::class)]
 class Design extends Model
 {
     /** @use HasFactory<DesignFactory> */
