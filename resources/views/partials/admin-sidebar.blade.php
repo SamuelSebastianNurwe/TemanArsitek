@@ -1,51 +1,75 @@
-@once
-  <style>
-    .sidebar .is-disabled {
-      display: block;
-      color: #6b7280;
-      padding: 10px;
-      margin-bottom: 6px;
-      cursor: not-allowed;
-    }
+{{--
+  Sidebar area admin. Cara menambah menu fitur tim (Sandro/Azra): daftarkan route dengan nama
+  di daftar $teamMenu; selama route belum ada, menu tampil abu-abu "Segera hadir".
+--}}
+@php
+  $mainMenu = [
+      ['Dashboard', 'admin.dashboard', 'grid', 'admin.dashboard'],
+      ['Kelola Arsitek', 'admin.architects', 'shield', 'admin.architects*'],
+      ['Moderasi Portofolio', 'admin.portfolios', 'image', 'admin.portfolios*'],
+      ['Kelola Pengguna', 'admin.users', 'users', 'admin.users*'],
+  ];
+  $teamMenu = [
+      ['Paket Jasa', 'admin.service-packages', 'box'],
+      ['Pemesanan', 'admin.orders', 'cart'],
+      ['Pembayaran', 'admin.payments', 'card'],
+      ['Laporan', 'admin.reports', 'chart'],
+  ];
+@endphp
 
-    .sidebar .is-disabled small {
-      font-size: 11px;
-      margin-left: 4px;
-    }
+<aside id="admin-sidebar" class="admin-sidebar" aria-label="Menu admin">
+  <a href="{{ route('admin.dashboard') }}" class="brand">
+    <span class="brand__mark"><x-icon name="home" /></span>
+    Teman Arsitek
+  </a>
 
-    .sidebar .logout-form button {
-      width: 100%;
-      text-align: left;
-      background: none;
-      border: 0;
-      color: #cbd5e1;
-      font: inherit;
-      padding: 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+  <nav>
+    <div class="admin-nav__group">
+      <p class="admin-nav__heading">Menu admin</p>
+      <ul class="admin-nav__list">
+        @foreach ($mainMenu as [$label, $routeName, $icon, $activePattern])
+          @php $isActive = request()->routeIs($activePattern); @endphp
+          <li>
+            <a href="{{ route($routeName) }}" class="admin-nav__link{{ $isActive ? ' is-active' : '' }}"@if ($isActive) aria-current="page"@endif>
+              <x-icon :name="$icon" />
+              {{ $label }}
+            </a>
+          </li>
+        @endforeach
+      </ul>
+    </div>
 
-    .sidebar .logout-form button:hover {
-      background: #374151;
-      color: #fff;
-    }
-  </style>
-@endonce
-<div class="sidebar">
-  <h2>Admin Panel</h2>
-  <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Dashboard</a>
-  <a href="{{ route('admin.users') }}" @class(['active' => request()->routeIs('admin.users')])>Manajemen User</a>
-  <a href="{{ route('admin.architects') }}" @class(['active' => request()->routeIs('admin.architects')])>Manajemen Arsitek</a>
-  <a href="{{ route('admin.portfolios') }}" @class(['active' => request()->routeIs('admin.portfolios')])>Portofolio</a>
-  @foreach ([['Paket Jasa', 'admin.service-packages'], ['Pemesanan', 'admin.orders'], ['Pembayaran', 'admin.payments'], ['Laporan', 'admin.reports']] as [$label, $routeName])
-    @if (Route::has($routeName))
-      <a href="{{ route($routeName) }}" @class(['active' => request()->routeIs($routeName)])>{{ $label }}</a>
-    @else
-      <span class="is-disabled" aria-disabled="true">{{ $label }} <small>Segera hadir</small></span>
-    @endif
-  @endforeach
-  <form method="POST" action="{{ route('logout') }}" class="logout-form">
-    @csrf
-    <button type="submit">Keluar</button>
-  </form>
-</div>
+    <div class="admin-nav__group">
+      <p class="admin-nav__heading">Fitur tim lain</p>
+      <ul class="admin-nav__list">
+        @foreach ($teamMenu as [$label, $routeName, $icon])
+          <li>
+            @if (Route::has($routeName))
+              @php $isActive = request()->routeIs($routeName.'*'); @endphp
+              <a href="{{ route($routeName) }}" class="admin-nav__link{{ $isActive ? ' is-active' : '' }}"@if ($isActive) aria-current="page"@endif>
+                <x-icon :name="$icon" />
+                {{ $label }}
+              </a>
+            @else
+              <span class="admin-nav__link is-disabled" aria-disabled="true">
+                <x-icon :name="$icon" />
+                {{ $label }}
+                <span class="soon-tag">Segera hadir</span>
+              </span>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    </div>
+  </nav>
+
+  <div class="admin-nav__footer">
+    <form method="POST" action="{{ route('logout') }}">
+      @csrf
+      <button type="submit" class="logout-button">
+        <x-icon name="logout" />
+        Keluar
+      </button>
+    </form>
+  </div>
+</aside>

@@ -1,6 +1,9 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Web\Admin\ArchitectController as AdminArchitectController;
+use App\Http\Controllers\Web\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Web\Architect\ProfileController as ArchitectProfileController;
 use App\Http\Controllers\Web\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,12 +51,20 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
         Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
-        Route::view('/pengguna', 'admin.manajemenuser')->name('users');
-        Route::view('/arsitek', 'admin.manajemenArsitek')->name('architects');
+        Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users');
+        Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('user')->name('users.status');
+        Route::get('/arsitek', [AdminArchitectController::class, 'index'])->name('architects');
+        Route::get('/arsitek/{architectProfile}', [AdminArchitectController::class, 'show'])->whereNumber('architectProfile')->name('architects.show');
+        Route::post('/arsitek/{architectProfile}/setujui', [AdminArchitectController::class, 'approve'])->whereNumber('architectProfile')->name('architects.approve');
+        Route::post('/arsitek/{architectProfile}/tolak', [AdminArchitectController::class, 'reject'])->whereNumber('architectProfile')->name('architects.reject');
         Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
     });
 
-    Route::middleware('role:'.UserRole::Architect->value)->group(function () {
-        Route::view('/arsitek/dasbor', 'arsitek.dashboard')->name('architect.dashboard');
+    Route::middleware('role:'.UserRole::Architect->value)->prefix('arsitek')->name('architect.')->group(function () {
+        // Tidak ada dasbor terpisah: nama route dipertahankan (kontrak iterasi 1) dan diarahkan ke Profil Saya.
+        Route::redirect('/dasbor', '/arsitek/profil')->name('dashboard');
+        Route::get('/profil', [ArchitectProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [ArchitectProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profil/ajukan', [ArchitectProfileController::class, 'submit'])->name('profile.submit');
     });
 });

@@ -27,6 +27,8 @@ class DatabaseSeeder extends Seeder
 
         $this->seedUser('Klien Nonaktif', 'klien.nonaktif@temanarsitek.test', UserRole::Client, UserStatus::Inactive);
         $this->seedUser('Arsitek Nonaktif', 'arsitek.nonaktif@temanarsitek.test', UserRole::Architect, UserStatus::Inactive);
+
+        $this->call(ArchitectProfileSeeder::class);
     }
 
     private function seedUser(string $name, string $email, UserRole $role, UserStatus $status = UserStatus::Active): void

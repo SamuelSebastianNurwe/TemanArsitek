@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -53,7 +54,9 @@ class UserFactory extends Factory
 
     public function architect(): static
     {
-        return $this->state(fn (array $attributes) => ['role' => UserRole::Architect]);
+        // Kontrak tim: setiap akun arsitek selalu punya profil (dibuat draft).
+        return $this->state(fn (array $attributes) => ['role' => UserRole::Architect])
+            ->afterCreating(fn (User $user) => $user->architectProfile()->firstOrCreate([]));
     }
 
     public function admin(): static

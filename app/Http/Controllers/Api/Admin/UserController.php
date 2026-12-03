@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Enums\UserStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ChangeUserStatusRequest;
+use App\Http\Requests\Admin\UserIndexRequest;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use App\Services\UserAccountService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
+
+class UserController extends Controller
+{
+    public function __construct(private readonly UserAccountService $accountService) {}
+
+    public function index(UserIndexRequest $request): AnonymousResourceCollection
+    {
+        $users = $this->accountService->paginateForAdmin($request->search(), $request->role(), $request->status());
+
+        return UserResource::collection($users)->additional(['message' => 'OK']);
+    }
+
+    public function updateStatus(ChangeUserStatusRequest $request, User $user): JsonResponse
+    {
+        Gate::authorize('changeStatus', $user);
+
+        $user = $this->accountService->changeStatus($user, $request->status());
+        $verb = $user->status === UserStatus::Active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return response()->json(['message' => "Akun {$user->name} {$verb}.", 'data' => new UserResource($user)]);
+    }
+}

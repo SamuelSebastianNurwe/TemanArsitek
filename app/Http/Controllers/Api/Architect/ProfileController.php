@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers\Api\Architect;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Architect\UpdateArchitectProfileRequest;
+use App\Http\Resources\ArchitectProfileResource;
+use App\Models\ArchitectProfile;
+use App\Services\ArchitectProfileService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class ProfileController extends Controller
+{
+    public function __construct(private readonly ArchitectProfileService $profileService) {}
+
+    public function show(Request $request): JsonResponse
+    {
+        return $this->respond('OK', $this->ownProfile($request));
+    }
+
+    public function update(UpdateArchitectProfileRequest $request): JsonResponse
+    {
+        $profile = $this->ownProfile($request);
+        Gate::authorize('update', $profile);
+
+        $profile = $this->profileService->update($profile, $request->profileData(), $request->file('photo'));
+
+        return $this->respond('Profil berhasil disimpan.', $profile);
+    }
+
+    public function submit(Request $request): JsonResponse
+    {
+        $profile = $this->ownProfile($request);
+        Gate::authorize('submit', $profile);
+
+        $profile = $this->profileService->submit($profile);
+
+        return $this->respond('Profil berhasil diajukan. Admin akan meninjaunya.', $profile);
+    }
+
+    private function ownProfile(Request $request): ArchitectProfile
+    {
+        return $request->user()->architectProfile()->with(['user', 'latestRejection'])->firstOrFail();
+    }
+
+    private function respond(string $message, ArchitectProfile $profile): JsonResponse
+    {
+        return response()->json(['message' => $message, 'data' => new ArchitectProfileResource($profile)]);
+    }
+}

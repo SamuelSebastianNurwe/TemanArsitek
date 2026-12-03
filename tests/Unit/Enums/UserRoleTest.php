@@ -18,4 +18,10 @@ class UserRoleTest extends TestCase
         $this->assertSame('architect.dashboard', UserRole::Architect->homeRoute());
         $this->assertSame('admin.dashboard', UserRole::Admin->homeRoute());
     }
+
+    public function test_registration_hints_are_indonesian(): void
+    {
+        $this->assertSame('Saya mencari arsitek untuk proyek saya', UserRole::Client->registrationHint());
+        $this->assertSame('Saya ingin menampilkan profil & karya', UserRole::Architect->registrationHint());
+    }
 }
