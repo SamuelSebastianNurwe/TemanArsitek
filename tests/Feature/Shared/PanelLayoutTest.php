@@ -26,6 +26,18 @@ class PanelLayoutTest extends TestCase
             ->assertSee('href="'.route('admin-dashboard.portfolios.index').'" class="admin-nav__link is-active" aria-current="page"', false);
     }
 
+    public function test_admin_sidebar_lists_catalog_menus(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/kategori')
+            ->assertOk()
+            ->assertSee('href="'.route('catalog.admin.categories.index').'" class="admin-nav__link is-active" aria-current="page"', false)
+            ->assertSee('href="'.route('catalog.admin.locations.index').'"', false)
+            ->assertSee('Moderasi Desain')
+            ->assertSee('Segera hadir')
+            ->assertDontSee('Paket Jasa');
+    }
+
     public function test_admin_dashboard_still_renders_in_new_layout(): void
     {
         $this->actingAs(User::factory()->admin()->create(['email' => 'admin@contoh.test']))

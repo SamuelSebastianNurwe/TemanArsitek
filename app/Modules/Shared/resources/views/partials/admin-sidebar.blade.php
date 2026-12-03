@@ -10,10 +10,12 @@
       ['Kelola Pengguna', 'admin.users', 'users', 'admin.users*'],
   ];
   $teamMenu = [
-      ['Paket Jasa', 'admin.service-packages', 'box'],
-      ['Pemesanan', 'admin.orders', 'cart'],
-      ['Pembayaran', 'admin.payments', 'card'],
-      ['Laporan', 'admin.reports', 'chart'],
+      ['Moderasi Desain', 'catalog.admin.designs.index', 'image', 'catalog.admin.designs*'],
+      ['Kategori', 'catalog.admin.categories.index', 'tag', 'catalog.admin.categories*'],
+      ['Lokasi', 'catalog.admin.locations.index', 'map-pin', 'catalog.admin.locations*'],
+      ['Pemesanan', 'admin.orders', 'cart', 'admin.orders*'],
+      ['Pembayaran', 'admin.payments', 'card', 'admin.payments*'],
+      ['Laporan', 'admin.reports', 'chart', 'admin.reports*'],
   ];
 @endphp
 
@@ -42,10 +44,10 @@
     <div class="admin-nav__group">
       <p class="admin-nav__heading">Fitur tim lain</p>
       <ul class="admin-nav__list">
-        @foreach ($teamMenu as [$label, $routeName, $icon])
+        @foreach ($teamMenu as [$label, $routeName, $icon, $activePattern])
           <li>
             @if (Route::has($routeName))
-              @php $isActive = request()->routeIs($routeName.'*'); @endphp
+              @php $isActive = request()->routeIs($activePattern); @endphp
               <a href="{{ route($routeName) }}" class="admin-nav__link{{ $isActive ? ' is-active' : '' }}"@if ($isActive) aria-current="page"@endif>
                 <x-icon :name="$icon" />
                 {{ $label }}
