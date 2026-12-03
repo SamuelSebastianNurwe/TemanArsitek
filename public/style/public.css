@@ -290,3 +290,44 @@
   margin: 6px 0;
   font-weight: 650;
 }
+
+/* ---------- Form pencarian (modul Search) ---------- */
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.search-form__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.search-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.search-errors {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (min-width: 640px) {
+  .search-form__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .search-form__grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}

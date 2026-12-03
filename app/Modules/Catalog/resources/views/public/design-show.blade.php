@@ -19,7 +19,7 @@
   <nav class="breadcrumb" aria-label="Breadcrumb">
     <a href="{{ route('home') }}">Beranda</a>
     <span aria-hidden="true">/</span>
-    <a href="{{ url('/cari') }}">Cari Desain</a>
+    <a href="{{ route('search.index') }}">Cari Desain</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">{{ $design->title }}</span>
   </nav>
