@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Consultation\Http\Controllers\Web\Admin\ConsultationController as AdminConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\ArchitectConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\ClientConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\QuickQuestionController;
@@ -17,6 +18,13 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->group(function () 
         ->where('architect', '[0-9]{1,18}')->name('consultation.client.store');
     Route::post('/konsultasi/{consultation}/batalkan', [ClientConsultationController::class, 'cancel'])
         ->where('consultation', '[0-9]{1,18}')->name('consultation.client.cancel');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/konsultasi')->name('consultation.admin.')->group(function () {
+    Route::get('/', [AdminConsultationController::class, 'index'])->name('index');
+    // Sementara: hapus bersama tombolnya saat Payment memanggil ConsultationBilling::markPaid.
+    Route::post('/{consultation}/tandai-dibayar', [AdminConsultationController::class, 'markPaid'])
+        ->where('consultation', '[0-9]{1,18}')->name('mark-paid');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/konsultasi')->name('consultation.architect.')->group(function () {

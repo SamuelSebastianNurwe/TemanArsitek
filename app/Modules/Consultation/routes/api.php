@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Consultation\Http\Controllers\Api\Admin\ConsultationController as AdminConsultationController;
 use App\Modules\Consultation\Http\Controllers\Api\ConsultationController;
 use App\Modules\Consultation\Http\Controllers\Api\QuickQuestionController;
 use App\Modules\Shared\Enums\UserRole;
@@ -17,6 +18,13 @@ Route::prefix('v1/consultation')->group(function () {
 
     Route::middleware(['auth.token', 'role:'.UserRole::Client->value.','.UserRole::Architect->value])->group(function () {
         Route::get('consultations', [ConsultationController::class, 'index']);
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
+        Route::get('consultations', [AdminConsultationController::class, 'index']);
+        // Sementara: hapus saat Payment memanggil ConsultationBilling::markPaid.
+        Route::post('consultations/{consultation}/mark-paid', [AdminConsultationController::class, 'markPaid'])
+            ->where('consultation', '[0-9]{1,18}');
     });
 
     Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {
