@@ -4,7 +4,7 @@
 - **Namespace:** `App\Modules\Catalog` · **View:** `catalog::` · **Provider:** `CatalogServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
 
-Katalog desain, layanan, rentang harga, kategori, dan lokasi. Iterasi 4 sedang dikerjakan bertahap (dibangun Samuel atas dasar K-12; kepemilikan tetap Sandro). Tahap ini: lokasi, kategori, serta skema desain dan paket layanan.
+Katalog desain, layanan, rentang harga, kategori, dan lokasi. Iterasi 4 selesai (dibangun Samuel atas dasar K-12; kepemilikan tetap Sandro; keputusan di K-14).
 
 ## Rute
 
@@ -141,6 +141,10 @@ Desain tidak perlu disetujui sebelum tampil; admin dapat menyembunyikan desain t
 
 API admin: GET `/api/v1/catalog/admin/designs` (`?status=published|hidden|draft|all`, `?search=`), GET `.../designs/{design}`, POST `.../designs/{design}/hide` (`reason`), POST `.../designs/{design}/restore`. Resource `AdminDesignResource` menambah `architect`, `hidden_at`, `hidden_by`.
 
+## Seeder demo
+
+`CatalogDemoSeeder` (dipanggil `DatabaseSeeder` setelah `LocationSeeder` dan `CategorySeeder`) mengisi desain dan paket untuk akun arsitek dari `AuthSeeder`: `arsitek@` (4 paket, 6 desain: 4 terbit, 1 draf, 1 disembunyikan), `arsitek1@` (2 paket, 3 desain), `arsitek2@` dan `arsitek.nonaktif@` (1 desain terbit masing-masing, tidak tampil publik). Gambar PNG gradasi (`DemoPng`) 2 sampai 3 per desain. Hanya mengisi arsitek yang belum punya desain maupun paket, sehingga aman diulang. Total 11 desain (7 publik) dan 6 paket. Test: `tests/Feature/Catalog/CatalogDemoSeederTest.php`, `tests/Feature/Auth/SeederTest.php`.
+
 ## Event
 
 Tidak ada yang ditetapkan.
@@ -156,4 +160,4 @@ Tidak ada yang ditetapkan.
 
 ## Keputusan terkait
 
-K-03 (lokasi), K-04 (desain vs portofolio), K-05 (dasar harga), K-11 (nama tabel). Lihat `docs/decisions.md`.
+K-03 (lokasi), K-04 (desain vs portofolio), K-05 (dasar harga), K-11 (nama tabel), K-14 (iterasi 4). Lihat `docs/decisions.md`.

@@ -10,6 +10,10 @@ use App\Modules\Architect\Services\ArchitectProfileService;
 use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
+use App\Modules\Catalog\Models\Category;
+use App\Modules\Catalog\Models\Design;
+use App\Modules\Catalog\Models\Location;
+use App\Modules\Catalog\Models\ServicePackage;
 use App\Modules\Portfolio\Models\Portfolio;
 use App\Modules\Shared\Enums\UserRole;
 use Database\Seeders\DatabaseSeeder;
@@ -81,6 +85,17 @@ class SeederTest extends TestCase
 
         $this->assertSame(8, Portfolio::count());
         $this->assertSame(5, Portfolio::where('status', 'approved')->count());
+    }
+
+    public function test_database_seeder_seeds_catalog(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(11, Design::count());
+        $this->assertSame(7, Design::publiclyVisible()->count());
+        $this->assertSame(6, ServicePackage::count());
+        $this->assertSame(42, Location::count());
+        $this->assertSame(7, Category::count());
     }
 
     public function test_seeder_no_longer_creates_legacy_accounts(): void

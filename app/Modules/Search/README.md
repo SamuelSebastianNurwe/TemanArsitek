@@ -51,4 +51,4 @@ Test lain: `tests/Unit/Search/SearchEnumsTest.php`, `tests/Feature/Shared/Public
 
 ## Keputusan terkait
 
-K-03 (lokasi arsitek). Lihat `docs/decisions.md`.
+K-03 (lokasi arsitek), K-14 (iterasi 4: P-12 sampai P-14). Data demo yang bisa dicari berasal dari `CatalogDemoSeeder` (`tests/Feature/Catalog/CatalogDemoSeederTest.php::test_demo_data_is_searchable`). Lihat `docs/decisions.md`.

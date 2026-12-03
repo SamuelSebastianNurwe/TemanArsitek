@@ -78,6 +78,7 @@ Alur proyek: penawaran disetujui → DP → verifikasi → DP disalurkan → pro
 
 - **Tanggal:** 2026-12-03
 - **Status:** Menunggu persetujuan Sandro (`Catalog`, pemilik `locations`)
+- **Status pekerjaan:** Dikerjakan iterasi 4 (K-14): `locations` dan `architect_profiles.location_id` ada, form profil memakai pilihan lokasi, `city` diisi otomatis dari label lokasi (P-09). Profil lama tidak di-backfill.
 - **Diputuskan oleh:** Samuel
 
 **Keputusan:** Lokasi tetap dipakai sebagai **filter kota/kabupaten**, dengan daftar yang seragam.
@@ -194,7 +195,7 @@ Alur paket proyek:
 
 **Alasan:** Restrukturisasi harus bebas perubahan perilaku agar mudah di-review dan diverifikasi dengan jumlah test yang sama. Penggantian nama dipisah supaya penyebab kegagalan mudah dilacak.
 
-**Catatan untuk tim:** Slot menu "Segera hadir" di `partials/admin-sidebar` dan `layouts/architect` untuk `admin.orders`, `admin.payments`, `admin.service-packages`, dan `admin.reports` masih memakai nama rute lama; saat Sandro/Azra membuat rute baru dengan konvensi, nama di slot itu diperbarui di PR yang sama (perubahan `Shared`, perlu review ketiganya). Slot `architect.portfolios` dan `architect.public-preview` sudah diganti oleh rute nyata `portfolio.index` dan `architect.public.preview` pada iterasi 3 (K-13).
+**Catatan untuk tim:** Slot menu "Segera hadir" di `partials/admin-sidebar` dan `layouts/architect` untuk `admin.orders`, `admin.payments`, `admin.service-packages`, dan `admin.reports` masih memakai nama rute lama; saat Sandro/Azra membuat rute baru dengan konvensi, nama di slot itu diperbarui di PR yang sama (perubahan `Shared`, perlu review ketiganya). Iterasi 4 (K-14): `admin.service-packages` dihapus dari sidebar karena paket dikelola arsitek; slot katalog memakai `catalog.admin.*`. Slot `architect.portfolios` dan `architect.public-preview` sudah diganti oleh rute nyata `portfolio.index` dan `architect.public.preview` pada iterasi 3 (K-13).
 
 ---
 
@@ -331,3 +332,41 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 2. **Menu mobile halaman publik:** nav berbasis CSS saja (melipat ke bawah) di `public.css`, tanpa mengubah `panel.js` (terikat ke shell admin). Tidak ada tombol hamburger di halaman publik.
 
 **Catatan untuk tim:** Sandro mengisi profil publik lewat `PublicProfileSlots`; Azra memakai event `ArchitectVerified` dan `PortfolioApproved` serta `ArchitectProfile::publiclyVisible()`. Detail di `docs/PANDUAN-TIM.md`.
+
+---
+
+## K-14 · Iterasi 4: katalog, pencarian, dan beranda
+
+- **Tanggal:** 2026-12-04
+- **Status:** Menunggu persetujuan Sandro (`Catalog`, `Search`); dikerjakan Samuel atas dasar K-12. Perubahan `Shared` (menu arsitek, menu publik, sidebar admin) menunggu review Samuel, Sandro, dan Azra; perubahan `Architect` (K-03, kontrak slot) di-review Samuel.
+- **Diputuskan oleh:** Samuel (rencana `docs/plans/2026-12-03-iterasi4-katalog-pencarian.md`)
+
+**Keputusan perencana:**
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| P-01 | Desain **tidak** melalui persetujuan admin sebelum tampil. Arsitek memilih status `draft` atau `published`; admin bisa **menyembunyikan** desain terbit dengan alasan (`hidden`) dan memulihkannya. Desain tampil publik jika `published` **dan** arsiteknya `publiclyVisible()`. | K-04 ("tidak wajib"); FR-14 TA "memoderasi konten" dipenuhi dengan takedown; arsitek sudah diverifikasi sebelum tampil. |
+| P-02 | Arsitek berperan `architect` dan akun aktif boleh mengelola desain dan paket apa pun status verifikasinya (sama P-01 iterasi 3); visibilitas publik tetap dijaga scope. | Konsisten dengan portofolio; arsitek bisa menyiapkan katalog sebelum diverifikasi. |
+| P-03 | Rentang harga desain (`price_min`, `price_max`, wajib, rupiah bulat) = **perkiraan biaya jasa desain** untuk desain itu, bukan biaya bangun; ditampilkan "Mulai dari Rp X" di kartu dan rentang penuh di detail + catatan "Harga bersifat indikatif dan bukan penawaran resmi." | TA batasan masalah (harga indikatif); K-05 (penawaran final di `Booking`). Label bisa diganti Sandro tanpa ubah skema. |
+| P-04 | Spesifikasi desain opsional: `building_area`, `land_area` (m²), `floors`, `bedrooms`, `bathrooms`. Desain **tidak** punya kolom lokasi; filter lokasi desain = lokasi arsitek (K-03.5). | UC-08 (judul, kategori, lokasi, harga, deskripsi, foto); ERD TA tidak terbaca di teks. |
+| P-05 | Tabel `services` dipakai apa adanya (K-11), model bernama `ServicePackage` (`$table = 'services'`) agar tidak rancu dengan folder `Services/`. Kolom: `type` (`consultation`/`project`), `name`, `description`, `price_min`, `price_max` (nullable), `is_active`. Konsultasi = harga tetap (`price_max` wajib kosong); proyek = "Mulai dari" (`price_max` kosong) atau rentang. Maks `catalog.max_packages_per_architect` (10) paket per arsitek. | K-05. |
+| P-06 | `locations`: `name` tanpa awalan ("Bandung") + `type` (`kota`/`kabupaten`) + `province`; label tampilan "Kota Bandung". Unik (`type`, `name`). `categories`: `name` unik + `slug` unik (diperbarui saat nama diubah) + `description`. | Kota & Kabupaten Bandung/Bogor/Bekasi dst. bernama sama; slug dipakai di query string pencarian. |
+| P-07 | Data acuan lokasi & kategori dimasukkan oleh **migrasi data** yang memanggil `LocationSeeder` + `CategorySeeder` (idempoten). Seeder yang sama juga dipanggil `DatabaseSeeder`. Konsekuensi: setiap DB test sudah berisi data acuan — test tidak boleh mengasumsikan tabel kosong. | `db:seed` dilarang di DB bersama (CLAUDE.md §3a); tanpa data acuan form profil/desain tidak bisa dipakai di sana. Sekaligus menjawab urutan seeder: lokasi sudah ada sebelum `ArchitectProfileSeeder`, jadi urutan §3a (Auth → Architect → Catalog → Portfolio) tetap. |
+| P-08 | Timestamp migrasi iterasi ini `2026_12_03_3000xx` (sesudah migrasi iterasi 3). `locations`/`categories` tidak dibuat "paling awal" secara harfiah karena belum ada tabel lama yang merujuknya; migrasi Architect `location_id` diberi timestamp sesudah `locations`. | CLAUDE.md §3a.3 (urutan FK) terpenuhi; migrasi lama tidak diedit. |
+| P-09 | K-03: form profil mengganti input teks "Kota domisili" dengan pilihan `location_id` (wajib sebelum mengajukan). `ArchitectProfileService` menyalin label lokasi ke `city` saat disimpan (denormalisasi sementara) sehingga tampilan/pencarian admin yang memakai `city` tidak berubah. Profil lama tanpa `location_id` tidak di-backfill otomatis (seeder demo saja); ganti nama lokasi oleh admin tidak menyalin ke `city`. | K-03.3–4; migrasi tidak boleh membaca tabel modul lain dengan query mentah (§3.2). |
+| P-10 | Kontrak `PublicProfileSlots` ditambah `eagerLoad(string $relation)` / `eagerLoads()`; `PublicArchitectService` menerapkannya di daftar, profil, dan `cardQuery()` (query kartu yang dipakai ulang `Search`). Catalog mendaftarkan `activeServices`. Bagian desain di profil memakai view composer Catalog (satu query per halaman profil). | Slot `kartu-harga` dirender per kartu; tanpa eager load terjadi N+1 dan test `preventLazyLoading` iterasi 3 gagal. |
+| P-11 | Relasi lintas modul ditambahkan langsung di `ArchitectProfile` (`location`, `designs`, `publishedDesigns`, `servicePackages`, `activeServices`), sama seperti relasi `portfolios` iterasi 3. | Membaca lewat relasi Eloquent diizinkan (§3.2); Samuel pemilik `Architect`. |
+| P-12 | Pencarian publik (tamu boleh) di `/cari`, dengan tab **Desain** (default) dan **Arsitek**. Desain: kata kunci pada judul, deskripsi, nama arsitek. Arsitek: kata kunci pada nama & keahlian; kategori = punya desain terbit di kategori itu; harga = punya paket aktif di rentang. Semua filter AND. | FR-02 "desain dan arsitek"; §2.2.3; BPMN to-be menampilkan hasil sebelum login. UC-02 menyebut klien login, tetapi pembatasan itu tidak menambah nilai untuk pencarian katalog publik. |
+| P-13 | Filter harga = **irisan rentang**: desain cocok jika `price_max >= harga_min` dan `price_min <= harga_max`; paket memakai `[price_min, COALESCE(price_max, price_min)]`. Urutan: `newest` (`published_at` desc), `price_asc` (`price_min` asc), `price_desc` (`price_max` desc); arsitek diurutkan dengan harga mulai terendah paket aktif (tanpa paket di akhir), `newest` = profil terbaru. Pemecah seri `id` desc. | Rentang indikatif; hasil deterministik untuk test. |
+| P-14 | Parameter query pencarian berbahasa Inggris: `q`, `location` (id), `category` (slug), `min_price`, `max_price`, `sort` (`newest`/`price_asc`/`price_desc`), `type` (`designs`/`architects`). Input harga menerima "Rp 150.000.000" (karakter non-digit dibuang sebelum validasi). Galat validasi web → kembali ke `/cari` tanpa parameter dengan pesan + isian lama (tanpa loop redirect). | Konsisten dengan API; UC-02 A1. |
+| P-15 | `/gallery` (rute `gallery`) dialihkan permanen ke `/cari`; beranda `/` ditulis ulang dengan `shared::layouts.public` (hero + form cari, kategori, desain terbaru, ajakan ke daftar arsitek). `rumah`, `denah`, `desaininterior`, `tentangkami` **tidak diubah** (masih layout lama; ditinjau Sandro). Menu publik "Galeri Desain" diganti "Cari Desain" → `search.index`. | K-07.1 (URL & nama rute lama tetap); ruang lingkup. |
+| P-16 | Admin mengelola kategori, lokasi, dan moderasi desain dari rute milik `Catalog` (`catalog.admin.*`, URI `/admin/kategori`, `/admin/lokasi`, `/admin/desain`) dengan `shared::layouts.admin`. Hapus kategori/lokasi yang masih dipakai ditolak dengan pesan (FK `restrictOnDelete` sebagai pengaman). Slot sidebar "Paket Jasa" (`admin.service-packages`) dihapus karena paket dikelola arsitek (K-05). | CLAUDE.md §1.1 (FR-14 Sandro → `Catalog`); §3.1. |
+| P-17 | Penyimpanan gambar desain memakai kelas Catalog sendiri (`DesignImageStorage`), bukan `PortfolioImageStorage`. Format rupiah di `Catalog\Support\Rupiah` (calon dipindah ke `Shared` bila Azra butuh). | Batas modul (§3.4); perubahan `Shared` minimal. |
+| P-18 | Paket boleh dihapus permanen pada iterasi ini (belum ada `bookings`). Saat `Booking` merujuk `services.id`, Azra/Sandro mengganti hapus menjadi nonaktif. | YAGNI; dicatat di README dan PANDUAN. |
+
+**Keputusan pengendali saat implementasi:**
+1. **C9:** urutan `DatabaseSeeder` = Auth, Architect, Location, Category, CatalogDemo, Portfolio. Lokasi dan kategori sudah terisi migrasi data acuan, sehingga `LocationSeeder` dan `CategorySeeder` di `DatabaseSeeder` hanya menjamin keberadaan.
+2. **C10:** `location_id` profil arsitek lama tidak di-backfill. Profil `verified` lama tanpa `location_id` tidak muncul pada filter lokasi sampai arsiteknya mengubah profil dan memilih lokasi.
+3. **C7:** `Search` memakai `Catalog\Support\NormalizesRupiah` (baca lintas modul, §3.2); dicatat di README Catalog sebagai helper publik.
+
+**Catatan untuk Sandro:** P-01, P-03, P-12, dan P-15 paling perlu dikonfirmasi untuk TA. Untuk Azra: paket ada di tabel `services` (model `ServicePackage`); pesanan merujuk `architect_profiles.id` + `services.id`, dan penghapusan paket harus diganti nonaktif saat `bookings` dibuat (P-18).

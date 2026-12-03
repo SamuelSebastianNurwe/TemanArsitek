@@ -1,6 +1,6 @@
 # Panduan Tim Teman Arsitek
 
-Terakhir diperbarui: Iterasi 3 (2026-12-03)
+Terakhir diperbarui: Iterasi 4 (2026-12-03)
 
 Untuk Sandro dan Azra yang membangun fitur di atas repo ini. Isi panduan ini hanya yang benar-benar ada di kode saat ini. Hal yang belum ada ditandai "belum tersedia".
 
@@ -17,6 +17,22 @@ php artisan migrate:fresh --seed   # hanya di database LOKAL
 ```
 
 Lihat `.env` dulu: `DB_HOST` dan `DB_DATABASE` harus database lokal Anda (CLAUDE.md §3a).
+
+### Setelah PR iterasi 4 di-merge
+
+Sandro dan Azra, di branch masing-masing:
+
+```bash
+git fetch origin && git merge origin/main
+composer dump-autoload
+php artisan migrate        # 7 migrasi baru: locations, categories, designs, design_images, services, location_id profil, data acuan
+php artisan db:seed        # HANYA di database LOKAL; aman diulang
+php artisan storage:link   # abaikan jika sudah ada
+```
+
+- Migrasi data acuan mengisi 42 lokasi dan 7 kategori, jadi cukup `php artisan migrate`, aman di database bersama (hanya perintah maju). `db:seed` tetap hanya untuk database lokal (CLAUDE.md §3a).
+- `DatabaseSeeder` kini berurutan Auth, Architect, Location, Category, CatalogDemo, Portfolio. Lokasi dan kategori sudah terisi oleh migrasi (seeder-nya hanya menjamin keberadaan), jadi memanggilnya setelah Architect aman (K-14 C9).
+- Profil arsitek lama tidak diisi `location_id` otomatis (hanya seeder demo). Arsitek lama yang sudah `verified` tidak muncul pada filter lokasi sampai mengubah profilnya dan memilih lokasi (K-14, P-09).
 
 ### Setelah PR iterasi 3 di-merge
 
@@ -61,7 +77,7 @@ Desain hi-fi dan wireframe ada di `docs/desain/` (SVG, bisa dibuka di browser at
 
 ### Akun demo (hasil `db:seed`)
 
-Kata sandi semua akun demo: `password123` (K-06). Seeder ada di `app/Modules/Auth/database/seeders/`, `app/Modules/Architect/database/seeders/`, dan `app/Modules/Portfolio/database/seeders/`; modul lain memakai akun ini, tidak membuat akun demo sendiri.
+Kata sandi semua akun demo: `password123` (K-06). Seeder ada di `app/Modules/Auth/database/seeders/`, `app/Modules/Architect/database/seeders/`, `app/Modules/Catalog/database/seeders/`, dan `app/Modules/Portfolio/database/seeders/`; modul lain memakai akun ini, tidak membuat akun demo sendiri.
 
 | Email | Peran | Status akun | Status verifikasi profil |
 |---|---|---|---|
@@ -86,6 +102,17 @@ Portofolio demo (`PortfolioSeeder`, gambar PNG gradasi di `portfolio-images`):
 | `arsitek2@temanarsitek.test` | 1 `pending` (profilnya masih `pending`, jadi tidak tampil publik) |
 
 Total 8 portofolio, 5 di antaranya `approved`. Halaman publik `/arsitek` menampilkan `arsitek@` dan `arsitek1@`.
+
+Desain dan paket demo (`CatalogDemoSeeder`, gambar PNG gradasi di `design-images`, 2 sampai 3 per desain; hanya mengisi arsitek yang belum punya desain atau paket):
+
+| Akun | Paket | Desain |
+|---|---|---|
+| `arsitek@temanarsitek.test` | 4: Konsultasi Desain 60 Menit (Rp 250.000), Desain Denah 2D (mulai dari Rp 3.500.000), Desain 3D Eksterior dan Interior (Rp 8.000.000 sampai Rp 25.000.000), Gambar Kerja Lengkap (mulai dari Rp 15.000.000) | 6: 4 terbit (Minimalis Antapani, Tropis Dago, Industrial Buah Batu, Skandinavia Cigadung), 1 draf (Klasik Setiabudi), 1 disembunyikan admin (Modern Arcamanik, alasan watermark) |
+| `arsitek1@temanarsitek.test` | 2: Konsultasi Online 45 Menit (Rp 200.000), Paket Desain Rumah Tumbuh (mulai dari Rp 5.000.000) | 3 terbit (Kontemporer Cimahi, Modern Lahan Sempit, Tropis Lembang) |
+| `arsitek2@temanarsitek.test` | - | 1 terbit (Minimalis Jatinangor), tidak tampil publik karena profil `pending` |
+| `arsitek.nonaktif@temanarsitek.test` | - | 1 terbit (Klasik Kemang), tidak tampil publik karena akun nonaktif |
+
+Total 11 desain (7 tampil publik) dan 6 paket.
 
 Nama dan email admin dibaca dari `config/teman_arsitek.php` (`admin`), kata sandi demo dari `demo.password`. Kunci `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `.env` yang sudah ada kini **diabaikan**.
 
@@ -179,13 +206,18 @@ Jangan menulis string peran/status literal di kode aplikasi; pakai enum.
 - Ke klien: `users.id`.
 - Ke portofolio: `portfolios.id` ada, tetapi **tidak dipakai Booking**: pesanan merujuk `architect_profiles.id` (K-04, desain dan portofolio dua entitas berbeda).
 
+### d2. Foreign key untuk Azra (iterasi 4)
+
+- `bookings.service_package_id` mengarah ke `services.id` (model `Catalog\Models\ServicePackage`). Paket kini bisa dihapus permanen (P-18); ketika `bookings` dibuat, ganti hapus menjadi nonaktif (`is_active`) di `ServicePackageService`.
+- `bookings.design_id` mengarah ke `designs.id`, opsional (pesanan boleh berangkat dari desain di katalog).
+- Pesanan tetap merujuk `architect_profiles.id` (K-05).
+
 ### e. Slot Blade
 
-Sidebar admin `app/Modules/Shared/resources/views/partials/admin-sidebar.blade.php` sudah ada. Menu Paket Jasa, Pemesanan, Pembayaran, dan Laporan tampil sebagai "Segera hadir" (tidak bisa diklik) sampai route dengan nama berikut terdaftar; setelah itu otomatis menjadi tautan, tanpa mengubah partial:
+Sidebar admin `app/Modules/Shared/resources/views/partials/admin-sidebar.blade.php` sudah ada. Menu Pemesanan, Pembayaran, dan Laporan tampil sebagai "Segera hadir" (tidak bisa diklik) sampai route dengan nama berikut terdaftar; setelah itu otomatis menjadi tautan, tanpa mengubah partial:
 
 | Menu | Nama route |
 |---|---|
-| Paket Jasa | `admin.service-packages` |
 | Pemesanan | `admin.orders` |
 | Pembayaran | `admin.payments` |
 | Laporan | `admin.reports` |
@@ -297,6 +329,45 @@ API (token Bearer, tanpa nama rute):
 
 Koleksi lengkap dengan contoh permintaan ada di `docs/TemanArsitek.postman_collection.json`.
 
+### h2. Kontrak dan rute iterasi 4
+
+Kontrak baca baru (modul pemilik tetap menulis datanya sendiri):
+
+- `Catalog\Models\Design::publiclyVisible()`: desain terbit dan arsitek `publiclyVisible()`. Jangan menulis ulang kondisinya.
+- `Architect\Services\PublicArchitectService::cardQuery()`: query kartu arsitek publik, dipakai ulang oleh `Search`.
+- `Catalog\Support\CatalogFilterOptions`: pilihan lokasi dan kategori untuk form filter dan form desain.
+- `Architect\Contracts\PublicProfileSlots::eagerLoad()`: modul yang mengisi slot kartu mendaftarkan relasi yang perlu di-eager load (mencegah N+1).
+- `Catalog\Support\Rupiah`: format dan rentang rupiah (calon dipindah ke `Shared` bila Azra butuh).
+- Komponen Blade `<x-catalog::design-card :design="$design" />` untuk kartu desain.
+- Enum baru: `Catalog\Enums\DesignStatus` (`draft`, `published`, `hidden`), `LocationType` (`kota`, `kabupaten`), `ServicePackageType` (`consultation`, `project`).
+- Profil arsitek kini memakai `architect_profiles.location_id` (K-03, P-09); `city` hanya salinan label lokasi.
+
+| Nama | Method dan URI | Akses |
+|---|---|---|
+| `home` | GET `/` | publik (hero cari, kategori, desain terbaru) |
+| `search.index` | GET `/cari` | publik (tab desain dan arsitek, filter, urutan) |
+| `catalog.public.designs.show` | GET `/desain/{design}` | publik (404 jika tidak `publiclyVisible()`) |
+| `catalog.designs.index` / `create` / `store` / `edit` / `update` / `destroy` | `/arsitek/desain` | arsitek |
+| `catalog.packages.index` / `create` / `store` / `edit` / `update` / `destroy` | `/arsitek/layanan` | arsitek |
+| `catalog.admin.categories.*` | `/admin/kategori` | admin |
+| `catalog.admin.locations.*` | `/admin/lokasi` | admin |
+| `catalog.admin.designs.index` / `show` / `hide` / `restore` | `/admin/desain` | admin (moderasi) |
+
+`/gallery` dialihkan permanen ke `/cari`. Slot sidebar admin "Paket Jasa" dihapus; slot katalog memakai `catalog.admin.*`.
+
+API (token Bearer untuk bagian `me` dan `admin`):
+
+| Method dan URI | Akses |
+|---|---|
+| GET `/api/v1/catalog/locations`, `/categories`, `/designs/{design}`, `/architects/{architectProfile}/packages` | publik |
+| GET, POST `/api/v1/catalog/me/designs`; GET, PUT, DELETE `/me/designs/{design}` | arsitek (multipart: POST + `_method=PUT`) |
+| GET, POST `/api/v1/catalog/me/packages`; GET, PUT, DELETE `/me/packages/{package}` | arsitek |
+| `/api/v1/catalog/admin/categories`, `/admin/locations` (GET, POST, PUT, DELETE) | admin |
+| GET `/api/v1/catalog/admin/designs`, `/{design}`; POST `/{design}/hide`, `/restore` | admin |
+| GET `/api/v1/search/designs`, `/architects` | publik |
+
+Koleksi Postman: folder "Catalog v1" dan "Search v1".
+
 ### i. Header
 
 `app/Modules/Shared/resources/views/components/header.blade.php` dipakai bersama. Blok login lama sudah diganti satu baris `@include('shared::partials.auth-nav')` (tombol Masuk/Daftar atau nama user, Dasbor, Keluar). Untuk menambah menu, tambahkan tautan di `header.blade.php` itu di luar baris `@include` itu, dan kabari dulu karena berkas ini milik bersama. Jangan ubah `partials/auth-nav.blade.php` (modul `Shared`).
@@ -311,8 +382,8 @@ Koleksi lengkap dengan contoh permintaan ada di `docs/TemanArsitek.postman_colle
 
 ## 4. Yang masih menunggu fitur Anda
 
-- Menu "Segera hadir" di sidebar admin: Paket Jasa (kemungkinan Sandro), Pemesanan dan Pembayaran (Azra), Laporan (kemungkinan Azra). Kabari nama route yang dipakai agar sidebar menautkannya.
+- Menu "Segera hadir" di sidebar admin: Pemesanan dan Pembayaran (Azra), Laporan (kemungkinan Azra). Paket Jasa sudah dihapus karena paket dikelola arsitek (K-14, P-16). Kabari nama route yang dipakai agar sidebar menautkannya.
 - View lama admin milik Anda (`paketjasa`, `laporan`, `manajemenpemesanan`, `manajemenpembayaran`) sudah dihapus pada Fase C (K-08); isinya bisa diambil lagi dengan `git show 04d9964^:<path>` sebagai acuan.
 - Logout hanya POST (`POST /logout`, form dengan `@csrf`); `GET /logout` tidak ada. Berkas PHP mentah lama yang memanggil `logout.php` sudah dihapus pada Fase C (K-08).
 - Nomor telepon arsitek ditandai "Hanya terlihat oleh pengguna yang sudah masuk." di halaman Profil Saya: halaman publik/pencarian jangan menampilkan `phone` ke tamu.
-- Slot `layanan-harga`, `ulasan`, `profil-aksi`, dan `kartu-harga` di profil publik menunggu diisi Catalog, Engagement, Consultation, dan Booking.
+- Slot `layanan-harga` dan `kartu-harga` di profil publik sudah diisi Catalog; `ulasan` (Engagement), `profil-aksi` (Consultation, Booking) masih menunggu.

@@ -9,8 +9,8 @@ Terakhir diperbarui: Iterasi 3 (2026-12-03). Aturan lengkap ada di `CLAUDE.md` Â
 | Architect | Samuel | `app/Modules/Architect` | [README](../app/Modules/Architect/README.md) | `architect::` | `/arsitek` (profil saya, daftar dan profil publik, pratinjau `/arsitek/halaman-publik`) | `/api/architect`, `/api/v1/architect` (publik) | `architect_profiles`, `verification_logs` |
 | Portfolio | Samuel | `app/Modules/Portfolio` | [README](../app/Modules/Portfolio/README.md) | `portfolio::` | `/arsitek/portofolio`, `/portofolio` (publik) | `/api/v1/portfolio` | `portfolios`, `portfolio_images` |
 | AdminDashboard | Samuel | `app/Modules/AdminDashboard` | [README](../app/Modules/AdminDashboard/README.md) | `admin-dashboard::` | `/admin` (dashboard, `/admin/portofolio`) | `/api/admin`, `/api/v1/admin-dashboard` | - |
-| Catalog | Sandro | `app/Modules/Catalog` | [README](../app/Modules/Catalog/README.md) | `catalog::` | `/`, `/gallery`, `/rumah`, `/denah`, `/desaininterior`, `/tentangkami` | `/api/v1/catalog` (rencana) | `locations`, `categories`, `designs`, `design_images`, `services` |
-| Search | Sandro | `app/Modules/Search` | [README](../app/Modules/Search/README.md) | `search::` | (belum ada) | `/api/v1/search` (rencana) | - |
+| Catalog | Sandro | `app/Modules/Catalog` | [README](../app/Modules/Catalog/README.md) | `catalog::` | `/`, `/gallery` (alihkan ke `/cari`), `/desain/{id}`, `/arsitek/desain`, `/arsitek/layanan`, `/admin/kategori`, `/admin/lokasi`, `/admin/desain`, `/rumah`, `/denah`, `/desaininterior`, `/tentangkami` | `/api/v1/catalog` | `locations`, `categories`, `designs`, `design_images`, `services` |
+| Search | Sandro | `app/Modules/Search` | [README](../app/Modules/Search/README.md) | `search::` | `/cari` | `/api/v1/search` | - |
 | Consultation | Sandro | `app/Modules/Consultation` | [README](../app/Modules/Consultation/README.md) | `consultation::` | (belum ada) | `/api/v1/consultation` (rencana) | `consultations`, `consultation_messages` |
 | Engagement | Sandro | `app/Modules/Engagement` | [README](../app/Modules/Engagement/README.md) | `engagement::` | (belum ada) | `/api/v1/engagement` (rencana) | `favorites`, `reviews` |
 | Booking | Azra | `app/Modules/Booking` | [README](../app/Modules/Booking/README.md) | `booking::` | (belum ada) | `/api/v1/booking` (rencana) | `bookings` |
@@ -43,7 +43,7 @@ Namespace factory dan seeder modul dipetakan eksplisit di `composer.json` (huruf
 
 Auth, Architect, Catalog, Portfolio, Consultation, Engagement, Booking, Payment, ProjectProgress.
 
-Saat ini `DatabaseSeeder` memanggil `AuthSeeder`, `ArchitectProfileSeeder`, dan `PortfolioSeeder`; posisi Catalog dibiarkan untuk Sandro (antara Architect dan Portfolio).
+Saat ini `DatabaseSeeder` memanggil `AuthSeeder`, `ArchitectProfileSeeder`, `LocationSeeder`, `CategorySeeder`, `CatalogDemoSeeder`, lalu `PortfolioSeeder`. Lokasi dan kategori sudah terisi oleh migrasi data acuan (K-14, P-07), seeder-nya hanya menjamin keberadaan.
 
 1. Buat seeder di `app/Modules/<Modul>/database/seeders/` (pastikan psr-4 sudah ada, lihat resep di atas).
 2. Tambahkan `use` dan masukkan kelasnya ke array `$this->call([...])` **pada posisi yang sesuai urutan di atas**, bukan di akhir daftar begitu saja.
