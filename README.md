@@ -60,25 +60,28 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ---
 
-## TemanArsitek API: Register & Login (Postman)
+## Teman Arsitek API (ringkas)
 
-- Endpoints added in `routes/api.php`:
-  - POST `/api/register` — register user, accepts `role` = `admin|pelanggan|arsitek` and role-specific fields (see below)
-  - POST `/api/login` — login and receive `token` (use as Bearer token in `Authorization` header)
-  - POST `/api/logout` — revoke token (requires Bearer token)
-  - GET `/api/me` — get authenticated user (requires Bearer token)
+Semua respons `api/*` berbentuk JSON `{ "message": ..., "data": ... }`. Endpoint terlindungi memakai header `Authorization: Bearer <token>` dari `POST /api/login`.
 
-Role-specific form fields:
-- **pelanggan**: `phone`, `address`, `bio`
-- **arsitek**: `skills` (array), `portfolio` (text/url), `hourly_rate` (decimal), `experience_years`, `certifications`, `bio`
+| Method | Endpoint | Akses |
+|---|---|---|
+| POST | `/api/register` | publik; `role` = `client` atau `architect` (admin tidak bisa didaftarkan) |
+| POST | `/api/login` | publik |
+| POST | `/api/logout`, GET `/api/me` | semua peran |
+| GET, PUT | `/api/architect/profile` | arsitek (unggah foto: POST multipart + `_method=PUT`) |
+| POST | `/api/architect/profile/submit` | arsitek |
+| GET | `/api/admin/architects`, `/api/admin/architects/{id}` | admin |
+| POST | `/api/admin/architects/{id}/approve`, `/reject` | admin (`reason` wajib saat menolak) |
+| GET | `/api/admin/users` | admin |
+| PATCH | `/api/admin/users/{id}/status` | admin (`status` = `active`/`inactive`) |
 
-Postman collection: `docs/TemanArsitek.postman_collection.json` — set `baseUrl` to `http://localhost` and run register/login flows.
-
-Run migrations and seeders:
+Koleksi Postman: `docs/TemanArsitek.postman_collection.json` (atur variabel `baseUrl`, mis. `http://127.0.0.1:8000`).
 
 ```bash
 php artisan migrate
 php artisan db:seed
+php artisan storage:link
 ```
 
-Seeded admin credentials come from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), and `ADMIN_REGISTRATION_CODE` is required to register new admins via the API.
+Akun admin dibuat oleh seeder dari `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Daftar akun demo dan kontrak untuk tim ada di `docs/PANDUAN-TIM.md`.

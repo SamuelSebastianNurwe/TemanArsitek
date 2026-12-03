@@ -125,6 +125,18 @@ class ProfileApiTest extends TestCase
         $this->assertSame(Storage::disk('public')->url($path), $response->json('data.photo_url'));
     }
 
+    public function test_multipart_upload_via_post_with_method_override(): void
+    {
+        $profile = ArchitectProfile::factory()->draft()->create();
+
+        $this->asOwner($profile)
+            ->post(self::URL, ['_method' => 'PUT', 'name' => 'Lewat Postman', 'photo' => $this->fakeImage('foto.png')], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.user.name', 'Lewat Postman');
+
+        Storage::disk('public')->assertExists($profile->fresh()->photo_url);
+    }
+
     public function test_photo_wrong_type_or_too_big_rejected(): void
     {
         $profile = ArchitectProfile::factory()->draft()->create();
