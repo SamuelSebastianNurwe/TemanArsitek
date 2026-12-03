@@ -1,6 +1,6 @@
 # Uji Black Box: Modul Portfolio
 
-Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis (`tests/Feature/Portfolio/PortfolioWebTest.php`).
+Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis (`tests/Feature/Portfolio/PortfolioWebTest.php`, `PortfolioApiTest.php`).
 
 | ID | FR | Skenario | Langkah | Data uji | Hasil yang diharapkan | Hasil aktual | Status |
 |---|---|---|---|---|---|---|---|
@@ -14,4 +14,9 @@ Dipakai untuk Bab 3.5/IV laporan. Hasil aktual diisi dari feature test otomatis 
 | PF-08 | FR-10 s.d. FR-13 | Tamu diarahkan ke login | Akses halaman portofolio tanpa masuk | Tanpa sesi | Diarahkan ke halaman masuk | Sesuai (otomatis: `PortfolioWebTest::test_guest_is_redirected_to_login`) | Lulus |
 | PF-09 | FR-13 | Klien/admin ditolak | Klien dan admin membuka `/arsitek/portofolio` | Akun klien, akun admin | 403 | Sesuai (otomatis: `PortfolioWebTest::test_non_architect_gets_403`) | Lulus |
 | PF-10 | FR-11, FR-12 | Arsitek lain ditolak | Arsitek B membuka ubah, mengirim ubah, dan hapus milik arsitek A | Portofolio milik A | 403, data dan berkas A utuh | Sesuai (otomatis: `PortfolioWebTest::test_other_architect_gets_403_on_edit_update_destroy`) | Lulus |
-| PF-11 | FR-10 | Tampilan Portofolio Saya & form pada lebar 360 px | Buka kedua halaman di peramban lebar 360 px | - | Kartu satu kolom, form tidak meluber | - | Menunggu cek manual |
+| PF-11 | FR-10 | API tambah portofolio berhasil | POST multipart `/api/v1/portfolio/portfolios` dengan token arsitek | Data valid; 2 foto JPG | 201, pesan "Portofolio disimpan dan menunggu tinjauan admin.", status `pending`, 2 gambar | Sesuai (otomatis: `PortfolioApiTest::test_store_multipart_returns_201`) | Lulus |
+| PF-12 | FR-10 | API validasi gagal | POST tanpa `images` | Data tanpa foto | 422, "Data yang diberikan tidak valid.", galat `images`: "Pilih minimal satu foto karya." | Sesuai (otomatis: `PortfolioApiTest::test_store_validation_returns_422_in_indonesian`) | Lulus |
+| PF-13 | FR-10 s.d. FR-13 | API tanpa token | GET `/api/v1/portfolio/portfolios` tanpa header Authorization | Tanpa token | 401 "Anda belum masuk." | Sesuai (otomatis: `PortfolioApiTest::test_requires_token_401`) | Lulus |
+| PF-14 | FR-10 s.d. FR-13 | API peran salah | Klien dan admin memanggil endpoint | Token klien, token admin | 403 | Sesuai (otomatis: `PortfolioApiTest::test_client_and_admin_get_403`) | Lulus |
+| PF-15 | FR-11, FR-12 | API pemilik lain | Arsitek B memanggil show, ubah, hapus milik A | Portofolio milik A | 403, data A utuh | Sesuai (otomatis: `PortfolioApiTest::test_other_architect_gets_403_on_show_update_destroy`) | Lulus |
+| PF-16 | FR-10 | Tampilan Portofolio Saya & form pada lebar 360 px | Buka kedua halaman di peramban lebar 360 px | - | Kartu satu kolom, form tidak meluber | - | Menunggu cek manual |
