@@ -120,13 +120,11 @@ class AuthServiceTest extends TestCase
 
     public function test_unknown_email_still_runs_hash_check(): void
     {
-        Hash::spy();
+        Hash::shouldReceive('make')->zeroOrMoreTimes()->andReturn(password_hash('dummy', PASSWORD_BCRYPT));
+        Hash::shouldReceive('check')->once()->andReturn(false);
 
-        try {
-            $this->service()->attemptLogin('tidak-ada@contoh.test', 'rahasia123');
-            $this->fail('InvalidCredentialsException diharapkan.');
-        } catch (InvalidCredentialsException) {
-            Hash::shouldHaveReceived('check')->once();
-        }
+        $this->expectException(InvalidCredentialsException::class);
+
+        $this->service()->attemptLogin('tidak-ada@contoh.test', 'rahasia123');
     }
 }

@@ -13,6 +13,13 @@ class UserSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const LEGACY_COLUMNS = [
+        'phone', 'address', 'skills', 'portfolio', 'hourly_rate',
+        'experience_years', 'certifications', 'bio',
+    ];
+
+    private const DROP_LEGACY_MIGRATION = 'app/Modules/Auth/database/migrations/2026_12_03_100000_drop_legacy_profile_columns_from_users.php';
+
     public function test_migration_converts_legacy_roles_and_adds_active_status(): void
     {
         $migration = require base_path('app/Modules/Auth/database/migrations/2026_11_24_000001_normalize_user_roles_and_add_status.php');
@@ -39,13 +46,6 @@ class UserSchemaTest extends TestCase
         $this->assertArrayNotHasKey('password', $user->toArray());
         $this->assertArrayNotHasKey('api_token', $user->toArray());
     }
-
-    private const LEGACY_COLUMNS = [
-        'phone', 'address', 'skills', 'portfolio', 'hourly_rate',
-        'experience_years', 'certifications', 'bio',
-    ];
-
-    private const DROP_LEGACY_MIGRATION = 'app/Modules/Auth/database/migrations/2026_12_03_100000_drop_legacy_profile_columns_from_users.php';
 
     public function test_legacy_profile_columns_are_dropped(): void
     {
