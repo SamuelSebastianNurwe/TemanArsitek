@@ -28,9 +28,11 @@ Namespace factory dan seeder modul dipetakan eksplisit di `composer.json` (huruf
 1. Tambahkan dua baris di `autoload.psr-4` pada `composer.json`:
 
    ```json
-   "App\Modules\Catalog\Database\Factories\\": "app/Modules/Catalog/database/factories/",
-   "App\Modules\Catalog\Database\Seeders\\": "app/Modules/Catalog/database/seeders/"
+   "App\\Modules\\Catalog\\Database\\Factories\\": "app/Modules/Catalog/database/factories/",
+   "App\\Modules\\Catalog\\Database\\Seeders\\": "app/Modules/Catalog/database/seeders/"
    ```
+
+   Di JSON setiap `\` ditulis ganda (`\\`), sama seperti entri Auth/Architect yang sudah ada.
 
 2. Jalankan `composer dump-autoload` (harus tanpa peringatan "does not comply with psr-4").
 3. Beri namespace `App\Modules\Catalog\Database\Factories` dan `...\Seeders` pada kelasnya. Model yang memakai factory mendeklarasikan `newFactory()` atau atribut `UseFactory` ke kelas tersebut.
@@ -45,3 +47,8 @@ Auth, Architect, Catalog, Portfolio, Consultation, Engagement, Booking, Payment,
 2. Tambahkan `use` dan masukkan kelasnya ke array `$this->call([...])` **pada posisi yang sesuai urutan di atas**, bukan di akhir daftar begitu saja.
 3. Seeder harus idempoten dan memakai akun demo standar dari seeder `Auth` (`admin@`, `arsitek@`, `klien@temanarsitek.test`, kata sandi `password123`); jangan membuat akun demo sendiri.
 4. Uji di database **lokal**: `php artisan migrate:fresh --seed`.
+
+## Catatan
+
+- `personal_access_tokens` (Sanctum) terpasang tetapi belum dipakai: token API saat ini disimpan di `users.api_token` (hash SHA-256) oleh `AuthService`. Jangan mengandalkan Sanctum tanpa keputusan tim (K-09).
+- `pint.json` mengecualikan `app/Modules/Auth/database/migrations/0001_01_02_add_profile_fields_to_users.php` karena migrasi yang sudah masuk `main` tidak boleh diedit (`CLAUDE.md` §3a). Jangan hapus pengecualian ini.

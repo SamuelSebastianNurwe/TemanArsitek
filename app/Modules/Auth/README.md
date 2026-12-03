@@ -28,7 +28,7 @@ Rute tidak diubah saat restrukturisasi (K-07).
 
 ## Tabel milik modul
 
-`users`, `personal_access_tokens`. Migrasi pembuat `users` juga membuat `sessions` dan `password_reset_tokens` (tabel bawaan Laravel, tidak dipecah).
+`users`, `personal_access_tokens` (Sanctum, belum dipakai; token API saat ini di `users.api_token`). Migrasi pembuat `users` juga membuat `sessions` dan `password_reset_tokens` (tabel bawaan Laravel, tidak dipecah).
 
 ## Event
 
