@@ -6,7 +6,7 @@
   $mainMenu = [
       ['Dashboard', 'admin.dashboard', 'grid', 'admin.dashboard'],
       ['Kelola Arsitek', 'admin.architects', 'shield', 'admin.architects*'],
-      ['Moderasi Portofolio', 'admin.portfolios', 'image', 'admin.portfolios*'],
+      ['Moderasi Portofolio', 'admin-dashboard.portfolios.index', 'image', 'admin-dashboard.portfolios*'],
       ['Kelola Pengguna', 'admin.users', 'users', 'admin.users*'],
   ];
   $teamMenu = [

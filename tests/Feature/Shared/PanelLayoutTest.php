@@ -23,7 +23,7 @@ class PanelLayoutTest extends TestCase
             ->assertSee('Moderasi Portofolio')
             ->assertSee('Segera hadir')
             ->assertSee('Keluar')
-            ->assertSee('href="'.route('admin.portfolios').'" class="admin-nav__link is-active" aria-current="page"', false);
+            ->assertSee('href="'.route('admin-dashboard.portfolios.index').'" class="admin-nav__link is-active" aria-current="page"', false);
     }
 
     public function test_admin_dashboard_still_renders_in_new_layout(): void

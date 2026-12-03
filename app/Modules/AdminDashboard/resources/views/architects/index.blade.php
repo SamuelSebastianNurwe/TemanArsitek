@@ -29,7 +29,11 @@
   </div>
 
   <div class="data-table-wrap">
-    @if ($profiles->isEmpty())
+    @if ($profiles->isEmpty() && $profiles->total() > 0)
+      <x-empty-state title="Halaman ini kosong.">
+        <a href="{{ $profiles->url(1) }}">Kembali ke halaman 1</a>
+      </x-empty-state>
+    @elseif ($profiles->isEmpty())
       <x-empty-state :title="request('search') ? 'Tidak ada arsitek yang cocok dengan pencarian.' : $emptyMessage" icon="shield">
         @if (request('search'))
           Coba kata kunci lain atau pilih tab Semua.

@@ -36,6 +36,17 @@ class UserManagementWebTest extends TestCase
         $this->assertMatchesRegularExpression('/Admin\s*<span class="filter-tab__count">1<\/span>/', $html);
     }
 
+    public function test_index_past_last_page_shows_back_link(): void
+    {
+        User::factory()->client()->count(11)->create();
+
+        $this->actingAs($this->admin)->get('/admin/pengguna?page=99')
+            ->assertOk()
+            ->assertSee('Halaman ini kosong.')
+            ->assertSee('Kembali ke halaman 1')
+            ->assertDontSee('Belum ada pengguna di kategori ini.');
+    }
+
     public function test_role_tab_filters_rows(): void
     {
         $client = User::factory()->client()->create(['name' => 'Rina Kusuma']);

@@ -16,6 +16,12 @@
       default => null,
   };
   $value = fn ($v, $suffix = '') => filled($v) ? $v.$suffix : '—';
+  $rejectForm = [
+      'action' => route('admin.architects.reject', $profile),
+      'intro' => 'Alasan akan dikirim ke arsitek supaya ia bisa memperbaiki data lalu mengajukan ulang.',
+      'placeholder' => 'mis. Foto profil belum ada dan pengalaman belum dijelaskan.',
+      'submitLabel' => 'Tolak Verifikasi',
+  ];
 @endphp
 
 @section('content')
@@ -83,7 +89,7 @@
 
           <noscript>
             <div id="form-tolak" style="margin-top: 18px">
-              @include('admin-dashboard::partials.reject-form', ['inModal' => false])
+              @include('admin-dashboard::partials.reject-form', $rejectForm + ['inModal' => false])
             </div>
           </noscript>
         @elseif ($statusNote)
@@ -117,7 +123,7 @@
 
   @if ($isPending)
     <x-modal id="modal-tolak" :title="'Tolak verifikasi '.$profile->user->name.'?'" :open="$errors->has('reason')">
-      @include('admin-dashboard::partials.reject-form', ['inModal' => true])
+      @include('admin-dashboard::partials.reject-form', $rejectForm + ['inModal' => true])
     </x-modal>
   @endif
 @endsection

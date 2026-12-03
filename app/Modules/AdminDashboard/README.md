@@ -17,10 +17,15 @@ Panel admin: verifikasi arsitek, kelola akun pengguna, dashboard. Logika bisnis 
 | `admin.architects.reject` | POST | `/admin/arsitek/{architectProfile}/tolak` |
 | `admin.users` | GET | `/admin/pengguna` |
 | `admin.users.status` | PATCH | `/admin/pengguna/{user}/status` |
-| `admin.portfolios` | GET | `/admin/portofolio` (placeholder) |
+| `admin-dashboard.portfolios.index` | GET | `/admin/portofolio` |
+| `admin-dashboard.portfolios.show` | GET | `/admin/portofolio/{portfolio}` |
+| `admin-dashboard.portfolios.approve` | POST | `/admin/portofolio/{portfolio}/setujui` |
+| `admin-dashboard.portfolios.reject` | POST | `/admin/portofolio/{portfolio}/tolak` |
 | (tanpa nama) | GET | `/api/admin/ping`, `/api/admin/architects`, `/api/admin/architects/{id}`, `/api/admin/users` |
 | (tanpa nama) | POST | `/api/admin/architects/{id}/approve`, `/reject` |
 | (tanpa nama) | PATCH | `/api/admin/users/{id}/status` |
+| (tanpa nama) | GET | `/api/v1/admin-dashboard/portfolios`, `/portfolios/{id}` |
+| (tanpa nama) | POST | `/api/v1/admin-dashboard/portfolios/{id}/approve`, `/reject` |
 
 Nama rute memakai awalan `admin.` (K-07), bukan `admin-dashboard.`.
 
@@ -39,7 +44,7 @@ Tidak ada.
 | FR-07 Daftar + cari + filter arsitek | Selesai | `tests/Feature/AdminDashboard/VerificationWebTest.php`, `VerificationApiTest.php` |
 | FR-08 Setujui/tolak + log + alasan | Selesai | `tests/Feature/AdminDashboard/VerificationWebTest.php`, `VerificationApiTest.php` |
 | FR-09 Aktif/nonaktifkan akun | Selesai | `tests/Feature/AdminDashboard/UserManagementWebTest.php`, `UserManagementApiTest.php` |
-| FR-14 Tinjau portofolio | Belum | (halaman placeholder, menunggu modul `Portfolio`) |
+| FR-14 Tinjau portofolio | Selesai | `tests/Feature/AdminDashboard/PortfolioReviewWebTest.php`, `PortfolioReviewApiTest.php` |
 | FR-16 Dashboard statistik + antrean | Sebagian | `tests/Feature/Shared/PanelLayoutTest.php` (hanya render); statistik belum ditampilkan |
 
 ## Keputusan terkait

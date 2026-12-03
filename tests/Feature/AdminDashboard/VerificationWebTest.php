@@ -61,7 +61,18 @@ class VerificationWebTest extends TestCase
 
         $this->actingAs($this->admin)->get('/admin/arsitek?search=Uji&page=99')
             ->assertOk()
-            ->assertSee('Tidak ada arsitek');
+            ->assertSee('Halaman ini kosong.');
+    }
+
+    public function test_index_past_last_page_shows_back_link(): void
+    {
+        ArchitectProfile::factory()->pending()->count(11)->create();
+
+        $this->actingAs($this->admin)->get('/admin/arsitek?page=99')
+            ->assertOk()
+            ->assertSee('Halaman ini kosong.')
+            ->assertSee('Kembali ke halaman 1')
+            ->assertDontSee('Tidak ada arsitek yang menunggu verifikasi.');
     }
 
     public function test_empty_pending_tab_shows_friendly_state(): void

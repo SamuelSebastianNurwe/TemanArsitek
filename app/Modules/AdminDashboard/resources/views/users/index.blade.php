@@ -22,7 +22,11 @@
   </div>
 
   <div class="data-table-wrap">
-    @if ($users->isEmpty())
+    @if ($users->isEmpty() && $users->total() > 0)
+      <x-empty-state title="Halaman ini kosong.">
+        <a href="{{ $users->url(1) }}">Kembali ke halaman 1</a>
+      </x-empty-state>
+    @elseif ($users->isEmpty())
       <x-empty-state :title="request('search') ? 'Tidak ada pengguna yang cocok dengan pencarian.' : 'Belum ada pengguna di kategori ini.'" icon="users" />
     @else
       <table class="data-table">
