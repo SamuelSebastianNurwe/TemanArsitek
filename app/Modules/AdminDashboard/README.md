@@ -45,7 +45,7 @@ Tidak ada.
 | FR-08 Setujui/tolak + log + alasan | Selesai | `tests/Feature/AdminDashboard/VerificationWebTest.php`, `VerificationApiTest.php` |
 | FR-09 Aktif/nonaktifkan akun | Selesai | `tests/Feature/AdminDashboard/UserManagementWebTest.php`, `UserManagementApiTest.php` |
 | FR-14 Tinjau portofolio | Selesai | `tests/Feature/AdminDashboard/PortfolioReviewWebTest.php`, `PortfolioReviewApiTest.php` |
-| FR-16 Dashboard statistik + antrean | Sebagian | `tests/Feature/Shared/PanelLayoutTest.php` (hanya render); statistik belum ditampilkan |
+| FR-16 Dashboard statistik + antrean | Selesai | `tests/Feature/AdminDashboard/DashboardWebTest.php`, `DashboardApiTest.php`, `tests/Feature/Auth/UserAccountServiceTest.php`; `DashboardService` hanya membaca lewat service modul `Auth`, `Architect`, `Portfolio`; API `GET /api/v1/admin-dashboard/stats` |
 
 ## Keputusan terkait
 

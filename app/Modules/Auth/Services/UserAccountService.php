@@ -62,6 +62,29 @@ class UserAccountService
     }
 
     /**
+     * Pendaftar per bulan ('Y-m') dari bulan tertua ke bulan berjalan; bulan kosong = 0.
+     * Dikelompokkan di PHP agar portabel antara SQLite dan MySQL.
+     *
+     * @return array<string, int>
+     */
+    public function registrationsPerMonth(int $months): array
+    {
+        $start = now()->startOfMonth()->subMonths($months - 1);
+
+        $result = [];
+        for ($i = 0; $i < $months; $i++) {
+            $result[$start->copy()->addMonths($i)->format('Y-m')] = 0;
+        }
+
+        User::query()->where('created_at', '>=', $start)->pluck('created_at')
+            ->each(function ($createdAt) use (&$result) {
+                $result[$createdAt->format('Y-m')]++;
+            });
+
+        return $result;
+    }
+
+    /**
      * @return Builder<User>
      */
     private function searchQuery(?string $search): Builder

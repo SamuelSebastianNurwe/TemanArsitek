@@ -8,7 +8,7 @@ Registrasi, login, logout, token API, dan pembatasan akses akun. Peran memakai `
 
 ## Isi kode
 
-`Models/User`, `Enums/UserStatus`, `Services/AuthService` dan `UserAccountService`, `Policies/UserPolicy`, `Http/Middleware/{AuthenticateWithApiToken,EnsureAccountIsActive}`, `Http/Controllers/{Web,Api}/AuthController`, `Http/Requests/{LoginRequest,RegisterRequest}`, `Http/Resources/UserResource`, `Exceptions/`, seeder akun demo standar (K-06).
+`Models/User`, `Enums/UserStatus`, `Services/AuthService` dan `UserAccountService`, `Policies/UserPolicy`, `Http/Middleware/{AuthenticateWithApiToken,EnsureAccountIsActive}`, `Http/Controllers/{Web,Api}/AuthController`, `Http/Requests/{LoginRequest,RegisterRequest}`, `Http/Resources/UserResource`, `Exceptions/`, seeder akun demo standar (K-06). `UserAccountService::registrationsPerMonth()` menyuplai grafik pendaftaran dashboard admin (FR-16, dibaca oleh `AdminDashboard`).
 
 ## Rute
 
