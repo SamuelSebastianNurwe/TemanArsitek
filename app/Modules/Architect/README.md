@@ -8,7 +8,7 @@ Profil arsitek, pengajuan verifikasi, dan log keputusan verifikasi. Setiap akun 
 
 ## Isi kode
 
-`Models/{ArchitectProfile,VerificationLog}`, `Enums/{VerificationStatus,VerificationDecision}`, `Services/{ArchitectProfileService,VerificationService}`, `Policies/ArchitectProfilePolicy`, `Http/Controllers/{Web,Api}/ProfileController`, `Http/Requests/UpdateArchitectProfileRequest`, `Http/Resources/`, factory dan seeder profil.
+`Models/{ArchitectProfile,VerificationLog}`, `Enums/{VerificationStatus,VerificationDecision}`, `Services/{ArchitectProfileService,VerificationService,PublicArchitectService}`, `Contracts/PublicProfileSlots`, `Support/PublicProfileSlotRegistry`, `Policies/ArchitectProfilePolicy`, `Http/Controllers/{Web,Api}/{ProfileController,PublicProfileController}`, `Http/Requests/UpdateArchitectProfileRequest`, `Http/Resources/`, factory dan seeder profil.
 
 ## Rute
 
@@ -18,8 +18,13 @@ Profil arsitek, pengajuan verifikasi, dan log keputusan verifikasi. Setiap akun 
 | `architect.profile.edit` | GET | `/arsitek/profil` |
 | `architect.profile.update` | PUT | `/arsitek/profil` |
 | `architect.profile.submit` | POST | `/arsitek/profil/ajukan` |
+| `architect.public.preview` | GET | `/arsitek/halaman-publik` (pratinjau milik sendiri, `auth` + `role:architect`) |
+| `architect.public.index` | GET | `/arsitek` (publik, berpaginasi) |
+| `architect.public.show` | GET | `/arsitek/{id}` (publik; 404 bila tidak `publiclyVisible()`) |
 | (tanpa nama) | GET, PUT | `/api/architect/profile` |
 | (tanpa nama) | POST | `/api/architect/profile/submit` |
+| (tanpa nama) | GET | `/api/v1/architect/architects` (publik, tanpa token, tanpa `phone`) |
+| (tanpa nama) | GET | `/api/v1/architect/architects/{id}` (publik) |
 
 ## Tabel milik modul
 
@@ -33,13 +38,31 @@ Profil arsitek, pengajuan verifikasi, dan log keputusan verifikasi. Setiap akun 
 
 `ArchitectProfile::publiclyVisible()` (scope) dan `isPubliclyVisible()`: terverifikasi **dan** akun aktif. Pakai ini, jangan menulis ulang kondisinya (CLAUDE.md §3.8).
 
+### Titik perluasan profil publik: `PublicProfileSlots`
+
+Modul lain menambahkan bagian ke halaman publik tanpa mengubah modul ini, dengan mendaftarkan view Blade untuk sebuah slot. View menerima variabel `$profile` (`ArchitectProfile`).
+
+```php
+// CatalogServiceProvider::boot()
+$this->app->make(PublicProfileSlots::class)->register(PublicProfileSlots::LAYANAN_HARGA, 'catalog::partials.architect-services');
+```
+
+| Konstanta | Nilai | Lokasi | Bila kosong |
+|---|---|---|---|
+| `LAYANAN_HARGA` | `layanan-harga` | profil, setelah Info Singkat | bagian disembunyikan |
+| `ULASAN` | `ulasan` | profil, setelah Portofolio | bagian disembunyikan |
+| `PROFIL_AKSI` | `profil-aksi` | kartu ringkasan kanan | tombol nonaktif "Segera hadir" |
+| `KARTU_HARGA` | `kartu-harga` | kartu arsitek di daftar | tidak tampil |
+
+Kartu arsitek dapat dipakai ulang: `<x-architect::architect-card :profile="$profile" />` (muat `user`, `latestApprovedPortfolio.coverImage`, dan `approved_portfolios_count`). Telepon hanya tampil di web untuk pengguna yang masuk; API publik tidak pernah mengirim `phone`.
+
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
 | FR-05 Profil arsitek | Selesai | `tests/Feature/Architect/ProfileWebTest.php`, `ProfileApiTest.php`, `ArchitectProfileSchemaTest.php` |
 | FR-06 Ajukan verifikasi | Selesai | `tests/Feature/Architect/ProfileWebTest.php`, `ProfileApiTest.php` |
-| FR-15 Profil publik arsitek terverifikasi | Belum | (belum ada; scope `publiclyVisible()` belum dibuat) |
+| FR-15 Profil publik arsitek terverifikasi | Selesai (web + API + pratinjau) | `tests/Feature/Architect/PublicProfileWebTest.php`, `PublicProfileApiTest.php`, `PublicProfileSlotsTest.php`, `PubliclyVisibleScopeTest.php`, `tests/Feature/Portfolio/PublicPortfolioWebTest.php` |
 
 ## Keputusan terkait
 

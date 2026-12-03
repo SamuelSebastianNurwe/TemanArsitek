@@ -65,7 +65,8 @@ class ProfileWebTest extends TestCase
             ->assertSee('Langkah verifikasi')
             ->assertSee('Foto profil')
             ->assertSee('autocomplete="tel"', false)
-            ->assertSee('Segera hadir')
+            ->assertSee(route('architect.public.preview'))
+            ->assertDontSee('Segera hadir')
             ->assertDontSee('Nama studio');
     }
 
