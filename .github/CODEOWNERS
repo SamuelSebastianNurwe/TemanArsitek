@@ -1,0 +1,39 @@
+# Taruh file ini di .github/CODEOWNERS
+# Ganti @USERNAME_AZRA dan @USERNAME_SANDRO dengan username GitHub yang benar.
+# Baris yang lebih bawah menang jika ada pola yang tumpang tindih.
+
+# Default: perlu review salah satu anggota
+*                                       @SamuelSebastianNurwe @USERNAME_AZRA @USERNAME_SANDRO
+
+# Aturan bersama: perlu review ketiganya
+/CLAUDE.md                              @SamuelSebastianNurwe @USERNAME_AZRA @USERNAME_SANDRO
+/app/Modules/Shared/                    @SamuelSebastianNurwe @USERNAME_AZRA @USERNAME_SANDRO
+/docs/decisions.md                      @SamuelSebastianNurwe @USERNAME_AZRA @USERNAME_SANDRO
+
+# Samuel — Akun, Arsitek, Portofolio, Dashboard Admin
+/app/Modules/Auth/                      @SamuelSebastianNurwe
+/app/Modules/Architect/                 @SamuelSebastianNurwe
+/app/Modules/Portfolio/                 @SamuelSebastianNurwe
+/app/Modules/AdminDashboard/            @SamuelSebastianNurwe
+/tests/Feature/Auth/                    @SamuelSebastianNurwe
+/tests/Feature/Architect/               @SamuelSebastianNurwe
+/tests/Feature/Portfolio/               @SamuelSebastianNurwe
+/tests/Feature/AdminDashboard/          @SamuelSebastianNurwe
+
+# Sandro — Katalog, Pencarian, Konsultasi, Favorit & Ulasan
+/app/Modules/Catalog/                   @USERNAME_SANDRO
+/app/Modules/Search/                    @USERNAME_SANDRO
+/app/Modules/Consultation/              @USERNAME_SANDRO
+/app/Modules/Engagement/                @USERNAME_SANDRO
+/tests/Feature/Catalog/                 @USERNAME_SANDRO
+/tests/Feature/Search/                  @USERNAME_SANDRO
+/tests/Feature/Consultation/            @USERNAME_SANDRO
+/tests/Feature/Engagement/              @USERNAME_SANDRO
+
+# Azra — Pemesanan, Pembayaran, Progres Proyek
+/app/Modules/Booking/                   @USERNAME_AZRA
+/app/Modules/Payment/                   @USERNAME_AZRA
+/app/Modules/ProjectProgress/           @USERNAME_AZRA
+/tests/Feature/Booking/                 @USERNAME_AZRA
+/tests/Feature/Payment/                 @USERNAME_AZRA
+/tests/Feature/ProjectProgress/         @USERNAME_AZRA
