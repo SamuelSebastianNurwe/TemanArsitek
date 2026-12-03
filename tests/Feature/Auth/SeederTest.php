@@ -4,16 +4,33 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Enums\VerificationDecision;
+use App\Enums\VerificationStatus;
+use App\Models\ArchitectProfile;
 use App\Models\User;
+use App\Models\VerificationLog;
+use App\Services\ArchitectProfileService;
 use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+    }
+
+    private function profileOf(string $email): ArchitectProfile
+    {
+        return User::where('email', $email)->firstOrFail()->architectProfile;
+    }
 
     public function test_seeder_is_idempotent_and_creates_expected_counts(): void
     {
@@ -41,5 +58,63 @@ class SeederTest extends TestCase
         $this->assertSame(UserStatus::Active, $admin->status);
         $this->assertTrue(Hash::check('lama12345', $admin->password));
         $this->assertSame(1, User::count());
+    }
+
+    public function test_seeder_creates_architect_profiles_with_varied_status(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $expected = [
+            'arsitek1@temanarsitek.test' => VerificationStatus::Verified,
+            'arsitek2@temanarsitek.test' => VerificationStatus::Pending,
+            'arsitek3@temanarsitek.test' => VerificationStatus::Rejected,
+            'arsitek4@temanarsitek.test' => VerificationStatus::Draft,
+            'arsitek5@temanarsitek.test' => VerificationStatus::Draft,
+            'arsitek.nonaktif@temanarsitek.test' => VerificationStatus::Verified,
+        ];
+        foreach ($expected as $email => $status) {
+            $this->assertSame($status, $this->profileOf($email)->verification_status, $email);
+        }
+
+        foreach (['arsitek1', 'arsitek2', 'arsitek3', 'arsitek.nonaktif'] as $name) {
+            $profile = $this->profileOf("{$name}@temanarsitek.test");
+            $this->assertNotNull($profile->photo_url, $name);
+            Storage::disk('public')->assertExists($profile->photo_url);
+            $this->assertSame([], app(ArchitectProfileService::class)->missingRequiredFields($profile->load('user')), $name);
+        }
+
+        $this->assertNotNull($this->profileOf('arsitek2@temanarsitek.test')->submitted_at);
+        $this->assertNotNull($this->profileOf('arsitek4@temanarsitek.test')->city);
+        $this->assertNull($this->profileOf('arsitek4@temanarsitek.test')->photo_url);
+        $this->assertNull($this->profileOf('arsitek5@temanarsitek.test')->city);
+
+        $rejection = $this->profileOf('arsitek3@temanarsitek.test')->verificationLogs()->first();
+        $this->assertSame(VerificationDecision::Rejected, $rejection->decision);
+        $this->assertNotEmpty($rejection->reason);
+        $this->assertSame(VerificationDecision::Approved, $this->profileOf('arsitek1@temanarsitek.test')->verificationLogs()->first()->decision);
+    }
+
+    public function test_seeded_demo_photo_is_a_real_png(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $bytes = Storage::disk('public')->get($this->profileOf('arsitek1@temanarsitek.test')->photo_url);
+
+        $this->assertStringStartsWith("\x89PNG\r\n\x1a\n", $bytes);
+    }
+
+    public function test_seeder_is_idempotent_and_keeps_manual_profiles(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->profileOf('arsitek5@temanarsitek.test')->forceFill(['city' => 'Diisi manual'])->save();
+        $logs = VerificationLog::count();
+        $files = count(Storage::disk('public')->allFiles());
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame($logs, VerificationLog::count());
+        $this->assertSame($files, count(Storage::disk('public')->allFiles()));
+        $this->assertSame('Diisi manual', $this->profileOf('arsitek5@temanarsitek.test')->city);
+        $this->assertSame(6, ArchitectProfile::count());
     }
 }
