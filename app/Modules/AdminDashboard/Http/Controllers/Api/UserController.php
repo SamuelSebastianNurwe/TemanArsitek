@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\Admin;
+namespace App\Modules\AdminDashboard\Http\Controllers\Api;
 
-use App\Http\Requests\Admin\ChangeUserStatusRequest;
-use App\Http\Requests\Admin\UserIndexRequest;
+use App\Modules\AdminDashboard\Http\Requests\ChangeUserStatusRequest;
+use App\Modules\AdminDashboard\Http\Requests\UserIndexRequest;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Http\Resources\UserResource;
 use App\Modules\Auth\Models\User;

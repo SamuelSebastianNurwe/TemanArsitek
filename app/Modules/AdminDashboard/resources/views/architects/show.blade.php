@@ -83,7 +83,7 @@
 
           <noscript>
             <div id="form-tolak" style="margin-top: 18px">
-              @include('admin.partials.reject-form', ['inModal' => false])
+              @include('admin-dashboard::partials.reject-form', ['inModal' => false])
             </div>
           </noscript>
         @elseif ($statusNote)
@@ -117,7 +117,7 @@
 
   @if ($isPending)
     <x-modal id="modal-tolak" :title="'Tolak verifikasi '.$profile->user->name.'?'" :open="$errors->has('reason')">
-      @include('admin.partials.reject-form', ['inModal' => true])
+      @include('admin-dashboard::partials.reject-form', ['inModal' => true])
     </x-modal>
   @endif
 @endsection

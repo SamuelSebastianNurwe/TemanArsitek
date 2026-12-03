@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Web\Admin;
+namespace App\Modules\AdminDashboard\Http\Controllers\Web;
 
-use App\Http\Requests\Admin\ChangeUserStatusRequest;
-use App\Http\Requests\Admin\UserIndexRequest;
+use App\Modules\AdminDashboard\Http\Requests\ChangeUserStatusRequest;
+use App\Modules\AdminDashboard\Http\Requests\UserIndexRequest;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\UserAccountService;
@@ -18,7 +18,7 @@ class UserController extends Controller
 
     public function index(UserIndexRequest $request): View
     {
-        return view('admin.users.index', [
+        return view('admin-dashboard::users.index', [
             'users' => $this->accountService->paginateForAdmin($request->search(), $request->role(), $request->status()),
             'counts' => $this->accountService->countByRole($request->search()),
             'currentRole' => $request->role()?->value,

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Admin;
+namespace App\Modules\AdminDashboard\Http\Requests;
 
 use App\Modules\Architect\Enums\VerificationStatus;
 use Illuminate\Foundation\Http\FormRequest;

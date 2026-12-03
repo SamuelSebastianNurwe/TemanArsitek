@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Admin;
+namespace Tests\Feature\AdminDashboard;
 
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;

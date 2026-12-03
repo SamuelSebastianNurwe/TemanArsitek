@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\Web\Admin\ArchitectController as AdminArchitectController;
-use App\Http\Controllers\Web\Admin\UserController as AdminUserController;
-use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -34,17 +31,3 @@ Route::get('/denah', function () {
 Route::get('/tentangkami', function () {
     return view('user.tentangkami');
 })->name('tentangkami');
-
-// Area terlindungi
-Route::middleware(['auth', 'active'])->group(function () {
-    Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
-        Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users');
-        Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('user')->name('users.status');
-        Route::get('/arsitek', [AdminArchitectController::class, 'index'])->name('architects');
-        Route::get('/arsitek/{architectProfile}', [AdminArchitectController::class, 'show'])->whereNumber('architectProfile')->name('architects.show');
-        Route::post('/arsitek/{architectProfile}/setujui', [AdminArchitectController::class, 'approve'])->whereNumber('architectProfile')->name('architects.approve');
-        Route::post('/arsitek/{architectProfile}/tolak', [AdminArchitectController::class, 'reject'])->whereNumber('architectProfile')->name('architects.reject');
-        Route::view('/portofolio', 'admin.portofolio')->name('portfolios');
-    });
-});

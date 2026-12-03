@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Api\Admin;
+namespace App\Modules\AdminDashboard\Http\Controllers\Api;
 
-use App\Http\Requests\Admin\ArchitectIndexRequest;
-use App\Http\Requests\Admin\RejectArchitectRequest;
+use App\Modules\AdminDashboard\Http\Requests\ArchitectIndexRequest;
+use App\Modules\AdminDashboard\Http\Requests\RejectArchitectRequest;
 use App\Modules\Architect\Http\Resources\ArchitectProfileResource;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Architect\Services\VerificationService;

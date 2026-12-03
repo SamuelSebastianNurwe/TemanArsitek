@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Admin;
+namespace App\Modules\AdminDashboard\Http\Requests;
 
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Shared\Enums\UserRole;

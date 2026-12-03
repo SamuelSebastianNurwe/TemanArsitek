@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Admin;
+namespace Tests\Feature\AdminDashboard;
 
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;

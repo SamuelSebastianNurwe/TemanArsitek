@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Web\Admin;
+namespace App\Modules\AdminDashboard\Http\Controllers\Web;
 
-use App\Http\Requests\Admin\ArchitectIndexRequest;
-use App\Http\Requests\Admin\RejectArchitectRequest;
+use App\Modules\AdminDashboard\Http\Requests\ArchitectIndexRequest;
+use App\Modules\AdminDashboard\Http\Requests\RejectArchitectRequest;
 use App\Modules\Architect\Enums\VerificationStatus;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Architect\Services\VerificationService;
@@ -21,7 +21,7 @@ class ArchitectController extends Controller
         // Di web, tab default adalah antrean "Menunggu".
         $current = $request->statusParam(VerificationStatus::Pending->value);
 
-        return view('admin.architects.index', [
+        return view('admin-dashboard::architects.index', [
             'profiles' => $this->verificationService->paginateForAdmin($request->search(), VerificationStatus::tryFrom($current)),
             'counts' => $this->verificationService->countByStatus($request->search()),
             'currentStatus' => $current,
@@ -32,7 +32,7 @@ class ArchitectController extends Controller
     {
         $architectProfile->load(['user', 'latestRejection', 'verificationLogs.admin']);
 
-        return view('admin.architects.show', ['profile' => $architectProfile]);
+        return view('admin-dashboard::architects.show', ['profile' => $architectProfile]);
     }
 
     public function approve(Request $request, ArchitectProfile $architectProfile): RedirectResponse

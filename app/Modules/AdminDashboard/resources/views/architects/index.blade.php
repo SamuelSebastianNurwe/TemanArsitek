@@ -6,7 +6,7 @@
 
 @php
   use App\Modules\Architect\Enums\VerificationStatus;
-  use App\Http\Requests\Admin\ArchitectIndexRequest;
+  use App\Modules\AdminDashboard\Http\Requests\ArchitectIndexRequest;
 
   $tabs = collect([VerificationStatus::Pending, VerificationStatus::Verified, VerificationStatus::Rejected, VerificationStatus::Draft])
       ->map(fn ($status) => ['value' => $status->value, 'label' => $status->shortLabel(), 'count' => $counts[$status->value]])
