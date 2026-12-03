@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\UserStatus;
-use App\Models\User;
+use App\Modules\Auth\Enums\UserStatus;
+use App\Modules\Auth\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

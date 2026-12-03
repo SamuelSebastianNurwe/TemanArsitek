@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
-use App\Enums\UserStatus;
 use App\Http\Requests\Admin\ChangeUserStatusRequest;
 use App\Http\Requests\Admin\UserIndexRequest;
-use App\Http\Resources\UserResource;
-use App\Models\User;
+use App\Modules\Auth\Enums\UserStatus;
+use App\Modules\Auth\Http\Resources\UserResource;
+use App\Modules\Auth\Models\User;
+use App\Modules\Auth\Services\UserAccountService;
 use App\Modules\Shared\Http\Controllers\Controller;
-use App\Services\UserAccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;

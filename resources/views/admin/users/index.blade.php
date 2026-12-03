@@ -6,7 +6,7 @@
 
 @php
   use App\Modules\Shared\Enums\UserRole;
-  use App\Enums\UserStatus;
+  use App\Modules\Auth\Enums\UserStatus;
 
   $tabs = collect(UserRole::cases())
       ->map(fn ($role) => ['value' => $role->value, 'label' => $role->label(), 'count' => $counts[$role->value]])

@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Models\ArchitectProfile;
-use App\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Auth\Access\Response;
 
 class ArchitectProfilePolicy

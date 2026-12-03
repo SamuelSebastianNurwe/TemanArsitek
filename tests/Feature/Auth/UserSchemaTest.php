@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Models\User;
+use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +14,7 @@ class UserSchemaTest extends TestCase
 
     public function test_migration_converts_legacy_roles_and_adds_active_status(): void
     {
-        $migration = require database_path('migrations/2026_11_24_000001_normalize_user_roles_and_add_status.php');
+        $migration = require base_path('app/Modules/Auth/database/migrations/2026_11_24_000001_normalize_user_roles_and_add_status.php');
         $migration->down();
         DB::table('users')->insert([
             ['name' => 'A', 'email' => 'a@x.test', 'password' => 'x', 'role' => 'pelanggan'],

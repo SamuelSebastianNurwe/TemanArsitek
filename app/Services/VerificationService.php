@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Enums\VerificationDecision;
 use App\Enums\VerificationStatus;
 use App\Models\ArchitectProfile;
-use App\Models\User;
+use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;

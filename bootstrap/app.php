@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Middleware\AuthenticateWithApiToken;
-use App\Http\Middleware\EnsureAccountIsActive;
+use App\Modules\Auth\Http\Middleware\AuthenticateWithApiToken;
+use App\Modules\Auth\Http\Middleware\EnsureAccountIsActive;
 use App\Modules\Shared\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;

@@ -3,7 +3,6 @@
 use App\Http\Controllers\Web\Admin\ArchitectController as AdminArchitectController;
 use App\Http\Controllers\Web\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Web\Architect\ProfileController as ArchitectProfileController;
-use App\Http\Controllers\Web\AuthController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
@@ -36,16 +35,6 @@ Route::get('/denah', function () {
 Route::get('/tentangkami', function () {
     return view('user.tentangkami');
 })->name('tentangkami');
-
-// Auth Routes
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.store');
-});
-
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Area terlindungi
 Route::middleware(['auth', 'active'])->group(function () {

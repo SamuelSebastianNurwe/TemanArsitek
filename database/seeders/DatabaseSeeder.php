@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Enums\UserStatus;
-use App\Models\User;
+use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
+use App\Modules\Auth\Enums\UserStatus;
+use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;

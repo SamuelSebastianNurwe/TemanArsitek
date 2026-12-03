@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Shared;
 
-use App\Enums\UserStatus;
 use App\Enums\VerificationStatus;
-use App\Models\User;
+use App\Modules\Auth\Enums\UserStatus;
+use App\Modules\Auth\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

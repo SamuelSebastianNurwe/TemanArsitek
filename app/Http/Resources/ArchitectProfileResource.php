@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\ArchitectProfile;
+use App\Modules\Auth\Http\Resources\UserResource;
 use App\Services\ArchitectProfileService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

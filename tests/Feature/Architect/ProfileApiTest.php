@@ -4,10 +4,10 @@ namespace Tests\Feature\Architect;
 
 use App\Enums\VerificationStatus;
 use App\Models\ArchitectProfile;
-use App\Models\User;
 use App\Models\VerificationLog;
+use App\Modules\Auth\Models\User;
+use App\Modules\Auth\Services\AuthService;
 use App\Services\ArchitectProfileService;
-use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
