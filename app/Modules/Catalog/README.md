@@ -31,7 +31,12 @@ Web publik (tamu boleh):
 |---|---|---|
 | `catalog.public.designs.show` | GET `/desain/{design}` | Detail desain: galeri, kisaran harga, spesifikasi (baris kosong disembunyikan), deskripsi, arsitek, desain lain dari arsitek yang sama. 404 bila draf, disembunyikan, atau arsitek tidak `publiclyVisible()` |
 
-Web (halaman statis lama): `home` GET `/`, `gallery` GET `/gallery`, `rumah`, `denah`, `desaininterior`, `tentangkami`.
+| Nama | Method & URI | Isi |
+|---|---|---|
+| `home` | GET `/` | Beranda (`HomeController`, layout `shared::layouts.public`): hero + form GET ke `search.index`, chip kategori `"{nama} ({n})"` (hanya desain tampil publik), `catalog.home_latest_designs` desain terbaru (`PublicDesignService::latest()`), tautan ke daftar arsitek (`architect.public.index`) |
+| `gallery` | GET `/gallery` | Redirect permanen (301) ke `/cari` (P-15); view `gallery` dan `public/style/gallery.css` dihapus |
+
+Web (halaman statis lama, belum diubah, masih layout lama; ditinjau Sandro): `rumah`, `denah`, `desaininterior`, `tentangkami`.
 
 API publik (tanpa token, tanpa paginasi, bentuk `{"message": "OK", "data": [...]}`):
 

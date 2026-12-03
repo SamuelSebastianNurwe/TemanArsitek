@@ -1,122 +1,72 @@
-@extends('shared::layouts.app')
+@extends('shared::layouts.public')
 
-@section('title', 'Teman Arsitek - Beranda')
+@section('title', 'Teman Arsitek — Temukan desain rumah dan arsitek')
 
 @section('content')
-  <!-- 🏡 Welcome Section -->
-  <section class="welcome-section">
-    <h1>Selamat Datang di Teman Arsitek</h1>
-    <div class="suggestion-boxes">
-      <a href="{{ route('rumah') }}" class="suggestion-box-link">
-        <div class="suggestion-box">
-          <h4>DIREKOMENDASIKAN</h4>
-          <strong>Konsultasikan Proyek Rumah Anda dengan 3D gambar</strong>
-          <p>Dapatkan saran langsung dari arsitek pilihan kami.</p>
+  <div class="page-stack">
+    <section class="home-hero" aria-labelledby="home-title">
+      <h1 id="home-title" class="home-hero__title">Temukan desain rumah dan arsitek di sekitar Anda</h1>
+      <p class="home-hero__subtitle">Saring berdasarkan lokasi, kategori, dan kisaran harga dalam satu pencarian.</p>
+
+      <form method="GET" action="{{ route('search.index') }}" class="home-hero__form" role="search">
+        <div class="form-group">
+          <label for="home-q">Kata kunci</label>
+          <input id="home-q" type="search" name="q" placeholder="Cari judul desain atau nama arsitek…" maxlength="{{ config('teman_arsitek.search.keyword_max_length') }}" autocomplete="off">
         </div>
-      </a>
-
-      <a href="{{ route('desaininterior') }}" class="suggestion-box-link">    
-        <div class="suggestion-box">
-          <h4>DIREKOMENDASIKAN</h4>
-          <strong>Konsultasi dengan Desainer Interior</strong>
-          <p>Dapatkan solusi desain interior langsung dari desainer profesional sesuai kebutuhan Anda.</p>
+        <div class="form-group">
+          <label for="home-location">Lokasi</label>
+          <select id="home-location" name="location">
+            <option value="">Semua lokasi</option>
+            @foreach ($locationsByProvince as $province => $locations)
+              <optgroup label="{{ $province }}">
+                @foreach ($locations as $location)
+                  <option value="{{ $location->id }}">{{ $location->label() }}</option>
+                @endforeach
+              </optgroup>
+            @endforeach
+          </select>
         </div>
-      </a>
-
-      <a href="{{ route('denah') }}" class="suggestion-box-link">
-        <div class="suggestion-box">
-          <h4>DIREKOMENDASIKAN</h4>
-          <strong>Konsultasikan Proyek Rumah Anda dengan denah</strong>
-          <p>Dapatkan saran langsung dari arsitek pilihan kami.</p>
+        <div class="form-group">
+          <label for="home-category">Kategori</label>
+          <select id="home-category" name="category">
+            <option value="">Semua kategori</option>
+            @foreach ($categories as $category)
+              <option value="{{ $category->slug }}">{{ $category->name }}</option>
+            @endforeach
+          </select>
         </div>
-      </a>
-    </div>
-  </section>
+        <button type="submit" class="btn btn-primary"><x-icon name="search" size="sm" /> Cari</button>
+      </form>
+      <p class="home-hero__alt">Ingin langsung memilih arsitek? <a href="{{ route('architect.public.index') }}">Cari Arsitek</a></p>
+    </section>
 
-  <!-- ℹ️ Deskripsi Aplikasi -->
-  <section class="app-description">
-    <h2>Mengapa Teman Arsitek?</h2>
-    <p>
-      Teman Arsitek adalah platform digital yang menghubungkan Anda dengan arsitek profesional/freelancer terpercaya di seluruh Indonesia.
-      Dengan fitur pencarian cerdas, ide desain berbasis AI, dan portofolio lengkap, kami bantu mewujudkan impian rumah Anda
-      secara efisien, terjangkau, dan transparan.
-    </p>
-  </section>
+    <section aria-labelledby="home-categories">
+      <h2 id="home-categories" class="section-title">Kategori desain</h2>
+      <div class="home-chips">
+        @foreach ($categories as $category)
+          <a href="{{ route('search.index', ['category' => $category->slug]) }}" class="chip home-chip">{{ $category->name }} ({{ $category->visible_designs_count }})</a>
+        @endforeach
+      </div>
+    </section>
 
-  <!-- 🎥 Foto 1 (Foto kiri, teks kanan) -->
-  <section style="padding: 50px; background-color: #f8f8f8;">
-    <div style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap;">
-      
-      <!-- Foto -->
-      <div style="flex: 1; min-width: 300px;">
-        <img src="{{ asset('assests/rumah2.jpg') }}" alt="Inspirasi Rumah" style="width: 100%; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-      </div>
+    <section aria-labelledby="home-latest">
+      <h2 id="home-latest" class="section-title">Desain terbaru</h2>
+      @if ($latestDesigns->isEmpty())
+        <x-empty-state title="Belum ada desain yang diterbitkan." />
+      @else
+        <div class="public-grid">
+          @foreach ($latestDesigns as $design)
+            <x-catalog::design-card :design="$design" />
+          @endforeach
+        </div>
+        <p class="home-more"><a href="{{ route('search.index') }}" class="btn btn-secondary">Lihat semua desain</a></p>
+      @endif
+    </section>
 
-      <!-- Teks -->
-      <div style="flex: 1; min-width: 300px;">
-        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin-bottom: 15px;">
-          Lihat Inspirasi Rumah Impian Anda
-        </h2>
-        <p style="font-size: 16px; color: #555; line-height: 1.8; margin-bottom: 15px; text-align: justify;">
-          Teman Arsitek menyajikan koleksi inspirasi rumah yang dirancang oleh arsitek profesional. 
-          Setiap desain menampilkan tata letak, detail eksterior, hingga interior dengan visual yang memukau.
-        </p>
-        <p style="font-size: 16px; color: #555; line-height: 1.8; text-align: justify;">
-          Dapatkan gambaran nyata dan ide segar untuk mewujudkan rumah impian Anda, bahkan sebelum proses pembangunan dimulai.
-        </p>
-      </div>
-      
-    </div>
-    <a href="{{ route('rumah') }}" class="btn-selengkapnya">Lihat Selengkapnya</a>
-  </section>
-
-  <!-- 🖼️ Gambar 2 (Teks kiri, gambar kanan) -->
-  <section style="padding: 50px; background-color: #f8f8f8;">
-    <div style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap;">
-      
-      <!-- Teks -->
-      <div style="flex: 1; min-width: 300px;">
-        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin-bottom: 15px;">
-          Lihat Inspirasi Rumah Impian Anda
-        </h2>
-        <p style="font-size: 16px; color: #555; line-height: 1.8; margin-bottom: 15px; text-align: justify;">
-          Teman Arsitek menyajikan koleksi inspirasi rumah yang dirancang oleh arsitek profesional. 
-          Setiap desain menampilkan tata letak, detail eksterior, hingga interior dengan visual yang memukau.
-        </p>
-        <p style="font-size: 16px; color: #555; line-height: 1.8; text-align: justify;">
-          Dapatkan gambaran nyata dan ide segar untuk mewujudkan rumah impian Anda, bahkan sebelum proses pembangunan dimulai.
-        </p>
-      </div>
-
-      <!-- Gambar di kanan -->
-      <div style="flex: 1; min-width: 300px;">
-        <img src="{{ asset('assests/rumah3.jpg') }}" alt="Inspirasi Rumah" style="width: 100%; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-      </div>
-      
-    </div>
-  </section>
-
-  <!-- 🎥 Video 3 (Video kiri, teks kanan) -->
-  <section style="padding: 50px; background-color: #f8f8f8;">
-    <div style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap;">
-      <div style="flex: 1; min-width: 300px;">
-        <video width="100%" controls>
-          <source src="{{ asset('video/rumahvideo.mp4') }}" type="video/mp4">
-          Browser Anda tidak mendukung video HTML5.
-        </video>
-      </div>
-      <div style="flex: 1; min-width: 300px;">
-        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin-bottom: 15px;">
-          Lihat Inspirasi Rumah Impian Anda
-        </h2>
-        <p style="font-size: 16px; color: #555; line-height: 1.6; margin-bottom: 15px;">
-          Teman Arsitek menyajikan koleksi video inspirasi rumah yang dirancang oleh arsitek profesional. 
-          Setiap video menampilkan desain, tata letak, hingga detail eksterior dan interior dengan visual yang memukau.
-        </p>
-        <p style="font-size: 16px; color: #555; line-height: 1.6;">
-          Dapatkan gambaran nyata dan ide segar untuk mewujudkan rumah impian Anda, bahkan sebelum proses pembangunan dimulai.
-        </p>
-      </div>
-    </div>
-  </section>
+    <section class="home-cta" aria-labelledby="home-architects">
+      <h2 id="home-architects" class="section-title">Butuh arsitek terverifikasi?</h2>
+      <p>Lihat profil, layanan, dan karya arsitek yang sudah diverifikasi admin.</p>
+      <a href="{{ route('architect.public.index') }}" class="btn btn-primary">Lihat daftar arsitek</a>
+    </section>
+  </div>
 @endsection

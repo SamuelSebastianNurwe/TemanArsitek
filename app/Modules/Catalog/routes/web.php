@@ -4,20 +4,17 @@ use App\Modules\Catalog\Http\Controllers\Web\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Web\Admin\DesignModerationController;
 use App\Modules\Catalog\Http\Controllers\Web\Admin\LocationController;
 use App\Modules\Catalog\Http\Controllers\Web\DesignController;
+use App\Modules\Catalog\Http\Controllers\Web\HomeController;
 use App\Modules\Catalog\Http\Controllers\Web\PublicDesignController;
 use App\Modules\Catalog\Http\Controllers\Web\ServicePackageController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 // Home
-Route::get('/', function () {
-    return view('catalog::home');
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
-// Gallery
-Route::get('/gallery', function () {
-    return view('catalog::gallery');
-})->name('gallery');
+// Gallery (dialihkan ke pencarian)
+Route::permanentRedirect('/gallery', '/cari')->name('gallery');
 
 // Rumah (3D Gambar)
 Route::get('/rumah', function () {

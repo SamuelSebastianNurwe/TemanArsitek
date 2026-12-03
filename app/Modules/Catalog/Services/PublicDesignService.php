@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Services;
 
 use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Design;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -42,6 +43,31 @@ class PublicDesignService
         return $profile->publishedDesigns()
             ->with($this->cardRelations())
             ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Design>
+     */
+    public function latest(int $limit): Collection
+    {
+        return Design::query()
+            ->publiclyVisible()
+            ->with($this->cardRelations())
+            ->latest('published_at')
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    public function categoriesWithCounts(): Collection
+    {
+        return Category::query()
+            ->withCount(['designs as visible_designs_count' => fn ($query) => $query->publiclyVisible()])
+            ->orderBy('name')
             ->get();
     }
 

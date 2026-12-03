@@ -331,3 +331,73 @@
     grid-template-columns: repeat(5, 1fr);
   }
 }
+
+/* ---------- Beranda (modul Catalog) ---------- */
+
+.home-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.home-hero__title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.25;
+}
+
+.home-hero__subtitle,
+.home-hero__alt {
+  margin: 0;
+  color: var(--color-text-muted, #64748b);
+}
+
+.home-hero__form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.home-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-chip {
+  text-decoration: none;
+}
+
+.home-more {
+  margin: 16px 0 0;
+}
+
+.home-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.home-cta p {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .home-hero {
+    padding: 32px;
+  }
+
+  .home-hero__title {
+    font-size: 34px;
+  }
+
+  .home-hero__form {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+}
