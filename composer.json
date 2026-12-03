@@ -26,7 +26,9 @@
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
             "App\\Modules\\Auth\\Database\\Factories\\": "app/Modules/Auth/database/factories/",
-            "App\\Modules\\Auth\\Database\\Seeders\\": "app/Modules/Auth/database/seeders/"
+            "App\\Modules\\Auth\\Database\\Seeders\\": "app/Modules/Auth/database/seeders/",
+            "App\\Modules\\Architect\\Database\\Factories\\": "app/Modules/Architect/database/factories/",
+            "App\\Modules\\Architect\\Database\\Seeders\\": "app/Modules/Architect/database/seeders/"
         }
     },
     "autoload-dev": {

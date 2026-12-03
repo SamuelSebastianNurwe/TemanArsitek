@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Verifikasi dan pantau data arsitek')
 
 @php
-  use App\Enums\VerificationStatus;
+  use App\Modules\Architect\Enums\VerificationStatus;
   use App\Http\Requests\Admin\ArchitectIndexRequest;
 
   $tabs = collect([VerificationStatus::Pending, VerificationStatus::Verified, VerificationStatus::Rejected, VerificationStatus::Draft])

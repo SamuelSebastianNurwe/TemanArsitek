@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Architect;
 
-use App\Enums\VerificationStatus;
-use App\Models\ArchitectProfile;
-use App\Models\VerificationLog;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Models\VerificationLog;
 use App\Modules\Auth\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

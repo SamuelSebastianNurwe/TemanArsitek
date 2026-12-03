@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Enums\VerificationDecision;
-use App\Enums\VerificationStatus;
-use App\Models\ArchitectProfile;
-use App\Models\VerificationLog;
+use App\Modules\Architect\Enums\VerificationDecision;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Models\VerificationLog;
+use App\Modules\Architect\Services\VerificationService;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\AuthService;
-use App\Services\VerificationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

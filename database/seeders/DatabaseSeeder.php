@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Architect\Database\Seeders\ArchitectProfileSeeder;
 use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;

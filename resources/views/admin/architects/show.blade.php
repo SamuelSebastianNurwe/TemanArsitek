@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Periksa data sebelum memutuskan')
 
 @php
-  use App\Enums\VerificationStatus;
+  use App\Modules\Architect\Enums\VerificationStatus;
 
   $status = $profile->verification_status;
   $isPending = $status === VerificationStatus::Pending;

@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Modules\Architect\Models;
+
+use App\Modules\Architect\Database\Factories\ArchitectProfileFactory;
+use App\Modules\Architect\Enums\VerificationDecision;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Policies\ArchitectProfilePolicy;
+use App\Modules\Auth\Models\User;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
+
+#[UseFactory(ArchitectProfileFactory::class)]
+#[UsePolicy(ArchitectProfilePolicy::class)]
+class ArchitectProfile extends Model
+{
+    /** @use HasFactory<ArchitectProfileFactory> */
+    use HasFactory;
+
+    /**
+     * Kolom wajib sebelum profil boleh diajukan: nama field form => label.
+     *
+     * @var array<string, string>
+     */
+    public const REQUIRED_FOR_SUBMISSION = [
+        'name' => 'Nama lengkap',
+        'photo' => 'Foto profil',
+        'bio' => 'Bio',
+        'specialization' => 'Keahlian',
+        'city' => 'Kota domisili',
+        'experience_years' => 'Pengalaman',
+        'phone' => 'Nomor telepon',
+    ];
+
+    /**
+     * photo_url, verification_status, dan submitted_at hanya diisi oleh service.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'bio',
+        'specialization',
+        'city',
+        'experience_years',
+        'phone',
+    ];
+
+    protected $attributes = [
+        'verification_status' => 'draft',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'verification_status' => VerificationStatus::class,
+            'submitted_at' => 'datetime',
+            'experience_years' => 'integer',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<VerificationLog, $this>
+     */
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(VerificationLog::class, 'architect_id')->orderByDesc('decided_at')->orderByDesc('id');
+    }
+
+    /**
+     * @return HasOne<VerificationLog, $this>
+     */
+    public function latestRejection(): HasOne
+    {
+        return $this->hasOne(VerificationLog::class, 'architect_id')
+            ->ofMany(['decided_at' => 'max', 'id' => 'max'], function (Builder $query) {
+                $query->where('decision', VerificationDecision::Rejected->value);
+            });
+    }
+
+    /**
+     * @param  Builder<ArchitectProfile>  $query
+     */
+    public function scopeVerified(Builder $query): void
+    {
+        $query->where('verification_status', VerificationStatus::Verified->value);
+    }
+
+    public function photoPublicUrl(): ?string
+    {
+        return $this->photo_url ? Storage::disk('public')->url($this->photo_url) : null;
+    }
+}

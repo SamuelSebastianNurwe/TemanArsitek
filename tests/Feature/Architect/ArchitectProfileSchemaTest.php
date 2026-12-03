@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Architect;
 
-use App\Enums\VerificationDecision;
-use App\Enums\VerificationStatus;
-use App\Models\ArchitectProfile;
-use App\Models\VerificationLog;
+use App\Modules\Architect\Enums\VerificationDecision;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Models\VerificationLog;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\AuthService;
 use Illuminate\Database\QueryException;
@@ -64,7 +64,7 @@ class ArchitectProfileSchemaTest extends TestCase
             'name' => 'Klien', 'email' => 'klien@x.test', 'password' => 'x', 'role' => 'client', 'status' => 'active',
         ]);
 
-        (require database_path('migrations/2026_12_03_000003_backfill_architect_profiles.php'))->up();
+        (require base_path('app/Modules/Architect/database/migrations/2026_12_03_000003_backfill_architect_profiles.php'))->up();
 
         $this->assertDatabaseHas('architect_profiles', ['user_id' => $orphanId, 'verification_status' => 'draft']);
         $this->assertSame(1, ArchitectProfile::where('user_id', $withProfile->id)->count());

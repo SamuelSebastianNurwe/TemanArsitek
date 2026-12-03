@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
-use App\Enums\VerificationStatus;
 use App\Http\Requests\Admin\ArchitectIndexRequest;
 use App\Http\Requests\Admin\RejectArchitectRequest;
-use App\Models\ArchitectProfile;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Services\VerificationService;
 use App\Modules\Shared\Http\Controllers\Controller;
-use App\Services\VerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;

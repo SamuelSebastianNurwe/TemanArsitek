@@ -2,16 +2,8 @@
 
 use App\Http\Controllers\Api\Admin\ArchitectController as AdminArchitectController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Api\Architect\ProfileController as ArchitectProfileController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
-
-Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->prefix('architect')->group(function () {
-    Route::get('profile', [ArchitectProfileController::class, 'show']);
-    // Multipart: kirim POST + _method=PUT (PHP tidak mem-parse multipart pada PUT).
-    Route::put('profile', [ArchitectProfileController::class, 'update']);
-    Route::post('profile/submit', [ArchitectProfileController::class, 'submit']);
-});
 
 Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
     Route::get('ping', fn () => response()->json(['message' => 'OK']));

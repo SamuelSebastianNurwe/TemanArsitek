@@ -2,7 +2,7 @@
 
 namespace App\Modules\Auth\Models;
 
-use App\Models\ArchitectProfile;
+use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Database\Factories\UserFactory;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Policies\UserPolicy;

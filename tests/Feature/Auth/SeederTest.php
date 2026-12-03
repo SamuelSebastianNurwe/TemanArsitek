@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\VerificationDecision;
-use App\Enums\VerificationStatus;
-use App\Models\ArchitectProfile;
-use App\Models\VerificationLog;
+use App\Modules\Architect\Enums\VerificationDecision;
+use App\Modules\Architect\Enums\VerificationStatus;
+use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Models\VerificationLog;
+use App\Modules\Architect\Services\ArchitectProfileService;
 use App\Modules\Auth\Database\Seeders\AdminUserSeeder;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
 use App\Modules\Shared\Enums\UserRole;
-use App\Services\ArchitectProfileService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
