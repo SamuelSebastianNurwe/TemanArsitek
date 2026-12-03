@@ -149,10 +149,14 @@ class StoreDesignRequest extends FormRequest
     }
 
     /**
-     * @return array<int, ?string>
+     * Keterangan sejajar dengan images(): caption[k] milik gambar ber-key k pada request.
+     *
+     * @return list<?string>
      */
     public function captions(): array
     {
-        return $this->safe()->array('captions');
+        $captions = $this->safe()->array('captions');
+
+        return array_map(fn ($key) => $captions[$key] ?? null, array_keys($this->file('images', [])));
     }
 }

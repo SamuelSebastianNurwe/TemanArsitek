@@ -19,5 +19,5 @@ Route::middleware('auth')->group(function () {
 // Publik. Didaftarkan setelah /arsitek/halaman-publik; whereNumber mencegah bentrok dengan /arsitek/profil dll.
 Route::prefix('arsitek')->name('architect.public.')->group(function () {
     Route::get('/', [PublicProfileController::class, 'index'])->name('index');
-    Route::get('/{architectProfile}', [PublicProfileController::class, 'show'])->whereNumber('architectProfile')->name('show');
+    Route::get('/{architectProfile}', [PublicProfileController::class, 'show'])->where('architectProfile', '[0-9]{1,18}')->name('show');
 });

@@ -36,41 +36,41 @@ Route::get('/tentangkami', function () {
     return view('catalog::tentangkami');
 })->name('tentangkami');
 
-Route::get('/desain/{design}', [PublicDesignController::class, 'show'])->whereNumber('design')->name('catalog.public.designs.show');
+Route::get('/desain/{design}', [PublicDesignController::class, 'show'])->where('design', '[0-9]{1,18}')->name('catalog.public.designs.show');
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/desain')->name('catalog.designs.')->group(function () {
     Route::get('/', [DesignController::class, 'index'])->name('index');
     Route::get('/tambah', [DesignController::class, 'create'])->name('create');
     Route::post('/', [DesignController::class, 'store'])->name('store');
-    Route::get('/{design}/ubah', [DesignController::class, 'edit'])->whereNumber('design')->name('edit');
-    Route::put('/{design}', [DesignController::class, 'update'])->whereNumber('design')->name('update');
-    Route::delete('/{design}', [DesignController::class, 'destroy'])->whereNumber('design')->name('destroy');
+    Route::get('/{design}/ubah', [DesignController::class, 'edit'])->where('design', '[0-9]{1,18}')->name('edit');
+    Route::put('/{design}', [DesignController::class, 'update'])->where('design', '[0-9]{1,18}')->name('update');
+    Route::delete('/{design}', [DesignController::class, 'destroy'])->where('design', '[0-9]{1,18}')->name('destroy');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/layanan')->name('catalog.packages.')->group(function () {
     Route::get('/', [ServicePackageController::class, 'index'])->name('index');
     Route::get('/tambah', [ServicePackageController::class, 'create'])->name('create');
     Route::post('/', [ServicePackageController::class, 'store'])->name('store');
-    Route::get('/{package}/ubah', [ServicePackageController::class, 'edit'])->whereNumber('package')->name('edit');
-    Route::put('/{package}', [ServicePackageController::class, 'update'])->whereNumber('package')->name('update');
-    Route::delete('/{package}', [ServicePackageController::class, 'destroy'])->whereNumber('package')->name('destroy');
+    Route::get('/{package}/ubah', [ServicePackageController::class, 'edit'])->where('package', '[0-9]{1,18}')->name('edit');
+    Route::put('/{package}', [ServicePackageController::class, 'update'])->where('package', '[0-9]{1,18}')->name('update');
+    Route::delete('/{package}', [ServicePackageController::class, 'destroy'])->where('package', '[0-9]{1,18}')->name('destroy');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin')->name('catalog.admin.')->group(function () {
     Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.index');
     Route::post('/kategori', [CategoryController::class, 'store'])->name('categories.store');
-    Route::get('/kategori/{category}/ubah', [CategoryController::class, 'edit'])->whereNumber('category')->name('categories.edit');
-    Route::put('/kategori/{category}', [CategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
-    Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->whereNumber('category')->name('categories.destroy');
+    Route::get('/kategori/{category}/ubah', [CategoryController::class, 'edit'])->where('category', '[0-9]{1,18}')->name('categories.edit');
+    Route::put('/kategori/{category}', [CategoryController::class, 'update'])->where('category', '[0-9]{1,18}')->name('categories.update');
+    Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->where('category', '[0-9]{1,18}')->name('categories.destroy');
 
     Route::get('/lokasi', [LocationController::class, 'index'])->name('locations.index');
     Route::post('/lokasi', [LocationController::class, 'store'])->name('locations.store');
-    Route::get('/lokasi/{location}/ubah', [LocationController::class, 'edit'])->whereNumber('location')->name('locations.edit');
-    Route::put('/lokasi/{location}', [LocationController::class, 'update'])->whereNumber('location')->name('locations.update');
-    Route::delete('/lokasi/{location}', [LocationController::class, 'destroy'])->whereNumber('location')->name('locations.destroy');
+    Route::get('/lokasi/{location}/ubah', [LocationController::class, 'edit'])->where('location', '[0-9]{1,18}')->name('locations.edit');
+    Route::put('/lokasi/{location}', [LocationController::class, 'update'])->where('location', '[0-9]{1,18}')->name('locations.update');
+    Route::delete('/lokasi/{location}', [LocationController::class, 'destroy'])->where('location', '[0-9]{1,18}')->name('locations.destroy');
 
     Route::get('/desain', [DesignModerationController::class, 'index'])->name('designs.index');
-    Route::get('/desain/{design}', [DesignModerationController::class, 'show'])->whereNumber('design')->name('designs.show');
-    Route::post('/desain/{design}/sembunyikan', [DesignModerationController::class, 'hide'])->whereNumber('design')->name('designs.hide');
-    Route::post('/desain/{design}/pulihkan', [DesignModerationController::class, 'restore'])->whereNumber('design')->name('designs.restore');
+    Route::get('/desain/{design}', [DesignModerationController::class, 'show'])->where('design', '[0-9]{1,18}')->name('designs.show');
+    Route::post('/desain/{design}/sembunyikan', [DesignModerationController::class, 'hide'])->where('design', '[0-9]{1,18}')->name('designs.hide');
+    Route::post('/desain/{design}/pulihkan', [DesignModerationController::class, 'restore'])->where('design', '[0-9]{1,18}')->name('designs.restore');
 });

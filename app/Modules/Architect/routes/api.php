@@ -14,5 +14,5 @@ Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->prefix('a
 
 Route::prefix('v1/architect')->group(function () {
     Route::get('architects', [PublicProfileController::class, 'index']);
-    Route::get('architects/{architectProfile}', [PublicProfileController::class, 'show'])->whereNumber('architectProfile');
+    Route::get('architects/{architectProfile}', [PublicProfileController::class, 'show'])->where('architectProfile', '[0-9]{1,18}');
 });

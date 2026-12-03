@@ -370,3 +370,9 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 3. **C7:** `Search` memakai `Catalog\Support\NormalizesRupiah` (baca lintas modul, §3.2); dicatat di README Catalog sebagai helper publik.
 
 **Catatan untuk Sandro:** P-01, P-03, P-12, dan P-15 paling perlu dikonfirmasi untuk TA. Untuk Azra: paket ada di tabel `services` (model `ServicePackage`); pesanan merujuk `architect_profiles.id` + `services.id`, dan penghapusan paket harus diganti nonaktif saat `bookings` dibuat (P-18).
+
+**Addendum review akhir iterasi 4:**
+- **Berkas `Shared` yang diubah (perlu review ketiga pemilik):** `layouts/architect.blade.php` (menu arsitek), `layouts/public.blade.php` (menu publik Cari Desain), `partials/admin-sidebar.blade.php` (slot katalog admin), dan `components/icon.blade.php` (ikon `tag` dan `map-pin`). Pola rute id di bawah tidak menyentuh `Shared`.
+- **Id rute besar:** semua parameter id numerik (`design`, `package`, `category`, `location`, `architectProfile`, `portfolio`, `user`) memakai `->where('<param>', '[0-9]{1,18}')` menggantikan `whereNumber`, sehingga id seperti `99999999999999999999` menghasilkan 404, bukan `TypeError` 500 saat dicocokkan ke bigint. Dipilih per rute (ganti mekanis di rute `Auth`-bebas milik `Catalog`, `Architect`, `Portfolio`, `AdminDashboard`) karena tanpa `Route::pattern` global yang bisa bentrok dengan modul lain; modul baru wajib memakai pola yang sama.
+- **Filter daftar tidak valid:** `DesignIndexRequest`, `AdminDesignIndexRequest`, dan `AdminReferenceIndexRequest` mengalihkan ke halaman yang sama tanpa query string (sama seperti P-14), mencegah loop redirect.
+- **Lain-lain:** nama kategori wajib memuat huruf atau angka (slug tidak boleh kosong); urutan `Location::ordered()` menaruh Kota sebelum Kabupaten secara portabel; ukuran halaman admin kategori/lokasi memakai `teman_arsitek.pagination.per_page`; keterangan foto desain disejajarkan dengan kunci gambar yang diunggah.

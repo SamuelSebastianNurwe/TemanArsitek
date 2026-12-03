@@ -18,7 +18,7 @@ class SaveCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:60', Rule::unique('categories', 'name')->ignore($this->route('category'))],
+            'name' => ['required', 'string', 'max:60', 'regex:/[\pL\pN]/', Rule::unique('categories', 'name')->ignore($this->route('category'))],
             'description' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -31,6 +31,7 @@ class SaveCategoryRequest extends FormRequest
         return [
             'name.required' => 'Nama kategori wajib diisi.',
             'name.max' => 'Nama kategori maksimal :max karakter.',
+            'name.regex' => 'Nama harus mengandung huruf atau angka.',
             'name.unique' => 'Kategori dengan nama ini sudah ada.',
             'description.max' => 'Deskripsi maksimal :max karakter.',
         ];

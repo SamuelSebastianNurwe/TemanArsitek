@@ -11,6 +11,8 @@ class AdminDesignIndexRequest extends FormRequest
     /** Nilai filter "Semua" (tanpa filter status). */
     public const ALL_STATUSES = 'all';
 
+    protected $redirectRoute = 'catalog.admin.designs.index';
+
     public function authorize(): bool
     {
         return true;

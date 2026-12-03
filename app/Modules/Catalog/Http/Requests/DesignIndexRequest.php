@@ -9,6 +9,8 @@ class DesignIndexRequest extends FormRequest
 {
     private const ALL = 'all';
 
+    protected $redirectRoute = 'catalog.designs.index';
+
     public function authorize(): bool
     {
         return true;

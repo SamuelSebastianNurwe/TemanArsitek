@@ -10,8 +10,6 @@ use Illuminate\Validation\ValidationException;
 
 class LocationService
 {
-    private const PER_PAGE = 15;
-
     /**
      * @param  array{name: string, type: mixed, province: string}  $data
      */
@@ -59,7 +57,7 @@ class LocationService
                 ->whereRaw("name LIKE ? ESCAPE '{$escape}'", [LikePattern::contains($search)]))
             ->when(filled($province), fn (Builder $query) => $query->where('province', $province))
             ->ordered()
-            ->paginate(self::PER_PAGE)
+            ->paginate(config('teman_arsitek.pagination.per_page'))
             ->withQueryString();
     }
 

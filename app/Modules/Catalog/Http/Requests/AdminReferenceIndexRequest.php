@@ -6,6 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class AdminReferenceIndexRequest extends FormRequest
 {
+    /** Dipakai halaman kategori dan lokasi; kembali ke halaman yang sama tanpa query string. */
+    protected function getRedirectUrl(): string
+    {
+        return url($this->path());
+    }
+
     public function authorize(): bool
     {
         return true;

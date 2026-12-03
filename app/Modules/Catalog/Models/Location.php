@@ -49,7 +49,7 @@ class Location extends Model
     {
         $query->orderByRaw('province = ? desc', [config('teman_arsitek.catalog.primary_province')])
             ->orderBy('province')
-            ->orderBy('type')
+            ->orderByRaw('type = ? desc', [LocationType::City->value])
             ->orderBy('name');
     }
 }

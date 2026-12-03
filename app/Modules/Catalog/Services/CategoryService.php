@@ -11,8 +11,6 @@ use Illuminate\Validation\ValidationException;
 
 class CategoryService
 {
-    private const PER_PAGE = 15;
-
     /**
      * @param  array{name: string, description?: ?string}  $data
      */
@@ -69,7 +67,7 @@ class CategoryService
             ->when(filled($search), fn (Builder $query) => $query
                 ->whereRaw("name LIKE ? ESCAPE '{$escape}'", [LikePattern::contains($search)]))
             ->orderBy('name')
-            ->paginate(self::PER_PAGE)
+            ->paginate(config('teman_arsitek.pagination.per_page'))
             ->withQueryString();
     }
 

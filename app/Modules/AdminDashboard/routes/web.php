@@ -11,17 +11,17 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:'.UserRole::Admin->value)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users');
-        Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('user')->name('users.status');
+        Route::patch('/pengguna/{user}/status', [AdminUserController::class, 'updateStatus'])->where('user', '[0-9]{1,18}')->name('users.status');
         Route::get('/arsitek', [AdminArchitectController::class, 'index'])->name('architects');
-        Route::get('/arsitek/{architectProfile}', [AdminArchitectController::class, 'show'])->whereNumber('architectProfile')->name('architects.show');
-        Route::post('/arsitek/{architectProfile}/setujui', [AdminArchitectController::class, 'approve'])->whereNumber('architectProfile')->name('architects.approve');
-        Route::post('/arsitek/{architectProfile}/tolak', [AdminArchitectController::class, 'reject'])->whereNumber('architectProfile')->name('architects.reject');
+        Route::get('/arsitek/{architectProfile}', [AdminArchitectController::class, 'show'])->where('architectProfile', '[0-9]{1,18}')->name('architects.show');
+        Route::post('/arsitek/{architectProfile}/setujui', [AdminArchitectController::class, 'approve'])->where('architectProfile', '[0-9]{1,18}')->name('architects.approve');
+        Route::post('/arsitek/{architectProfile}/tolak', [AdminArchitectController::class, 'reject'])->where('architectProfile', '[0-9]{1,18}')->name('architects.reject');
     });
 
     Route::middleware('role:'.UserRole::Admin->value)->prefix('admin/portofolio')->name('admin-dashboard.portfolios.')->group(function () {
         Route::get('/', [PortfolioReviewController::class, 'index'])->name('index');
-        Route::get('/{portfolio}', [PortfolioReviewController::class, 'show'])->whereNumber('portfolio')->name('show');
-        Route::post('/{portfolio}/setujui', [PortfolioReviewController::class, 'approve'])->whereNumber('portfolio')->name('approve');
-        Route::post('/{portfolio}/tolak', [PortfolioReviewController::class, 'reject'])->whereNumber('portfolio')->name('reject');
+        Route::get('/{portfolio}', [PortfolioReviewController::class, 'show'])->where('portfolio', '[0-9]{1,18}')->name('show');
+        Route::post('/{portfolio}/setujui', [PortfolioReviewController::class, 'approve'])->where('portfolio', '[0-9]{1,18}')->name('approve');
+        Route::post('/{portfolio}/tolak', [PortfolioReviewController::class, 'reject'])->where('portfolio', '[0-9]{1,18}')->name('reject');
     });
 });
