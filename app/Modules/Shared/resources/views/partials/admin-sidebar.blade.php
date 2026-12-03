@@ -13,7 +13,8 @@
       ['Moderasi Desain', 'catalog.admin.designs.index', 'image', 'catalog.admin.designs*'],
       ['Kategori', 'catalog.admin.categories.index', 'tag', 'catalog.admin.categories*'],
       ['Lokasi', 'catalog.admin.locations.index', 'map-pin', 'catalog.admin.locations*'],
-      ['Pemesanan', 'admin.orders', 'cart', 'admin.orders*'],
+      ['Konsultasi', 'consultation.admin.index', 'chat', 'consultation.admin*'],
+      ['Pemesanan','admin.orders', 'cart', 'admin.orders*'],
       ['Pembayaran', 'admin.payments', 'card', 'admin.payments*'],
       ['Laporan', 'admin.reports', 'chart', 'admin.reports*'],
   ];
