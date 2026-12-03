@@ -84,4 +84,12 @@ php artisan db:seed
 php artisan storage:link
 ```
 
-Akun admin dibuat oleh seeder dari `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Daftar akun demo dan kontrak untuk tim ada di `docs/PANDUAN-TIM.md`.
+Akun demo standar dibuat oleh seeder `Auth` (K-06): `admin@temanarsitek.test`, `arsitek@temanarsitek.test`, `klien@temanarsitek.test`, kata sandi `password123`. Kunci `ADMIN_EMAIL`/`ADMIN_PASSWORD` di `.env` lama sudah tidak dipakai. Database lokal lama mungkin masih berisi `admin@example.com` dan `test@example.com`; `php artisan migrate:fresh --seed` di database **lokal** menghapusnya. Daftar akun demo dan kontrak untuk tim ada di `docs/PANDUAN-TIM.md`.
+
+### Struktur modul
+
+Kode aplikasi berada di `app/Modules/<Modul>/` (Shared, Auth, Architect, Portfolio, AdminDashboard, Catalog, Search, Consultation, Engagement, Booking, Payment, ProjectProgress). Rute modul ada di `app/Modules/<Modul>/routes/`, view dipanggil dengan namespace modul (mis. `view('auth::login')`), dan migrasi di `app/Modules/<Modul>/database/migrations/`. Peta modul: `docs/MODULES.md`; detail tiap modul: `app/Modules/<Modul>/README.md`.
+
+### Test
+
+`php artisan test` memakai `.env.testing` (SQLite `:memory:`), tidak menyentuh database pengembangan.

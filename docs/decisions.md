@@ -218,7 +218,7 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 - Membuat `pint --test` bersih untuk view.
 - Memenuhi aturan "tidak ada kode mati" (CLAUDE.md §4).
 
-**Commit penghapusan:** _(diisi di Fase C)_
+**Commit penghapusan:** `04d9964` (`[Shared] hapus view lama yang tidak dipakai (K-08)`)
 
 ---
 
