@@ -30,7 +30,9 @@
             "App\\Modules\\Architect\\Database\\Factories\\": "app/Modules/Architect/database/factories/",
             "App\\Modules\\Architect\\Database\\Seeders\\": "app/Modules/Architect/database/seeders/",
             "App\\Modules\\Portfolio\\Database\\Factories\\": "app/Modules/Portfolio/database/factories/",
-            "App\\Modules\\Portfolio\\Database\\Seeders\\": "app/Modules/Portfolio/database/seeders/"
+            "App\\Modules\\Portfolio\\Database\\Seeders\\": "app/Modules/Portfolio/database/seeders/",
+            "App\\Modules\\Catalog\\Database\\Factories\\": "app/Modules/Catalog/database/factories/",
+            "App\\Modules\\Catalog\\Database\\Seeders\\": "app/Modules/Catalog/database/seeders/"
         }
     },
     "autoload-dev": {

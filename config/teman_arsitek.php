@@ -32,6 +32,7 @@ return [
         'image_mimes' => 'jpg,jpeg,png',
         'architect_photo_dir' => 'architect-photos',
         'portfolio_image_dir' => 'portfolio-images',
+        'design_image_dir' => 'design-images',
     ],
 
     'portfolio' => [
@@ -47,5 +48,23 @@ return [
     'admin_dashboard' => [
         'queue_limit' => 6,
         'registration_months' => 6,
+    ],
+
+    'catalog' => [
+        'primary_province' => 'Jawa Barat',
+        'max_design_images' => 10,
+        'max_price' => 100_000_000_000,
+        'max_area_m2' => 100_000,
+        'max_floors' => 10,
+        'max_rooms' => 20,
+        'max_packages_per_architect' => 10,
+        'home_latest_designs' => 8,
+        'other_designs_limit' => 4,
+        'profile_designs_limit' => 6,
+    ],
+
+    'search' => [
+        'per_page' => 12,
+        'keyword_max_length' => 100,
     ],
 ];
