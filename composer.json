@@ -32,7 +32,11 @@
             "App\\Modules\\Portfolio\\Database\\Factories\\": "app/Modules/Portfolio/database/factories/",
             "App\\Modules\\Portfolio\\Database\\Seeders\\": "app/Modules/Portfolio/database/seeders/",
             "App\\Modules\\Catalog\\Database\\Factories\\": "app/Modules/Catalog/database/factories/",
-            "App\\Modules\\Catalog\\Database\\Seeders\\": "app/Modules/Catalog/database/seeders/"
+            "App\\Modules\\Catalog\\Database\\Seeders\\": "app/Modules/Catalog/database/seeders/",
+            "App\\Modules\\Consultation\\Database\\Factories\\": "app/Modules/Consultation/database/factories/",
+            "App\\Modules\\Consultation\\Database\\Seeders\\": "app/Modules/Consultation/database/seeders/",
+            "App\\Modules\\Engagement\\Database\\Factories\\": "app/Modules/Engagement/database/factories/",
+            "App\\Modules\\Engagement\\Database\\Seeders\\": "app/Modules/Engagement/database/seeders/"
         }
     },
     "autoload-dev": {

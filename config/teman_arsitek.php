@@ -67,4 +67,24 @@ return [
         'per_page' => 12,
         'keyword_max_length' => 100,
     ],
+
+    'consultation' => [
+        'require_payment' => true,
+        'quick_limit' => 5,
+        'quick_period_days' => 30,
+        'topic_max_length' => 150,
+        'message_min_length' => 10,
+        'message_max_length' => 2000,
+        'reason_max_length' => 1000,
+        'messages_page_size' => 50,
+        'poll_interval_seconds' => 10,
+        'quick_answers' => [],
+    ],
+
+    'engagement' => [
+        'review_min_length' => 10,
+        'review_max_length' => 1000,
+        'profile_reviews_limit' => 3,
+        'favorites_per_page' => 12,
+    ],
 ];
