@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Http\Controllers\Api\Architect\ProfileController as ArchitectProfileController;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,13 @@ Route::post('login', [AuthController::class, 'login'])->middleware('throttle:log
 Route::middleware('auth.token')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
+});
+
+Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->prefix('architect')->group(function () {
+    Route::get('profile', [ArchitectProfileController::class, 'show']);
+    // Multipart: kirim POST + _method=PUT (PHP tidak mem-parse multipart pada PUT).
+    Route::put('profile', [ArchitectProfileController::class, 'update']);
+    Route::post('profile/submit', [ArchitectProfileController::class, 'submit']);
 });
 
 Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
