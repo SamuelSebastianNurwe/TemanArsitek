@@ -6,10 +6,12 @@ use App\Enums\VerificationStatus;
 use App\Models\ArchitectProfile;
 use App\Models\User;
 use App\Models\VerificationLog;
+use App\Services\ArchitectProfileService;
 use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class ProfileApiTest extends TestCase
@@ -123,6 +125,29 @@ class ProfileApiTest extends TestCase
         $this->assertStringStartsWith('architect-photos/', $path);
         Storage::disk('public')->assertExists($path);
         $this->assertSame(Storage::disk('public')->url($path), $response->json('data.photo_url'));
+    }
+
+    public function test_failed_photo_write_keeps_old_photo(): void
+    {
+        $profile = $this->storedPhotoProfile('draft');
+        $oldPath = $profile->photo_url;
+        $unwritable = new class(tempnam(sys_get_temp_dir(), 'ta'), 'x.jpg', 'image/jpeg', null, true) extends UploadedFile
+        {
+            public function store($path = '', $options = []): string|false
+            {
+                return false;
+            }
+        };
+
+        try {
+            app(ArchitectProfileService::class)->update($profile->load('user'), ['name' => 'A'], $unwritable);
+            $this->fail('Seharusnya melempar exception.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['Foto gagal disimpan. Coba lagi.'], $e->errors()['photo']);
+        }
+
+        $this->assertSame($oldPath, $profile->fresh()->photo_url);
+        Storage::disk('public')->assertExists($oldPath);
     }
 
     public function test_multipart_upload_via_post_with_method_override(): void

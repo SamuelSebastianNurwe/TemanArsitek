@@ -24,7 +24,7 @@ class ArchitectProfileService
     public function update(ArchitectProfile $profile, array $data, ?UploadedFile $photo): ArchitectProfile
     {
         $oldPhoto = $profile->photo_url;
-        $newPhoto = $photo?->store(config('teman_arsitek.uploads.architect_photo_dir'), self::DISK);
+        $newPhoto = $this->storePhoto($photo);
 
         try {
             DB::transaction(function () use ($profile, $data, $newPhoto) {
@@ -53,6 +53,24 @@ class ArchitectProfileService
         }
 
         return $profile->refresh();
+    }
+
+    /**
+     * @throws ValidationException berkas gagal ditulis ke disk (store() mengembalikan false)
+     */
+    private function storePhoto(?UploadedFile $photo): ?string
+    {
+        if ($photo === null) {
+            return null;
+        }
+
+        $path = $photo->store(config('teman_arsitek.uploads.architect_photo_dir'), self::DISK);
+
+        if ($path === false) {
+            throw ValidationException::withMessages(['photo' => 'Foto gagal disimpan. Coba lagi.']);
+        }
+
+        return $path;
     }
 
     /**
