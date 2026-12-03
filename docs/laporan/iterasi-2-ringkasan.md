@@ -1,6 +1,6 @@
 # Ringkasan Iterasi 2 — Profil Arsitek, Verifikasi, dan Kelola Pengguna
 
-Cakupan: FR-05 s.d. FR-09, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07 (menyentuh NFR-03, NFR-08). Tampilan mengikuti desain hi-fi `docs/desain/1-Prototype-HiFi` (layar R1, D2, D3, D5, A1, A2). Hasil pengujian akhir: 178 tes lulus (736 assertion).
+Cakupan: FR-05 s.d. FR-09, NFR-02, NFR-04, NFR-05, NFR-06, NFR-07 (menyentuh NFR-03, NFR-08). Tampilan mengikuti desain hi-fi `docs/desain/1-Prototype-HiFi` (layar R1, D2, D3, D5, A1, A2). Hasil pengujian akhir: 179 tes lulus (739 assertion).
 
 ## A. Bahan Bab 3.4 — Implementasi
 
@@ -79,6 +79,7 @@ Diturunkan dari tes di `tests/Feature/Architect/*`, `tests/Feature/Admin/*`, `te
 | BB-PRF-08 | NFR-04 | Foto terlalu besar | Unggah | JPG 5121 KB | 422 "Ukuran foto maksimal 5 MB." |
 | BB-PRF-09 | NFR-07 | Ganti foto tidak meninggalkan berkas lama | Unggah foto baru | Profil dengan foto lama | Berkas lama terhapus, berkas baru ada |
 | BB-PRF-10 | NFR-07 | Simpan gagal tidak meninggalkan berkas baru | Ubah profil terverifikasi dengan bio kosong + foto baru | bio `''` | 422 "Bio wajib diisi sebelum mengajukan verifikasi."; foto lama tetap; foto baru tidak tersimpan; status tetap `verified` |
+| BB-PRF-10b | NFR-07 | Penulisan foto ke disk gagal (tingkat Service) | Simpan profil saat disk gagal menulis | Profil dengan foto lama | Galat "Foto gagal disimpan. Coba lagi."; foto lama dan path-nya tetap |
 | BB-PRF-11 | FR-05 | Kolom terlarang diabaikan | Kirim `verification_status`, `photo_url`, `user_id` | `verified` | Status dan pemilik tidak berubah |
 | BB-PRF-12 | FR-06 | Ajukan profil lengkap | Klik Ajukan Verifikasi | Profil draf lengkap | Status `pending`; `submitted_at` terisi; pesan "Profil berhasil diajukan. Admin akan meninjaunya." |
 | BB-PRF-13 | FR-06 | Ajukan profil belum lengkap | Klik Ajukan Verifikasi | Profil tanpa foto & bio | 422; pesan per kolom, mis. "Bio wajib diisi sebelum mengajukan verifikasi."; status tetap `draft` (isian tetap tersimpan di web) |
