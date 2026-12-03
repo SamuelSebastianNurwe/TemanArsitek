@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teman Arsitek — Prototype & Wireframe (TA Samuel)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#15803D;--gd:#14532D;--gh:#166534;--gl:#DCFCE7;--gx:#F0FDF4;--ink:#0F172A;--tx:#334155;--mu:#64748B;--mu2:#94A3B8;--bd:#E2E8F0;--bg:#F8FAFC;--w:#fff;--am:#B45309;--aml:#FEF3C7;--rd:#B91C1C;--rdl:#FEE2E2;--rdb:#FCA5A5;--sl:#475569;--sll:#F1F5F9;--pu:#7C3AED;--pul:#F5F3FF;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{padding-bottom:84px;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);background:var(--bg);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+h1,h2,h3,h4{color:var(--ink);margin:0;line-height:1.25}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.muted{color:var(--mu)}
+.small{font-size:13px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1;min-width:0}
+.hide{display:none!important}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;border:1px solid transparent;font-weight:600;font-size:14px;white-space:nowrap;transition:.15s;background:none;color:var(--tx)}
+.btn-primary{background:var(--g);color:#fff}
+.btn-primary:hover{background:var(--gh)}
+.btn-secondary{background:var(--w);border-color:var(--bd);color:var(--ink)}
+.btn-secondary:hover{border-color:var(--mu2)}
+.btn-danger{background:var(--w);border-color:var(--rdb);color:var(--rd)}
+.btn-danger-solid{background:var(--rd);color:#fff}
+.btn-ghost:hover{background:var(--sll)}
+.btn[disabled],.btn.is-disabled{background:var(--sll);border-color:var(--bd);color:var(--mu2);cursor:not-allowed}
+.btn-block{width:100%}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.link{color:var(--g);font-weight:600;cursor:pointer}
+.link:hover{text-decoration:underline}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-green{background:var(--gl);color:var(--g)}
+.b-amber{background:var(--aml);color:var(--am)}
+.b-red{background:var(--rdl);color:var(--rd)}
+.b-gray{background:var(--sll);color:var(--sl)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--sll);font-size:13px;font-weight:500;color:var(--tx)}
+
+/* cards & forms */
+.card{background:var(--w);border:1px solid var(--bd);border-radius:16px}
+.pad{padding:24px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--ink)}
+.field .req{color:var(--rd)}
+.input{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--w);font-size:14px;outline:none;transition:.15s}
+.input:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gl)}
+.input.err{border-color:var(--rd)}
+.input::placeholder{color:var(--mu2)}
+textarea.input{min-height:110px;resize:vertical}
+.hint{font-size:12px;color:var(--mu)}
+.ferr{font-size:12px;color:var(--rd);font-weight:500}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:14px}
+.alert-red{background:var(--rdl);color:var(--rd)}
+.alert-amber{background:var(--aml);color:var(--am)}
+.alert-green{background:var(--gl);color:var(--gh)}
+.alert-gray{background:var(--sll);color:var(--sl)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.divider{height:1px;background:var(--bd);margin:4px 0}
+
+/* photo placeholder */
+.ph{position:relative;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);overflow:hidden;background:#cbd5e1}
+.ph-0{background:linear-gradient(135deg,#D6CFC4,#9C8F80)}
+.ph-1{background:linear-gradient(135deg,#C7D2C0,#7C9A82)}
+.ph-2{background:linear-gradient(135deg,#CBD5E1,#8796AE)}
+.ph-3{background:linear-gradient(135deg,#E7D8C9,#B79E86)}
+.ph-4{background:linear-gradient(135deg,#D1D9D2,#6F8F78)}
+.ph-5{background:linear-gradient(135deg,#E2D5C3,#A68A64)}
+.ph-6{background:linear-gradient(135deg,#D4DCE3,#6B8299)}
+.ph-7{background:linear-gradient(135deg,#DDD3CC,#8E7B70)}
+.ph .ph-cap{position:absolute;left:12px;bottom:10px;right:12px;font-size:12px;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.avatar{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#BBF7D0;color:var(--gd);font-weight:700}
+.av-1{background:#BFDBFE;color:#1E3A8A}.av-2{background:#FDE68A;color:#78350F}.av-3{background:#FBCFE8;color:#831843}.av-4{background:#DDD6FE;color:#4C1D95}.av-5{background:#FED7AA;color:#7C2D12}
+
+/* slot fitur tim lain */
+.slot{position:relative;border:2px dashed #C4B5FD;background:var(--pul);border-radius:14px;padding:18px 18px 16px;color:#5B21B6}
+.slot-tag{position:absolute;top:-11px;left:14px;background:var(--pu);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:.02em}
+.slot .btn{opacity:.85}
+
+/* navbar */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);cursor:pointer}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:var(--g);display:flex;align-items:center;justify-content:center;color:#fff}
+.menu{display:flex;gap:28px;font-size:14px;font-weight:500}
+.menu a{cursor:pointer;color:var(--tx)}
+.menu a.on{color:var(--g);font-weight:700}
+.menu a.soon{color:var(--mu2);cursor:default}
+.tabs{display:flex;gap:6px}
+.tab{padding:8px 14px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;color:var(--tx)}
+.tab:hover{background:var(--sll)}
+.tab.on{background:var(--gl);color:var(--g);font-weight:700}
+.crumb{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu);padding:20px 0 8px;flex-wrap:wrap}
+.crumb a{cursor:pointer}
+.crumb a:hover{color:var(--g)}
+.footer{border-top:1px solid var(--bd);background:var(--w);margin-top:64px}
+.footer .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:28px;padding-bottom:28px;font-size:13px;color:var(--mu);gap:16px;flex-wrap:wrap}
+
+/* auth */
+.auth{display:grid;grid-template-columns:minmax(0,620px) 1fr;min-height:100vh;background:var(--w)}
+.auth-hero{background:linear-gradient(150deg,var(--gd),var(--g));color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.auth-hero h1{color:#fff;font-size:36px;line-height:1.25;max-width:500px}
+.auth-hero p{color:#D1FAE5;font-size:16px;max-width:470px;margin-top:14px}
+.auth-hero .lg{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;cursor:pointer}
+.auth-hero .lg span{width:40px;height:40px;border-radius:10px;background:#fff;color:var(--g);display:flex;align-items:center;justify-content:center}
+.pts{display:flex;flex-direction:column;gap:12px;font-weight:500}
+.pts div{display:flex;align-items:center;gap:10px}
+.pts i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-style:normal}
+.auth-main{display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.auth-form{width:100%;max-width:440px;display:flex;flex-direction:column;gap:18px}
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role{border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.15s;background:var(--w)}
+.role.on{border:2px solid var(--g);background:var(--gx);padding:15px}
+.role .top{display:flex;justify-content:space-between;align-items:center;color:var(--mu)}
+.role.on .top{color:var(--g)}
+.radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #CBD5E1;display:flex;align-items:center;justify-content:center}
+.role.on .radio{border-color:var(--g)}
+.role.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--g)}
+.demo{border:1px dashed var(--bd);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.demo .row{flex-wrap:wrap;gap:8px}
+
+/* list page */
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:8px 0 24px;flex-wrap:wrap}
+.acard{cursor:pointer;overflow:hidden;transition:.15s;display:flex;flex-direction:column}
+.acard:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.acard .ph{aspect-ratio:302/190}
+.acard .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;gap:14px;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:36px}
+.pager span{min-width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;cursor:pointer}
+.pager span.on{background:var(--g);color:#fff;border-color:var(--g)}
+
+/* profile */
+.prof{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
+.prof>*{min-width:0}
+.aside{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+.gal-main{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+.gal-main .ph{width:100%;height:100%}
+.gal-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:#fff;border:0;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.gal-btn.l{left:14px}.gal-btn.r{right:14px}
+.gal-count{position:absolute;right:14px;top:14px;background:rgba(15,23,42,.6);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.thumbs .ph{flex:none;width:112px;height:76px;border-radius:10px;cursor:pointer;border:2px solid transparent;opacity:.85}
+.thumbs .ph.on{border-color:var(--g);opacity:1}
+.sec{margin-top:40px}
+.sec>h2{margin-bottom:16px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.info-grid div{padding:16px 20px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.info-grid div:nth-child(3n){border-right:0}
+.info-grid div:nth-last-child(-n+3){border-bottom:0}
+.info-grid small{display:block;font-size:12px;color:var(--mu);font-weight:500;margin-bottom:4px}
+.info-grid b{color:var(--ink);font-weight:600;font-size:14px}
+.feat{display:grid;grid-template-columns:1.1fr 1fr;gap:0;overflow:hidden}
+.feat .ph{min-height:300px}
+.feat .txt{padding:24px;display:flex;flex-direction:column;gap:12px}
+.pthumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:12px}
+.pthumbs .ph{aspect-ratio:4/3;border-radius:10px;cursor:pointer;border:2px solid transparent}
+.pthumbs .ph.on{border-color:var(--g)}
+.pthumbs .more{aspect-ratio:4/3;border-radius:10px;border:1px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink);font-size:14px;text-align:center;cursor:pointer}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0}
+.kv span:first-child{color:var(--mu)}
+.kv span:last-child{color:var(--ink);font-weight:600;text-align:right}
+.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+
+/* arsitek area */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.step i{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bd);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:var(--mu);background:var(--w)}
+.step.done i{background:var(--g);border-color:var(--g);color:#fff}
+.step.now i{border-color:var(--g);color:var(--g)}
+.step b{display:block;color:var(--ink);font-weight:600}
+.ftabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.ftab{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--w);font-size:13px;font-weight:600;cursor:pointer;color:var(--tx)}
+.ftab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.ftab em{font-style:normal;opacity:.6;margin-left:4px}
+.pcard{overflow:hidden;display:flex;flex-direction:column}
+.pcard .ph{aspect-ratio:302/180}
+.pcard .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcard .acts{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.pcard .acts .btn{flex:1}
+.drop{border:2px dashed #CBD5E1;border-radius:14px;padding:28px;text-align:center;background:var(--bg);cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.drop:hover{border-color:var(--g);background:var(--gx)}
+.ups{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.up{border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--w);position:relative}
+.up .ph{aspect-ratio:4/3}
+.up .cap{padding:8px 10px;font-size:12px}
+.up.bad{border-color:var(--rd)}
+.up.bad .ph{background:var(--rdl);color:var(--rd)}
+.up .x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#fff;border:0;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);color:var(--ink)}
+
+/* admin */
+.admin{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.side{background:var(--w);border-right:1px solid var(--bd);padding:20px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .sec-t{font-size:11px;font-weight:700;color:var(--mu2);letter-spacing:.06em;margin:20px 12px 6px}
+.side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;color:var(--tx)}
+.side a:hover{background:var(--sll)}
+.side a.on{background:var(--gl);color:var(--g);font-weight:700}
+.side a.soon{color:var(--mu2);cursor:not-allowed}
+.side a.soon:hover{background:none}
+.side a.soon em{white-space:nowrap;margin-left:auto;font-style:normal;font-size:10px;font-weight:700;background:var(--sll);padding:2px 6px;border-radius:6px}
+.side .out{margin-top:auto;color:var(--rd);font-weight:600}
+.amain{min-width:0}
+.atop{height:72px;border-bottom:1px solid var(--bd);background:var(--w);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:10}
+.acontent{padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px}
+.stat{padding:20px;display:flex;flex-direction:column;gap:6px}
+.stat .num{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.stat .lbl{font-size:13px;font-weight:600;color:var(--mu)}
+.stat .icw{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--gl);color:var(--g)}
+.stat.warn .icw{background:var(--aml);color:var(--am)}
+.bars{display:flex;align-items:flex-end;gap:18px;height:200px;padding-top:12px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bars .b i{display:block;width:100%;max-width:46px;background:var(--g);border-radius:8px 8px 4px 4px;opacity:.85}
+.bars .b span{font-size:12px;color:var(--mu)}
+.bars .b b{font-size:12px;color:var(--ink)}
+.prog{height:8px;border-radius:999px;background:var(--sll);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--bd)}
+td{padding:14px 16px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#FCFDFE}
+.who{display:flex;align-items:center;gap:12px}
+.who b{display:block;color:var(--ink);font-weight:600}
+.who small{color:var(--mu);font-size:12px}
+.search{position:relative;max-width:360px;flex:1}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mu2)}
+.search .input{padding-left:38px}
+.log{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.log:last-child{border-bottom:0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px}
+.mcard{overflow:hidden;display:flex;flex-direction:column}
+.mcard .ph{aspect-ratio:16/10}
+.mcard .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mcard .acts{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.mcard .acts .btn{flex:1}
+.empty{padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mu)}
+.empty .icw{width:56px;height:56px;border-radius:16px;background:var(--sll);display:flex;align-items:center;justify-content:center;color:var(--mu2)}
+
+/* peta */
+.map-hero{background:linear-gradient(150deg,var(--gd),var(--g));color:#fff;padding:56px 0 64px}
+.map-hero h1{color:#fff;font-size:40px}
+.map-hero p{color:#D1FAE5;max-width:760px;margin-top:12px;font-size:16px}
+.map-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:-36px}
+.flow{padding:24px;display:flex;flex-direction:column;gap:14px}
+.flow h3{display:flex;align-items:center;gap:10px}
+.sc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--bd);border-radius:12px;cursor:pointer;transition:.15s;background:var(--w)}
+.sc:hover{border-color:var(--g);background:var(--gx)}
+.sc i{flex:none;width:28px;height:28px;border-radius:8px;background:var(--sll);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:12px;color:var(--ink)}
+.sc b{display:block;color:var(--ink);font-size:14px}
+.sc span{font-size:12.5px;color:var(--mu)}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* modal & toast */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .15s}
+.modal{background:var(--w);border-radius:18px;width:100%;max-width:520px;padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 64px rgba(15,23,42,.25)}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:500;display:flex;gap:10px;align-items:center;box-shadow:0 12px 32px rgba(15,23,42,.3);animation:drop .2s}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-8px)}}
+
+/* prototype bar */
+.pbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;background:#0F172A;color:#E2E8F0;border-radius:999px;padding:6px;display:flex;align-items:center;gap:4px;box-shadow:0 12px 36px rgba(0,0,0,.3);font-size:13px}
+.pbar button{white-space:nowrap;background:none;border:0;color:#CBD5E1;padding:8px 14px;border-radius:999px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pbar button:hover{background:#1E293B;color:#fff}
+.pbar button.on{background:#fff;color:#0F172A}
+.pbar .sep{width:1px;height:20px;background:#334155;margin:0 4px}
+.pbar .who{color:#94A3B8;padding:0 10px;font-weight:500;font-size:12px}
+body.capture .pbar{display:none}
+body.capture{padding-bottom:0}
+
+/* ===== WIREFRAME MODE ===== */
+body.wire{--g:#374151;--gd:#1F2937;--gh:#111827;--gl:#E5E7EB;--gx:#F3F4F6;--am:#374151;--aml:#E5E7EB;--rd:#374151;--rdl:#E5E7EB;--rdb:#9CA3AF;--pu:#6B7280;--pul:#FAFAFA;--bg:#FAFAFA;--sh:none}
+body.wire *{box-shadow:none!important;text-shadow:none!important}
+body.wire .ph,body.wire .ph[class*="ph-"]{background:linear-gradient(to top right,transparent calc(50% - 1px),#9CA3AF calc(50% - 1px),#9CA3AF calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#9CA3AF calc(50% - 1px),#9CA3AF calc(50% + 1px),transparent calc(50% + 1px)),#E5E7EB;color:#6B7280}
+body.wire .ph svg{display:none}
+body.wire .ph .ph-cap{color:#374151}
+body.wire .auth-hero,body.wire .map-hero{background:#E5E7EB;color:#111827}
+body.wire .auth-hero h1,body.wire .map-hero h1{color:#111827}
+body.wire .auth-hero p,body.wire .map-hero p{color:#4B5563}
+body.wire .auth-hero .lg span{background:#9CA3AF;color:#fff}
+body.wire .pts i{background:#D1D5DB}
+body.wire .avatar{background:#D1D5DB!important;color:#374151!important}
+body.wire .badge{background:transparent!important;border:1px solid #9CA3AF;color:#374151!important}
+body.wire .slot{border-color:#9CA3AF;color:#4B5563}
+body.wire .slot-tag{background:#6B7280}
+body.wire .logo-mark{background:#9CA3AF}
+body.wire .bars .b i{background:#9CA3AF}
+body.wire .prog i{background:#9CA3AF!important}
+body.wire .btn-primary{background:#374151}
+body.wire .card,body.wire .input,body.wire .btn-secondary{border-color:#D1D5DB}
+body.wire::before{content:"WIREFRAME · LO-FI";position:fixed;right:16px;top:84px;z-index:95;background:#111827;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:6px}
+
+/* responsive */
+@media (max-width:1100px){.grid4{grid-template-columns:repeat(3,1fr)}.prof{grid-template-columns:1fr}.aside{position:static}.map-cols{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.prof-arch,.dash-row{grid-template-columns:1fr!important}.admin{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--bd)}.side .sec-t,.side .logo{display:none}.side .out{margin-top:0}.auth{grid-template-columns:1fr}.auth-hero{padding:32px}.auth-hero .pts{display:none}.grid4,.ups{grid-template-columns:repeat(2,1fr)}.feat{grid-template-columns:1fr}.menu{display:none}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.wrap{padding:0 16px}h1{font-size:26px}.grid4,.grid2,.grid3,.ups,.role-pick{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr 1fr}.info-grid div{border-right:0!important;border-bottom:1px solid var(--bd)!important}.pthumbs{grid-template-columns:repeat(3,1fr)}.acontent{padding:20px 16px}.atop{padding:0 16px}.tabs .tab span{display:none}table{font-size:13px}.hide-sm{display:none}.pbar .who{display:none}.pbar button{padding:8px 10px}.pbar{bottom:10px}.legend{grid-template-columns:1fr}.mob-cta{display:flex!important}}
+.mob-cta{display:none;position:sticky;bottom:0;background:var(--w);border-top:1px solid var(--bd);padding:12px 16px;gap:8px;z-index:15}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<div class="pbar" id="pbar"></div>
+
+<script>
+/* ============ ICONS ============ */
+const P={home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',check:'<path d="M20 6 9 17l-5-5"/>',dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',card:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',brief:'<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',plus:'<path d="M5 12h14M12 5v14"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15M9 3.236v15"/>',layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'};
+const ic=(n,s=18,extra='')=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${P[n]}</svg>`;
+const ph=(i,cls='',cap='')=>`<div class="ph ph-${((i%8)+8)%8} ${cls}">${ic('image',28)}${cap?`<span class="ph-cap">${cap}</span>`:''}</div>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============ DATA CONTOH (fiktif) ============ */
+const MONTHS=['Jun','Jul','Agu','Sep','Okt','Nov'];
+const A=[
+ [1,'Budi Santoso','BS','Studio Ruang Tumbuh','Rumah tinggal minimalis & renovasi','Bandung',8,'verified','Mar 2024','0812-3456-7890','budi@studioruang.id',0,1],
+ [2,'Ayu Lestari','AL','Lestari Arsitek','Rumah tropis & villa','Cimahi',6,'verified','Jun 2024','0813-2211-4455','ayu@lestariarsitek.id',2,2],
+ [3,'Rizky Pratama','RP','Atelier Pratama','Fasad & interior rumah modern','Bandung',10,'verified','Jan 2025','0812-9988-1122','rizky@atelierpratama.id',3,3],
+ [4,'Dewi Anggraini','DA','Studio Anggrek','Rumah mungil di lahan sempit','Sumedang',4,'verified','Apr 2025','0822-1144-7788','dewi@studioanggrek.id',4,4],
+ [5,'Fajar Nugraha','FN','FN Architects','Ruko & bangunan komersial kecil','Bandung',12,'verified','Jul 2025','0811-2345-6677','fajar@fnarch.id',5,5],
+ [6,'Sinta Maharani','SM','Maharani Design','Rumah keluarga & lanskap taman','Lembang',5,'verified','Sep 2025','0857-3322-1100','sinta@maharani.id',1,1],
+ [7,'Hendra Wijaya','HW','Wijaya & Partner','Renovasi rumah lama','Garut',15,'verified','Jan 2026','0812-5566-7788','hendra@wijayapartner.id',6,2],
+ [8,'Nadia Putri','NP','Ruang Nadia','Rumah tumbuh bertahap','Bandung',3,'verified','Jun 2026','0896-1122-3344','nadia@ruangnadia.id',7,3],
+ [9,'Dimas Ardiansyah','DM','Ruang Dimas','Rumah modern tropis','Bandung',5,'draft','Okt 2026','0812-7777-1212','dimas@ruangdimas.id',2,4],
+ [10,'Galih Ramadhan','GR','Galih Studio','Rumah kos & hunian sewa','Jatinangor',7,'pending','Okt 2026','0813-4545-6767','galih@galihstudio.id',3,5],
+ [11,'Putri Amelia','PA','Amelia Arsitektur','Interior hunian','Bandung',2,'pending','Nov 2026','0822-9090-1010','putri@amelia.id',5,1],
+ [12,'Yoga Saputra','YS','Saputra Desain','Rumah panggung & kayu','Cianjur',9,'pending','Nov 2026','0857-6060-7070','yoga@saputradesain.id',0,2],
+ [13,'Rani Oktaviani','RO','','Desain rumah dua lantai','Tasikmalaya',1,'rejected','Sep 2026','0838-1212-3434','rani@email.com',6,3],
+ [14,'Bayu Firmansyah','BF','','','Bandung',null,'draft','Nov 2026','','bayu@email.com',4,4]
+];
+const BIO={1:'Saya arsitek yang fokus pada rumah tinggal yang hemat lahan, terang, dan mudah dirawat. Setiap proyek dimulai dari mendengarkan kebiasaan keluarga sehari-hari, lalu diterjemahkan menjadi denah yang lapang dan sirkulasi udara alami. Selama delapan tahun saya sudah menangani lebih dari 40 rumah tinggal dan renovasi di Bandung dan sekitarnya, dari rumah tipe 36 hingga rumah dua lantai di lahan berkontur. Saya juga terbiasa membantu klien menyusun tahapan pembangunan agar sesuai anggaran.'};
+const subm={9:null,10:'23 Nov 2026',11:'24 Nov 2026',12:'21 Nov 2026',13:'2 Okt 2026'};
+const D={architects:A.map(a=>({id:a[0],name:a[1],ini:a[2],studio:a[3],spec:a[4],city:a[5],exp:a[6],status:a[7],joined:a[8],phone:a[9],email:a[10],ph:a[11],av:a[12],bio:BIO[a[0]]||(a[4]?`Arsitek dengan pengalaman ${a[6]} tahun yang berfokus pada ${a[4].toLowerCase()}. Saya senang bekerja sama dengan klien sejak tahap konsep hingga gambar kerja, dengan desain yang sederhana, fungsional, dan sesuai anggaran.`:''),submitted:subm[a[0]]||null,active:true,joinMonth:MONTHS[a[0]%6]})),
+ clients:[['Rina Kusuma','rina@email.com'],['Andi Wijaya','andi.w@email.com'],['Siti Rahma','siti.rahma@email.com'],['Tono Hartono','tono@email.com'],['Lia Marlina','lia.m@email.com'],['Agus Salim','agus.s@email.com'],['Maya Sari','maya@email.com'],['Rudi Hidayat','rudi.h@email.com'],['Wulan Dari','wulan@email.com'],['Joko Susilo','nonaktif@email.com']].map((c,i)=>({id:100+i,name:c[0],email:c[1],ini:c[0].split(' ').map(x=>x[0]).join(''),active:i!==9,joinMonth:MONTHS[(i+2)%6],av:(i%5)+1})),
+ admin:{id:999,name:'Admin Teman Arsitek',email:'admin@temanarsitek.id',ini:'AD',active:true,joinMonth:'Jun'},
+ portfolios:[],logs:[]};
+const PF=[
+ [1,'Rumah Tropis Dago','Rumah tinggal',2024,'Dago, Bandung',6,'approved'],[1,'Renovasi Rumah Antapani','Renovasi',2023,'Antapani, Bandung',5,'approved'],[1,'Rumah Minimalis Cigadung','Rumah tinggal',2023,'Cigadung, Bandung',4,'approved'],[1,'Kafe Teras Kopi','Komersial',2022,'Buah Batu, Bandung',4,'approved'],[1,'Rumah Tumbuh Arcamanik','Rumah tinggal',2022,'Arcamanik, Bandung',3,'approved'],[1,'Villa Kayu Lembang','Villa',2021,'Lembang, Bandung Barat',5,'approved'],[1,'Rumah Hook Sukajadi','Rumah tinggal',2025,'Sukajadi, Bandung',4,'pending','22 Nov 2026'],
+ [2,'Villa Bambu Parongpong','Villa',2024,'Parongpong',5,'approved'],[2,'Rumah Tropis Cimahi','Rumah tinggal',2023,'Cimahi',4,'approved'],[2,'Rumah Kebun Cisarua','Rumah tinggal',2022,'Cisarua',3,'approved'],
+ [3,'Fasad Rumah Pasteur','Renovasi',2024,'Pasteur, Bandung',4,'approved'],[3,'Interior Rumah Setiabudi','Interior',2023,'Setiabudi, Bandung',6,'approved'],[3,'Rumah Modern Pajajaran','Rumah tinggal',2022,'Pajajaran, Bandung',4,'approved'],
+ [4,'Rumah 6x12 Jatinangor','Rumah tinggal',2025,'Jatinangor',4,'approved'],[4,'Rumah Sudut Sumedang','Rumah tinggal',2024,'Sumedang',3,'approved'],
+ [5,'Ruko Tiga Lantai Kopo','Komersial',2024,'Kopo, Bandung',5,'approved'],[5,'Klinik Pratama Soreang','Komersial',2023,'Soreang',4,'approved'],[5,'Toko Roti Cihampelas','Komersial',2022,'Cihampelas, Bandung',3,'approved'],
+ [6,'Rumah Taman Lembang','Rumah tinggal',2025,'Lembang',5,'approved'],[6,'Lanskap Rumah Ciumbuleuit','Lanskap',2024,'Ciumbuleuit, Bandung',4,'approved'],
+ [7,'Renovasi Rumah Belanda','Renovasi',2024,'Garut',6,'approved'],[7,'Rumah Joglo Modern','Rumah tinggal',2023,'Garut',4,'approved'],[7,'Renovasi Ruko Lama','Renovasi',2021,'Tasikmalaya',3,'approved'],
+ [8,'Rumah Tumbuh Tahap 1','Rumah tinggal',2026,'Ujungberung, Bandung',3,'approved'],[8,'Rumah Kecil Cibiru','Rumah tinggal',2025,'Cibiru, Bandung',3,'approved'],
+ [9,'Rumah Tropis Antapani','Rumah tinggal',2025,'Antapani, Bandung',4,'approved'],[9,'Kafe Senja Dipatiukur','Komersial',2024,'Dipatiukur, Bandung',3,'rejected','15 Nov 2026','Foto kurang jelas dan beberapa gambar buram. Mohon unggah ulang dengan resolusi lebih tinggi.'],[9,'Rumah Dua Lantai Cicaheum','Rumah tinggal',2026,'Cicaheum, Bandung',4,'pending','20 Nov 2026'],
+ [10,'Kos 12 Kamar Jatinangor','Hunian sewa',2025,'Jatinangor',4,'pending','23 Nov 2026'],[10,'Rumah Kos Sayang','Hunian sewa',2024,'Sayang, Jatinangor',3,'pending','23 Nov 2026'],
+ [11,'Interior Apartemen Dago','Interior',2026,'Dago, Bandung',5,'pending','24 Nov 2026'],
+ [12,'Rumah Panggung Cianjur','Rumah tinggal',2024,'Cianjur',4,'pending','21 Nov 2026'],[12,'Saung Kayu Cipanas','Lanskap',2023,'Cipanas',3,'approved'],
+ [13,'Desain Rumah Tasik','Rumah tinggal',2026,'Tasikmalaya',2,'rejected','2 Okt 2026','Gambar yang diunggah hanya sketsa awal, belum menunjukkan hasil karya.']
+];
+D.portfolios=PF.map((p,i)=>({id:i+1,aid:p[0],title:p[1],type:p[2],year:p[3],loc:p[4],photos:p[5],status:p[6],submitted:p[7]||'—',reason:p[8]||'',ph:(i*3)%8,
+ desc:`${p[1]} adalah proyek ${p[2].toLowerCase()} di ${p[4]}. Desain menekankan pencahayaan alami, sirkulasi udara silang, dan material yang mudah dirawat. Ruang keluarga dibuat terbuka ke taman belakang, sementara kamar tidur ditempatkan di sisi yang lebih tenang. Proyek ini selesai pada ${p[3]} dan dikerjakan bersama pemilik sejak tahap konsep hingga gambar kerja.`}));
+const CAPS=['Fasad depan','Ruang keluarga','Dapur & ruang makan','Kamar tidur utama','Taman belakang','Detail material','Tampak samping','Teras'];
+D.logs=[{aid:13,admin:'Admin Teman Arsitek',decision:'rejected',reason:'Data pengalaman dan contoh karya belum cukup untuk diverifikasi. Lengkapi portofolio minimal 2 karya yang sudah selesai.',at:'5 Okt 2026, 10.12'},{aid:1,admin:'Admin Teman Arsitek',decision:'approved',reason:'',at:'14 Mar 2024, 09.30'},{aid:8,admin:'Admin Teman Arsitek',decision:'approved',reason:'',at:'18 Jun 2026, 14.05'}];
+
+/* ============ STATE ============ */
+const S={role:null,uid:null,mode:'hifi',gi:0,fi:0,lastRoute:'',q:'',tab:'pending',utab:'all',ptab:'all',mtab:'pending',form:{},errors:{},uploads:[],regRole:'architect',loginErr:'',readMore:false};
+try{const m=localStorage.getItem('ta-mode');if(m)S.mode=m;}catch(e){}
+const arch=id=>D.architects.find(a=>a.id===+id);
+const port=id=>D.portfolios.find(p=>p.id===+id);
+const me=()=>S.role==='architect'?arch(S.uid):S.role==='client'?D.clients.find(c=>c.id===S.uid):S.role==='admin'?D.admin:null;
+const approvedOf=aid=>D.portfolios.filter(p=>p.aid===aid&&p.status==='approved');
+const ST={verified:['Terverifikasi','b-green'],approved:['Disetujui','b-green'],pending:['Menunggu','b-amber'],rejected:['Ditolak','b-red'],draft:['Draft','b-gray'],active:['Aktif','b-green'],inactive:['Nonaktif','b-gray']};
+const badge=s=>`<span class="badge ${ST[s][1]}">${ST[s][0]}</span>`;
+const av=(o,sz=36)=>`<span class="avatar av-${o.av||0}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.36)}px">${esc(o.ini)}</span>`;
+const roleName={client:'Klien',architect:'Arsitek',admin:'Admin'};
+
+/* ============ UI HELPERS ============ */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=ic('check',16)+esc(msg);document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+function modal(html){document.getElementById('layer').innerHTML=`<div class="overlay" data-act="closeModal" data-self="1"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;const f=document.querySelector('.modal textarea,.modal input');if(f)f.focus();}
+function closeModal(){document.getElementById('layer').innerHTML='';}
+function slot(owner,html){return `<div class="slot"><span class="slot-tag">Slot · fitur ${owner}</span>${html}</div>`;}
+function logo(){return `<div class="logo" data-go="#/arsitek"><span class="logo-mark">${ic('home',20)}</span>Teman Arsitek</div>`;}
+function navPublic(on='arsitek'){
+ const u=me();let right;
+ if(!S.role)right=`<a class="btn btn-ghost" data-go="#/masuk">Masuk</a><a class="btn btn-primary" data-go="#/daftar-akun">Daftar</a>`;
+ else right=`${S.role==='architect'?`<a class="btn btn-secondary btn-sm" data-go="#/saya/profil">Dasbor Arsitek</a>`:''}${S.role==='admin'?`<a class="btn btn-secondary btn-sm" data-go="#/admin">Dashboard Admin</a>`:''}${av(u)}<b class="hide-sm" style="color:var(--ink);font-size:14px">${esc(u.name)}</b><button class="btn btn-secondary btn-sm" data-act="logout">Keluar</button>`;
+ return `<header class="nav"><div class="wrap">${logo()}<nav class="menu"><a class="soon" title="Milik fitur Sandro">Beranda</a><a class="${on==='arsitek'?'on':''}" data-go="#/arsitek">Arsitek</a><a class="soon" title="Milik fitur Sandro">Galeri Desain</a><a class="soon">Tentang Kami</a></nav><div class="row">${right}</div></div></header>`;}
+function navArch(on){const u=me();return `<header class="nav"><div class="wrap">${logo()}<nav class="tabs"><a class="tab ${on==='profil'?'on':''}" data-go="#/saya/profil">${ic('user',16)} <span>Profil Saya</span></a><a class="tab ${on==='portofolio'?'on':''}" data-go="#/saya/portofolio">${ic('image',16)} <span>Portofolio Saya</span></a><a class="tab" data-go="#/arsitek/${u.id}">${ic('eye',16)} <span>Lihat Halaman Publik</span></a></nav><div class="row">${av(u)}<b class="hide-sm" style="color:var(--ink);font-size:14px">${esc(u.name)}</b><button class="btn btn-secondary btn-sm" data-act="logout">Keluar</button></div></div></header>`;}
+function footer(){return `<footer class="footer"><div class="wrap"><span>© 2026 Teman Arsitek · Prototype TA Samuel Sebastian Nurwe</span><span>Data pada prototype ini fiktif</span></div></footer>`;}
+function crumb(items){return `<div class="crumb">${items.map((it,i)=>i<items.length-1?`<a data-go="${it[1]}">${esc(it[0])}</a><span>/</span>`:`<span style="color:var(--ink);font-weight:600">${esc(it[0])}</span>`).join('')}</div>`;}
+function empty(icn,title,sub,btn=''){return `<div class="empty">${`<div class="icw">${ic(icn,26)}</div>`}<b style="color:var(--ink)">${title}</b><span class="small">${sub}</span>${btn}</div>`;}
+function fieldH(key,label,o={}){const v=S.form[key]??'';const e=S.errors[key];const req=o.req?' <span class="req">*</span>':'';
+ let ctl;if(o.type==='textarea')ctl=`<textarea class="input ${e?'err':''}" data-bind="${key}" placeholder="${o.ph||''}">${esc(v)}</textarea>`;
+ else if(o.type==='select')ctl=`<select class="input ${e?'err':''}" data-bind="${key}"><option value="">${o.ph||'Pilih'}</option>${o.opts.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select>`;
+ else ctl=`<input class="input ${e?'err':''}" data-bind="${key}" type="${o.type||'text'}" value="${esc(v)}" placeholder="${o.ph||''}">`;
+ return `<div class="field" style="${o.style||''}"><label>${label}${req}</label>${ctl}${e?`<span class="ferr">${e}</span>`:o.hint?`<span class="hint">${o.hint}</span>`:''}</div>`;}
+
+/* ============ SCREENS ============ */
+const R={};
+
+R.peta=()=>`
+<div class="map-hero"><div class="wrap"><div class="row" style="gap:10px;font-weight:700;margin-bottom:28px"><span class="logo-mark" style="background:#fff;color:var(--g)">${ic('home',20)}</span>Teman Arsitek</div>
+<h1>Prototype & Wireframe</h1><p>Fitur Tugas Akhir Samuel Sebastian Nurwe: registrasi & login berbasis peran, pengelolaan arsitek, pengelolaan portofolio, dan dashboard admin. Pilih layar di bawah atau mulai demo dari salah satu peran. Gunakan tombol <b>Wireframe</b> di bawah layar untuk melihat versi lo-fi.</p></div></div>
+<div class="wrap"><div class="map-cols">
+ ${[['Klien & Pengunjung','users',[['A1','Masuk','#/masuk','Login dengan email & kata sandi, contoh pesan gagal & akun nonaktif',null],['A2','Daftar Akun','#/daftar-akun','Pilih peran Klien/Arsitek, validasi data',null],['P1','Daftar Arsitek','#/arsitek','Kartu arsitek terverifikasi',null],['P2','Profil Arsitek','#/arsitek/1','Galeri, tentang, info singkat, portofolio, kartu ringkas yang ikut turun saat scroll','client'],['P3','Detail Portofolio','#/portofolio/1','Galeri foto, keterangan, karya lain','client']]],
+   ['Arsitek','ruler',[['R1','Profil Saya','#/saya/profil','Lengkapi profil & ajukan verifikasi','architect'],['R2','Portofolio Saya','#/saya/portofolio','Daftar karya + status tinjauan, hapus dengan konfirmasi','architect'],['R3','Tambah Portofolio','#/saya/portofolio/baru','Form + unggah foto JPG/PNG maks 5 MB','architect'],['R4','Pratinjau Halaman Publik','#/arsitek/9','Pratinjau profil sebelum terverifikasi','architect']]],
+   ['Admin','shield',[['D1','Dashboard','#/admin','Ringkasan angka + antrean verifikasi','admin'],['D2','Kelola Arsitek','#/admin/arsitek','Cari & saring status verifikasi','admin'],['D3','Tinjau Arsitek','#/admin/arsitek/10','Setujui / tolak dengan alasan + log','admin'],['D4','Moderasi Portofolio','#/admin/portofolio','Setujui / tolak portofolio','admin'],['D5','Kelola Pengguna','#/admin/pengguna','Aktifkan / nonaktifkan akun','admin']]]
+  ].map(([t,i,list])=>`<div class="card flow"><h3>${ic(i,20)} ${t}</h3>${list.map(s=>`<div class="sc" data-go="${s[2]}" ${s[4]?`data-as="${s[4]}"`:''}><i>${s[0]}</i><div><b>${s[1]}</b><span>${s[3]}</span></div></div>`).join('')}</div>`).join('')}
+</div>
+<div class="card pad" style="margin-top:24px"><h3 style="margin-bottom:14px">Legenda</h3><div class="legend">
+ <div class="stack" style="gap:6px"><b style="color:var(--ink);font-size:14px">Warna aksi</b><div class="row"><span class="btn btn-primary btn-sm">Aksi utama</span><span class="btn btn-secondary btn-sm">Sekunder</span></div><span class="small muted">Satu aksi utama (hijau) per layar.</span></div>
+ <div class="stack" style="gap:6px"><b style="color:var(--ink);font-size:14px">Status</b><div class="row" style="flex-wrap:wrap;gap:6px">${badge('verified')}${badge('pending')}${badge('rejected')}${badge('draft')}</div></div>
+ <div class="stack" style="gap:6px"><b style="color:var(--ink);font-size:14px">Slot fitur anggota lain</b>${slot('Sandro/Azra','<span class="small">Area ungu putus-putus disiapkan untuk fitur teman (pencarian, harga, konsultasi, pemesanan).</span>')}</div>
+ <div class="stack" style="gap:6px"><b style="color:var(--ink);font-size:14px">Data saling terhubung</b><span class="small muted">Coba: login sebagai arsitek → ajukan verifikasi → login sebagai admin → setujui. Arsitek itu langsung muncul di daftar publik, dan angka dashboard ikut berubah.</span></div>
+</div></div></div>${footer()}`;
+
+R.masuk=()=>`<div class="auth">${authHero('Temukan arsitek terpercaya untuk rumah impianmu','Lihat profil dan karya arsitek yang sudah diverifikasi, semuanya di satu tempat.')}
+<main class="auth-main"><div class="auth-form">
+ <div class="stack" style="gap:6px"><h1 style="font-size:28px">Masuk ke akunmu</h1><p class="muted">Masukkan email dan kata sandi yang kamu daftarkan.</p></div>
+ ${S.flash?`<div class="alert alert-amber">${ic('lock',18)}<span>${S.flash}</span></div>`:''}
+ ${S.loginErr?`<div class="alert alert-red">${ic('alert',18)}<span>${S.loginErr}</span></div>`:''}
+ ${fieldH('email','Email',{ph:'contoh: rina@email.com',type:'email'})}
+ ${fieldH('password','Kata sandi',{ph:'Minimal 8 karakter',type:'password'})}
+ <button class="btn btn-primary btn-block" data-act="login">Masuk</button>
+ <div class="row" style="justify-content:center;gap:6px"><span class="muted">Belum punya akun?</span><a class="link" data-go="#/daftar-akun">Daftar sekarang</a></div>
+ <div class="demo"><span class="small muted">${ic('info',14)} Akun demo prototype (kata sandi: <b>rahasia123</b>)</span><div class="row">
+  <button class="btn btn-secondary btn-sm" data-act="demo" data-id="rina@email.com">Klien</button><button class="btn btn-secondary btn-sm" data-act="demo" data-id="dimas@ruangdimas.id">Arsitek</button><button class="btn btn-secondary btn-sm" data-act="demo" data-id="admin@temanarsitek.id">Admin</button><button class="btn btn-secondary btn-sm" data-act="demo" data-id="nonaktif@email.com">Akun nonaktif</button><button class="btn btn-secondary btn-sm" data-act="demo" data-id="rina@email.com" data-pw="salah">Sandi salah</button></div></div>
+ <a class="small muted" data-go="#/arsitek" style="cursor:pointer">← Kembali ke daftar arsitek</a>
+</div></main></div>`;
+
+function authHero(t,s){return `<aside class="auth-hero"><div class="lg" data-go="#/peta"><span>${ic('home',22)}</span>Teman Arsitek</div><div><h1>${t}</h1><p>${s}</p></div><div class="pts">${['Arsitek diverifikasi admin','Portofolio ditinjau sebelum tampil','Gratis untuk calon klien'].map(x=>`<div><i>${ic('check',14)}</i>${x}</div>`).join('')}</div></aside>`;}
+
+R['daftar-akun']=()=>`<div class="auth">${authHero('Bergabung dengan Teman Arsitek','Calon klien bisa menemukan arsitek terverifikasi. Arsitek bisa memamerkan karyanya ke lebih banyak orang.')}
+<main class="auth-main"><div class="auth-form">
+ <div class="stack" style="gap:6px"><h1 style="font-size:28px">Buat akun baru</h1><p class="muted">Isi data di bawah. Hanya butuh satu menit.</p></div>
+ <div class="field"><label>Daftar sebagai <span class="req">*</span></label><div class="role-pick">
+  ${[['client','Klien','Saya mencari arsitek untuk proyek saya','user'],['architect','Arsitek','Saya ingin menampilkan profil & karya','ruler']].map(r=>`<div class="role ${S.regRole===r[0]?'on':''}" data-act="pickRole" data-id="${r[0]}" role="radio" aria-checked="${S.regRole===r[0]}"><div class="top">${ic(r[3],22)}<span class="radio"></span></div><b style="color:var(--ink)">${r[1]}</b><span class="small muted">${r[2]}</span></div>`).join('')}
+ </div></div>
+ ${fieldH('name','Nama lengkap',{req:1,ph:'Nama sesuai identitas'})}
+ ${fieldH('email','Email',{req:1,type:'email',ph:'nama@email.com'})}
+ ${fieldH('password','Kata sandi',{req:1,type:'password',hint:'Minimal 8 karakter.'})}
+ ${fieldH('password2','Ulangi kata sandi',{req:1,type:'password'})}
+ <button class="btn btn-primary btn-block" data-act="register">Buat Akun</button>
+ <div class="alert alert-gray small">${ic('info',16)}<span>Akun admin tidak bisa didaftarkan di sini.</span></div>
+ <div class="row" style="justify-content:center;gap:6px"><span class="muted">Sudah punya akun?</span><a class="link" data-go="#/masuk">Masuk</a></div>
+</div></main></div>`;
+
+function archCard(a){const ps=approvedOf(a.id);const c=ps[0];return `<article class="card acard" data-go="#/arsitek/${a.id}" tabindex="0">${c?ph(c.ph):`<div class="ph" style="background:var(--sll);color:var(--mu2)">${ic('image',28)}</div>`}
+ <div class="body"><div class="row">${av(a)}<div class="grow"><b style="color:var(--ink);display:block">${esc(a.name)}</b><span class="small muted">${esc(a.studio||'Arsitek independen')}</span></div></div>
+ <div>${badge('verified')}</div><span style="font-weight:500">${esc(a.spec)}</span>
+ <div class="meta"><span>${ic('pin',15)}${esc(a.city)}</span><span>${ic('brief',15)}${a.exp} tahun</span></div>
+ <div class="divider" style="margin-top:auto"></div><div class="row between small"><b style="color:var(--ink)">${ps.length} karya</b><span class="link">Lihat profil →</span></div></div></article>`;}
+
+R.arsitek=()=>{const list=D.architects.filter(a=>a.status==='verified');return `${navPublic()}<main class="wrap">${crumb([['Beranda','#/peta'],['Arsitek','']])}
+<div class="page-head"><div class="stack" style="gap:8px"><h1>Arsitek Terverifikasi</h1><p class="muted">Semua arsitek di bawah ini sudah diperiksa oleh tim Teman Arsitek. Pilih salah satu untuk melihat profil dan karyanya.</p></div><span class="chip">${ic('shield',15)} ${list.length} arsitek</span></div>
+${slot('Sandro','<div class="row" style="flex-wrap:wrap"><div class="search" style="max-width:none">'+ic('search',16)+'<input class="input" placeholder="Cari arsitek, kota, atau gaya desain…" disabled></div><span class="btn btn-secondary btn-sm">Lokasi ▾</span><span class="btn btn-secondary btn-sm">Kategori ▾</span><span class="btn btn-secondary btn-sm">Harga ▾</span><span class="btn btn-secondary btn-sm">Urutkan ▾</span></div>')}
+<div class="grid4" style="margin-top:28px">${list.length?list.map(archCard).join(''):''}</div>
+${list.length?'':empty('users','Belum ada arsitek terverifikasi','Arsitek akan tampil di sini setelah diverifikasi admin.')}
+<div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>›</span></div></main>${footer()}`;};
+
+function notFound(msg){return `${navPublic('')}<main class="wrap">${empty('alert','Halaman tidak ditemukan (404)',msg||'Halaman ini tidak tersedia atau belum dipublikasikan.','<a class="btn btn-primary" data-go="#/arsitek">Lihat daftar arsitek</a>')}</main>`;}
+
+R.profil=(id)=>{const a=arch(id);if(!a)return notFound();const own=S.role==='architect'&&S.uid===a.id;if(a.status!=='verified'&&!own)return notFound('Profil arsitek ini belum terverifikasi sehingga belum bisa dilihat publik.');
+ const ps=approvedOf(a.id);const photos=ps.flatMap(p=>Array.from({length:p.photos},(_,i)=>({ph:p.ph+i,cap:`${CAPS[i%8]} · ${p.title}`,pid:p.id})));const gi=Math.min(S.gi,Math.max(photos.length-1,0));const fi=Math.min(S.fi,Math.max(ps.length-1,0));const f=ps[fi];
+ const types=[...new Set(ps.map(p=>p.type))].join(', ')||'—';
+ return `${own?navArch(''):navPublic()}
+ ${own&&a.status!=='verified'?`<div style="background:var(--aml);color:var(--am)"><div class="wrap row" style="padding-top:12px;padding-bottom:12px;font-size:14px;font-weight:500">${ic('eye',18)} Pratinjau: profil kamu belum tampil ke publik (status: ${ST[a.status][0]}). Hanya portofolio yang disetujui yang akan tampil.</div></div>`:''}
+ <main class="wrap">${crumb([['Beranda','#/peta'],['Arsitek','#/arsitek'],[a.name,'']])}
+ <div class="prof" style="margin-top:12px"><div>
+  <div class="row" style="gap:20px;align-items:center;flex-wrap:wrap">${av(a,88)}<div class="stack" style="gap:6px"><h1>${esc(a.name)}</h1><span class="muted" style="font-weight:500">${esc(a.studio||'Arsitek independen')}</span><div class="row" style="flex-wrap:wrap;gap:10px">${a.status==='verified'?badge('verified'):badge(a.status)}<span style="font-weight:500;color:var(--ink)">${esc(a.spec||'—')}</span></div><div class="meta"><span>${ic('pin',15)}${esc(a.city)}</span><span>${ic('brief',15)}${a.exp??'—'} tahun pengalaman</span><span>${ic('cal',15)}Bergabung ${a.joined}</span></div></div></div>
+  <div class="sec" style="margin-top:28px">${photos.length?`<div class="gal-main">${ph(photos[gi].ph,'',photos[gi].cap)}<button class="gal-btn l" data-act="gal" data-id="-1" aria-label="Foto sebelumnya">${ic('left',20)}</button><button class="gal-btn r" data-act="gal" data-id="1" aria-label="Foto berikutnya">${ic('right',20)}</button><span class="gal-count">${gi+1} / ${photos.length}</span></div>
+   <div class="thumbs">${photos.map((p,i)=>`<div class="ph ph-${p.ph%8} ${i===gi?'on':''}" data-act="galTo" data-id="${i}" title="${esc(p.cap)}"></div>`).join('')}</div>`:`<div class="card">${empty('image','Belum ada foto','Arsitek ini belum memiliki portofolio yang disetujui.')}</div>`}</div>
+  <section class="sec"><h2>Tentang Arsitek</h2><div class="card pad"><p class="${S.readMore?'':'clamp'}" style="color:var(--tx)">${esc(a.bio||'Arsitek belum menulis bio.')}</p>${(a.bio||'').length>260?`<a class="link small" data-act="readMore" style="display:inline-block;margin-top:10px">${S.readMore?'Tutup':'Baca selengkapnya'}</a>`:''}</div></section>
+  <section class="sec"><h2>Info Singkat</h2><div class="card info-grid">${[['Keahlian',a.spec||'—'],['Kota domisili',a.city],['Pengalaman',(a.exp??'—')+' tahun'],['Jenis bangunan',types],['Bergabung sejak',a.joined],['Jumlah karya',ps.length+' portofolio']].map(x=>`<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div></section>
+  <section class="sec">${slot('Sandro','<h3 style="color:#5B21B6;margin-bottom:6px">Layanan & Rentang Harga</h3><span class="small">Bagian ini diisi fitur pencarian/penyaringan (Sandro): daftar layanan dan rentang harga indikatif.</span>')}</section>
+  <section class="sec" id="porto"><div class="row between" style="margin-bottom:16px"><h2>Portofolio <span class="muted" style="font-weight:500">(${ps.length} karya)</span></h2></div>
+  ${f?`<div class="card feat">${ph(f.ph)}<div class="txt"><span class="small muted">${f.year}</span><h2>${esc(f.title)}</h2><p class="clamp" style="-webkit-line-clamp:3">${esc(f.desc)}</p><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">${ic('home',14)}${esc(f.type)}</span><span class="chip">${ic('pin',14)}${esc(f.loc)}</span><span class="chip">${ic('image',14)}${f.photos} foto</span></div><div style="margin-top:auto"><a class="btn btn-secondary" data-go="#/portofolio/${f.id}">Lihat detail →</a></div></div></div>
+   <div class="pthumbs">${ps.slice(0,5).map((p,i)=>`<div class="ph ph-${p.ph%8} ${i===fi?'on':''}" data-act="featTo" data-id="${i}" title="${esc(p.title)}"></div>`).join('')}${ps.length>5?`<div class="more" data-act="featTo" data-id="5">+${ps.length-5}<br>karya lain</div>`:''}</div>`:`<div class="card">${empty('image','Belum ada portofolio','Karya akan tampil setelah disetujui admin.')}</div>`}</section>
+  <section class="sec">${slot('Sandro (opsional)','<h3 style="color:#5B21B6;margin-bottom:6px">Ulasan Klien</h3><span class="small">Rating dan ulasan klien (prioritas Could pada TA Sandro).</span>')}</section>
+ </div>
+ <aside class="aside"><div class="card pad stack" style="gap:14px"><div class="row">${av(a,52)}<div class="grow"><b style="color:var(--ink);display:block;font-size:16px">${esc(a.name)}</b>${a.status==='verified'?badge('verified'):badge(a.status)}</div></div><div class="divider"></div>
+  <div><div class="kv"><span>Kota</span><span>${esc(a.city)}</span></div><div class="kv"><span>Pengalaman</span><span>${a.exp??'—'} tahun</span></div><div class="kv"><span>Karya</span><span>${ps.length} portofolio</span></div></div>
+  <div class="divider"></div>
+  ${S.role?`<div class="row" style="gap:10px">${ic('phone',18)}<div><span class="small muted" style="display:block">Kontak</span><b style="color:var(--ink)">${esc(a.phone)}</b></div></div>`:`<div class="alert alert-gray small">${ic('lock',16)}<span><a class="link" data-go="#/masuk">Masuk</a> untuk melihat kontak arsitek.</span></div>`}
+  ${slot('Sandro & Azra','<div class="stack" style="gap:8px;margin-top:4px"><span class="btn btn-primary btn-block">Ajukan Konsultasi</span><span class="btn btn-secondary btn-block">Pesan Jasa</span></div>')}
+ </div></aside></div></main>${footer()}`;};
+
+R.portofolio=(id)=>{const p=port(id);if(!p)return notFound();const a=arch(p.aid);const own=S.role==='architect'&&S.uid===a.id;if((p.status!=='approved'||a.status!=='verified')&&!own)return notFound('Portofolio ini belum disetujui sehingga belum bisa dilihat publik.');
+ const gi=Math.min(S.gi,p.photos-1);const others=approvedOf(a.id).filter(x=>x.id!==p.id).slice(0,4);
+ return `${own?navArch(''):navPublic()}<main class="wrap">${crumb([['Beranda','#/peta'],['Arsitek','#/arsitek'],[a.name,'#/arsitek/'+a.id],[p.title,'']])}
+ <div class="stack" style="gap:10px;margin:8px 0 24px"><h1>${esc(p.title)}</h1><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">${ic('home',14)}${esc(p.type)}</span><span class="chip">${ic('cal',14)}${p.year}</span><span class="chip">${ic('pin',14)}${esc(p.loc)}</span>${own&&p.status!=='approved'?badge(p.status):''}</div></div>
+ <div class="prof"><div><div class="gal-main">${ph(p.ph+gi,'')}<button class="gal-btn l" data-act="gal" data-id="-1" aria-label="Foto sebelumnya">${ic('left',20)}</button><button class="gal-btn r" data-act="gal" data-id="1" aria-label="Foto berikutnya">${ic('right',20)}</button><span class="gal-count">${gi+1} / ${p.photos}</span></div>
+  <p class="small muted" style="margin-top:10px">${ic('image',14)} ${CAPS[gi%8]}</p>
+  <div class="thumbs">${Array.from({length:p.photos},(_,i)=>`<div class="ph ph-${(p.ph+i)%8} ${i===gi?'on':''}" data-act="galTo" data-id="${i}" title="${CAPS[i%8]}"></div>`).join('')}</div>
+  <section class="sec"><h2>Tentang karya ini</h2><div class="card pad"><p>${esc(p.desc)}</p></div></section></div>
+ <aside class="aside"><div class="card pad"><h3 style="margin-bottom:8px">Ringkasan</h3>${[['Jenis bangunan',p.type],['Tahun',p.year],['Lokasi',p.loc],['Jumlah foto',p.photos+' foto']].map(x=>`<div class="kv"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}</div>
+  <div class="card pad stack" style="gap:14px"><span class="small muted" style="font-weight:600">DIKERJAKAN OLEH</span><div class="row">${av(a,48)}<div class="grow"><b style="color:var(--ink);display:block">${esc(a.name)}</b>${badge('verified')}</div></div><a class="btn btn-secondary btn-block" data-go="#/arsitek/${a.id}">Lihat profil arsitek</a></div></aside></div>
+ ${others.length?`<section class="sec"><h2>Karya lain dari ${esc(a.name)}</h2><div class="grid4">${others.map(o=>`<article class="card acard" data-go="#/portofolio/${o.id}">${ph(o.ph)}<div class="body"><b style="color:var(--ink)">${esc(o.title)}</b><span class="small muted">${esc(o.type)} · ${o.year} · ${esc(o.loc)}</span></div></article>`).join('')}</div></section>`:''}
+ </main>${footer()}`;};
+
+/* ---- Arsitek ---- */
+function guard(role){if(!S.role){S.flash='Silakan masuk dulu untuk membuka halaman tersebut.';S.after=location.hash;location.hash='#/masuk';return 'redirect';}if(S.role!==role)return `${S.role==='architect'?navArch(''):navPublic('')}<main class="wrap">${empty('lock','Akses ditolak (403)','Akun '+roleName[S.role]+' tidak punya izin membuka halaman ini.','<a class="btn btn-primary" data-act="home">Kembali</a>')}</main>`;return null;}
+
+R['saya/profil']=()=>{const g=guard('architect');if(g)return g;const a=me();
+ if(!S.form._loaded||S.form._for!==a.id){S.form={_loaded:1,_for:a.id,name:a.name,studio:a.studio,spec:a.spec,city:a.city,exp:a.exp??'',phone:a.phone,bio:a.bio};}
+ const lg=D.logs.filter(l=>l.aid===a.id).slice(-1)[0];
+ const ban={draft:['alert-gray','info','Profil kamu masih <b>Draft</b>. Lengkapi data lalu klik <b>Ajukan Verifikasi</b> agar profil tampil ke calon klien.'],pending:['alert-amber','clock','Pengajuan verifikasi sedang <b>ditinjau admin</b>. Kamu akan melihat hasilnya di sini.'],verified:['alert-green','shield','Profil kamu sudah <b>Terverifikasi</b> dan tampil di daftar arsitek.'],rejected:['alert-red','alert',`Verifikasi <b>ditolak</b>: “${esc(lg?.reason||'-')}”. Perbaiki data lalu ajukan ulang.`]}[a.status];
+ const stepN={draft:1,rejected:1,pending:2,verified:4}[a.status];
+ return `${navArch('profil')}<main class="wrap" style="padding-top:28px"><div class="page-head" style="padding-top:0"><div class="stack" style="gap:6px"><h1>Profil Saya</h1><p class="muted">Data ini yang dilihat calon klien di halaman profilmu.</p></div>${badge(a.status)}</div>
+ <div class="alert ${ban[0]}" style="margin-bottom:24px">${ic(ban[1],18)}<span>${ban[2]}</span></div>
+ <div style="display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start" class="prof-arch">
+  <div class="stack" style="gap:24px"><div class="card pad stack" style="align-items:center;text-align:center">${av(a,112)}<button class="btn btn-secondary btn-sm" data-act="fakePhoto">${ic('upload',15)} Ganti foto</button><span class="hint">JPG atau PNG, maks 5 MB.</span></div>
+  <div class="card pad"><h3 style="margin-bottom:16px">Langkah verifikasi</h3><div class="steps">${[['Lengkapi profil','Isi semua kolom bertanda *'],['Ajukan verifikasi','Klik tombol Ajukan Verifikasi'],['Ditinjau admin','Biasanya 1–2 hari kerja'],['Tampil di katalog','Profil bisa dilihat calon klien']].map((s,i)=>`<div class="step ${i+1<stepN||a.status==='verified'?'done':i+1===stepN?'now':''}"><i>${i+1<stepN||a.status==='verified'?ic('check',13):i+1}</i><div><b>${s[0]}</b><span class="small muted">${s[1]}</span></div></div>`).join('')}</div></div></div>
+  <div class="card pad stack" style="gap:18px"><h2>Data Profil</h2>
+   <div class="grid2">${fieldH('name','Nama lengkap',{req:1})}${fieldH('studio','Nama studio / biro',{ph:'Opsional'})}${fieldH('spec','Keahlian',{req:1,ph:'mis. Rumah tinggal minimalis'})}${fieldH('city','Kota domisili',{req:1})}${fieldH('exp','Pengalaman (tahun)',{req:1,type:'number'})}${fieldH('phone','Nomor telepon',{req:1,hint:'Hanya terlihat oleh pengguna yang sudah masuk.'})}</div>
+   ${fieldH('bio','Bio singkat',{req:1,type:'textarea',ph:'Ceritakan pengalaman dan gaya desainmu…',hint:'Disarankan 2–5 kalimat.'})}
+   <div class="divider"></div>
+   <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn btn-secondary" data-act="saveProfile">Simpan perubahan</button>${a.status==='pending'?`<button class="btn" disabled>${ic('clock',16)} Menunggu tinjauan admin</button>`:a.status==='verified'?'':`<button class="btn btn-primary" data-act="submitVerif">${ic('shield',16)} ${a.status==='rejected'?'Ajukan Ulang Verifikasi':'Ajukan Verifikasi'}</button>`}</div>
+  </div></div></main>${footer()}`;};
+
+function pcard(p){return `<article class="card pcard">${ph(p.ph)}<div class="body"><div>${badge(p.status)}</div><b style="color:var(--ink);font-size:16px">${esc(p.title)}</b><span class="small muted">${esc(p.type)} · ${p.year} · ${esc(p.loc)}</span>
+ ${p.status==='rejected'?`<div class="alert alert-red small" style="padding:10px">${ic('alert',15)}<span><b>Alasan:</b> ${esc(p.reason)}</span></div>`:''}${p.status==='pending'?`<span class="small muted">${ic('clock',13)} Diajukan ${p.submitted}</span>`:''}
+ <div class="acts"><button class="btn btn-secondary btn-sm" data-go="#/saya/portofolio/${p.id}/ubah">${ic('pencil',14)} ${p.status==='rejected'?'Perbaiki':'Ubah'}</button><button class="btn btn-danger btn-sm" data-act="askDelete" data-id="${p.id}">${ic('trash',14)} Hapus</button></div></div></article>`;}
+
+R['saya/portofolio']=()=>{const g=guard('architect');if(g)return g;const a=me();const all=D.portfolios.filter(p=>p.aid===a.id);const cnt=s=>all.filter(p=>p.status===s).length;const list=S.ptab==='all'?all:all.filter(p=>p.status===S.ptab);
+ return `${navArch('portofolio')}<main class="wrap" style="padding-top:28px"><div class="page-head" style="padding-top:0"><div class="stack" style="gap:6px"><h1>Portofolio Saya</h1><p class="muted">Karya baru atau yang diubah akan ditinjau admin sebelum tampil ke calon klien.</p></div><a class="btn btn-primary" data-go="#/saya/portofolio/baru">${ic('plus',16)} Tambah Portofolio</a></div>
+ <div class="ftabs">${[['all','Semua',all.length],['pending','Menunggu',cnt('pending')],['approved','Disetujui',cnt('approved')],['rejected','Ditolak',cnt('rejected')]].map(t=>`<span class="ftab ${S.ptab===t[0]?'on':''}" data-act="ptab" data-id="${t[0]}">${t[1]}<em>${t[2]}</em></span>`).join('')}</div>
+ ${list.length?`<div class="grid4">${list.map(pcard).join('')}</div>`:`<div class="card">${empty('image',all.length?'Tidak ada portofolio di tab ini':'Belum ada portofolio','Tambahkan karya terbaikmu supaya calon klien bisa menilai kemampuanmu.','<a class="btn btn-primary" data-go="#/saya/portofolio/baru">'+ic('plus',16)+' Tambah Portofolio</a>')}</div>`}
+ </main>${footer()}`;};
+
+R.formPorto=(id)=>{const g=guard('architect');if(g)return g;const a=me();const p=id?port(id):null;if(id&&(!p||p.aid!==a.id))return `${navArch('portofolio')}<main class="wrap">${empty('lock','Akses ditolak (403)','Kamu hanya bisa mengubah portofolio milikmu sendiri.')}</main>`;
+ const key='porto-'+(id||'new');if(S.form._key!==key){S.form=p?{_key:key,title:p.title,type:p.type,year:p.year,loc:p.loc,desc:p.desc}:{_key:key};S.errors={};S.uploads=p?Array.from({length:p.photos},(_,i)=>({ph:p.ph+i,name:`foto-${i+1}.jpg`,size:'2,1 MB',cap:CAPS[i%8]})):[];}
+ return `${navArch('portofolio')}<main class="wrap" style="padding-top:8px">${crumb([['Portofolio Saya','#/saya/portofolio'],[p?'Ubah portofolio':'Tambah portofolio','']])}
+ <div class="page-head" style="padding-top:0"><div class="stack" style="gap:6px"><h1>${p?'Ubah Portofolio':'Tambah Portofolio'}</h1><p class="muted">Kolom bertanda <span style="color:var(--rd)">*</span> wajib diisi.</p></div></div>
+ ${Object.keys(S.errors).length?`<div class="alert alert-red" style="margin-bottom:20px">${ic('alert',18)}<span>Masih ada data yang perlu diperbaiki. Data yang sudah kamu isi tetap tersimpan di form.</span></div>`:''}
+ <div class="prof"><div class="card pad stack" style="gap:18px">
+  ${fieldH('title','Judul karya',{req:1,ph:'mis. Rumah Tropis Dago'})}
+  <div class="grid3">${fieldH('type','Jenis bangunan',{req:1,type:'select',ph:'Pilih jenis',opts:['Rumah tinggal','Renovasi','Villa','Interior','Komersial','Hunian sewa','Lanskap']})}${fieldH('year','Tahun',{req:1,type:'number',ph:'2025'})}${fieldH('loc','Lokasi',{req:1,ph:'Kecamatan, Kota'})}</div>
+  ${fieldH('desc','Deskripsi',{type:'textarea',ph:'Ceritakan konsep, luas, dan hal menarik dari proyek ini…'})}
+  <div class="field"><label>Foto karya <span class="req">*</span></label>
+   <div class="drop" data-act="addPhoto">${`<span style="width:48px;height:48px;border-radius:12px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center">${ic('upload',22)}</span>`}<b style="color:var(--ink)">Klik untuk memilih foto</b><span class="small muted">atau seret ke sini · JPG atau PNG, maks 5 MB per foto</span></div>
+   ${S.errors.photos?`<span class="ferr">${S.errors.photos}</span>`:''}
+   <div class="row small" style="gap:8px;margin-top:4px;flex-wrap:wrap"><span class="muted">Simulasi prototype:</span><a class="link" data-act="addBad" data-id="pdf">+ file PDF</a><a class="link" data-act="addBad" data-id="big">+ foto 7,2 MB</a></div>
+   ${S.uploads.length?`<div class="ups" style="margin-top:8px">${S.uploads.map((u,i)=>`<div class="up ${u.err?'bad':''}">${u.err?`<div class="ph">${ic('alert',26)}</div>`:ph(u.ph)}<button class="x" data-act="rmPhoto" data-id="${i}" aria-label="Hapus foto">${ic('x',14)}</button><div class="cap"><b style="color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</b>${u.err?`<span class="ferr">${u.err}</span>`:`<span class="muted">${u.size} · ${esc(u.cap)}</span>`}</div></div>`).join('')}</div>`:''}
+  </div>
+  <div class="divider"></div><div class="row" style="justify-content:flex-end"><a class="btn btn-secondary" data-go="#/saya/portofolio">Batal</a><button class="btn btn-primary" data-act="savePorto" data-id="${id||''}">Simpan Portofolio</button></div>
+ </div>
+ <aside class="aside"><div class="card pad stack"><h3>Sebelum menyimpan</h3>${['Gunakan foto yang terang dan tajam.','Foto pertama dipakai sebagai sampul.','Format JPG atau PNG, maksimal 5 MB per foto.','Setelah disimpan, status menjadi <b>Menunggu</b> sampai disetujui admin.'].map(t=>`<div class="row" style="align-items:flex-start;gap:10px;font-size:14px"><span style="color:var(--g);margin-top:2px">${ic('check',16)}</span><span>${t}</span></div>`).join('')}</div></aside></div></main>${footer()}`;};
+
+/* ---- Admin ---- */
+function shell(on,title,body,sub=''){const g=guard('admin');if(g)return g;
+ const items=[['dash','Dashboard','#/admin','dash'],['shield','Kelola Arsitek','#/admin/arsitek','arsitek'],['image','Moderasi Portofolio','#/admin/portofolio','porto'],['users','Kelola Pengguna','#/admin/pengguna','user']];
+ return `<div class="admin"><aside class="side">${logo()}<div class="sec-t">MENU ADMIN</div>${items.map(i=>`<a class="${on===i[3]?'on':''}" data-go="${i[2]}">${ic(i[0],18)}${i[1]}</a>`).join('')}<div class="sec-t">FITUR TIM LAIN</div>${[['box','Paket Jasa'],['cart','Pemesanan'],['card','Pembayaran'],['chart','Laporan']].map(i=>`<a class="soon" title="Milik anggota kelompok lain">${ic(i[0],18)}${i[1]}<em>Segera hadir</em></a>`).join('')}<a class="out" data-act="logout">${ic('logout',18)}Keluar</a></aside>
+ <div class="amain"><div class="atop"><div><h2 style="font-size:20px">${title}</h2>${sub?`<span class="small muted">${sub}</span>`:''}</div><div class="row">${av(D.admin)}<div class="hide-sm"><b style="color:var(--ink);font-size:14px;display:block">Admin Teman Arsitek</b><span class="small muted">admin@temanarsitek.id</span></div></div></div><div class="acontent">${body}</div></div></div>`;}
+
+function users(){return [{...D.admin,role:'admin'},...D.architects.map(a=>({...a,role:'architect'})),...D.clients.map(c=>({...c,role:'client'}))];}
+R.admin=()=>{const U=users();const A2=D.architects;const ac=s=>A2.filter(a=>a.status===s).length;const pc=s=>D.portfolios.filter(p=>p.status===s).length;
+ const months=MONTHS.map(m=>[m,U.filter(u=>u.joinMonth===m).length]);const mx=Math.max(...months.map(m=>m[1]));
+ const queue=[...A2.filter(a=>a.status==='pending').map(a=>({who:a,kind:'Verifikasi arsitek',date:a.submitted,go:'#/admin/arsitek/'+a.id})),...D.portfolios.filter(p=>p.status==='pending').map(p=>({who:arch(p.aid),kind:'Portofolio: '+p.title,date:p.submitted,go:'#/admin/portofolio'}))].slice(0,6);
+ const stat=(icn,num,lbl,sub,warn,go)=>`<div class="card stat ${warn?'warn':''}"><div class="row between"><span class="icw">${ic(icn,20)}</span>${go?`<a class="link small" data-go="${go}">Tinjau →</a>`:''}</div><span class="num">${num}</span><span class="lbl">${lbl}</span><span class="small muted">${sub}</span></div>`;
+ return shell('dash','Dashboard',`
+ <div class="grid4" style="gap:20px">${stat('users',U.length,'Total pengguna',`Klien ${D.clients.length} · Arsitek ${A2.length} · Admin 1`)}${stat('shield',ac('verified'),'Arsitek terverifikasi','Tampil di katalog publik')}${stat('clock',ac('pending'),'Arsitek menunggu verifikasi','Perlu ditinjau',1,'#/admin/arsitek')}${stat('image',pc('pending'),'Portofolio menunggu tinjauan',`Disetujui ${pc('approved')} · Ditolak ${pc('rejected')}`,1,'#/admin/portofolio')}</div>
+ <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px" class="dash-row">
+  <div class="card pad"><div class="row between"><h3>Pendaftaran pengguna</h3><span class="small muted">6 bulan terakhir</span></div><div class="bars">${months.map(m=>`<div class="b"><b>${m[1]}</b><i style="height:${Math.max(6,m[1]/mx*150)}px"></i><span>${m[0]}</span></div>`).join('')}</div></div>
+  <div class="card pad stack" style="gap:14px"><h3>Arsitek per status</h3>${[['verified','#15803D'],['pending','#D97706'],['rejected','#DC2626'],['draft','#94A3B8']].map(s=>`<div class="stack" style="gap:6px"><div class="row between small"><span>${ST[s[0]][0]}</span><b style="color:var(--ink)">${ac(s[0])}</b></div><div class="prog"><i style="width:${ac(s[0])/A2.length*100}%;background:${s[1]}"></i></div></div>`).join('')}<span class="small muted">${ic('info',13)} Semua angka dihitung langsung dari data (sesuai tujuan TA: angka dashboard = data di basis data).</span></div>
+ </div>
+ <div class="card" style="overflow:hidden"><div class="row between pad" style="padding-bottom:16px"><h3>Antrean verifikasi terbaru</h3><a class="link small" data-go="#/admin/arsitek">Lihat semua</a></div>
+ ${queue.length?`<table><thead><tr><th>Diajukan oleh</th><th>Jenis</th><th class="hide-sm">Tanggal</th><th>Status</th><th></th></tr></thead><tbody>${queue.map(q=>`<tr><td><div class="who">${av(q.who)}<div><b>${esc(q.who.name)}</b><small>${esc(q.who.city)}</small></div></div></td><td>${esc(q.kind)}</td><td class="hide-sm muted">${q.date}</td><td>${badge('pending')}</td><td style="text-align:right"><a class="btn btn-secondary btn-sm" data-go="${q.go}">Tinjau</a></td></tr>`).join('')}</tbody></table>`:empty('check','Antrean kosong','Semua pengajuan sudah ditinjau.')}</div>`,'Ringkasan kondisi platform hari ini');};
+
+R['admin/arsitek']=()=>{const A2=D.architects;const tabs=[['pending','Menunggu'],['verified','Terverifikasi'],['rejected','Ditolak'],['draft','Draft'],['all','Semua']];const q=S.q.toLowerCase();
+ const list=A2.filter(a=>(S.tab==='all'||a.status===S.tab)&&(!q||a.name.toLowerCase().includes(q)||a.email.toLowerCase().includes(q)));
+ return shell('arsitek','Kelola Arsitek',`<div class="row between" style="flex-wrap:wrap"><div class="search">${ic('search',16)}<input class="input" data-bind-q="1" value="${esc(S.q)}" placeholder="Cari nama atau email arsitek…"></div></div>
+ <div class="ftabs" style="margin:0">${tabs.map(t=>`<span class="ftab ${S.tab===t[0]?'on':''}" data-act="atab" data-id="${t[0]}">${t[1]}<em>${t[0]==='all'?A2.length:A2.filter(a=>a.status===t[0]).length}</em></span>`).join('')}</div>
+ <div class="card" style="overflow:hidden">${list.length?`<table><thead><tr><th>Arsitek</th><th class="hide-sm">Kota</th><th class="hide-sm">Pengalaman</th><th class="hide-sm">Diajukan</th><th>Status</th><th></th></tr></thead><tbody>${list.map(a=>`<tr><td><div class="who">${av(a)}<div><b>${esc(a.name)}</b><small>${esc(a.email)}</small></div></div></td><td class="hide-sm">${esc(a.city)}</td><td class="hide-sm">${a.exp??'—'} tahun</td><td class="hide-sm muted">${a.submitted||'—'}</td><td>${badge(a.status)}</td><td style="text-align:right"><a class="btn ${a.status==='pending'?'btn-primary':'btn-secondary'} btn-sm" data-go="#/admin/arsitek/${a.id}">${a.status==='pending'?'Tinjau':'Detail'}</a></td></tr>`).join('')}</tbody></table>`:empty('search','Tidak ada arsitek yang cocok','Coba ubah kata kunci atau pilih tab lain.')}</div>`,'Verifikasi dan pantau data arsitek');};
+
+R['admin/tinjau']=(id)=>{const a=arch(id);if(!a)return shell('arsitek','Arsitek tidak ditemukan',empty('alert','Data tidak ditemukan',''));const ps=D.portfolios.filter(p=>p.aid===a.id);const lg=D.logs.filter(l=>l.aid===a.id).reverse();
+ return shell('arsitek','Tinjau Arsitek',`${crumb([['Kelola Arsitek','#/admin/arsitek'],[a.name,'']]).replace('padding:20px 0 8px','')}
+ <div class="prof" style="grid-template-columns:minmax(0,1fr) 360px;gap:24px"><div class="stack" style="gap:24px">
+  <div class="card pad stack" style="gap:18px"><div class="row" style="gap:16px">${av(a,72)}<div class="stack" style="gap:4px"><h2>${esc(a.name)}</h2><span class="muted">${esc(a.studio||'Arsitek independen')} · ${esc(a.email)}</span><div>${badge(a.status)}</div></div></div><div class="divider"></div>
+   <div class="grid3">${[['Keahlian',a.spec||'— (belum diisi)'],['Kota domisili',a.city],['Pengalaman',(a.exp??'—')+' tahun'],['Telepon',a.phone||'—'],['Bergabung',a.joined],['Jumlah portofolio',ps.length]].map(x=>`<div><span class="small muted" style="display:block">${x[0]}</span><b style="color:var(--ink);font-size:14px">${esc(x[1])}</b></div>`).join('')}</div>
+   <div><span class="small muted" style="display:block;margin-bottom:4px">Bio</span><p>${esc(a.bio||'— (belum diisi)')}</p></div></div>
+  <div class="card pad"><h3 style="margin-bottom:14px">Portofolio (${ps.length})</h3>${ps.length?`<div class="grid3">${ps.map(p=>`<div class="stack" style="gap:6px">${ph(p.ph,'','')}<b style="color:var(--ink);font-size:14px">${esc(p.title)}</b><div class="row" style="gap:6px">${badge(p.status)}<span class="small muted">${p.year}</span></div></div>`).join('').replace(/class="ph /g,'style="aspect-ratio:4/3;border-radius:10px" class="ph ')}</div>`:empty('image','Belum ada portofolio','')}</div>
+ </div>
+ <aside class="aside" style="top:96px"><div class="card pad stack" style="gap:14px"><h3>Keputusan verifikasi</h3><div class="kv"><span>Status saat ini</span><span>${badge(a.status)}</span></div><div class="kv"><span>Diajukan</span><span>${a.submitted||'—'}</span></div>
+  ${a.status==='pending'?`<button class="btn btn-primary btn-block" data-act="approve" data-id="${a.id}">${ic('check',16)} Setujui</button><button class="btn btn-danger btn-block" data-act="askReject" data-id="${a.id}">${ic('x',16)} Tolak</button><span class="hint">Penolakan wajib disertai alasan. Setiap keputusan dicatat di log.</span>`:`<div class="alert alert-gray small">${ic('info',16)}<span>${a.status==='draft'?'Arsitek belum mengajukan verifikasi.':'Keputusan sudah diambil. Arsitek dapat mengajukan ulang jika ditolak.'}</span></div>`}</div>
+ <div class="card pad"><h3 style="margin-bottom:6px">Riwayat keputusan</h3>${lg.length?lg.map(l=>`<div class="log"><span class="dot" style="background:${l.decision==='approved'?'#15803D':'#DC2626'}"></span><div><b style="color:var(--ink)">${l.decision==='approved'?'Disetujui':'Ditolak'}</b> oleh ${esc(l.admin)}<div class="muted">${l.at}</div>${l.reason?`<div style="margin-top:4px">“${esc(l.reason)}”</div>`:''}</div></div>`).join(''):'<p class="small muted">Belum ada keputusan.</p>'}</div></aside></div>`,'Periksa data sebelum memutuskan');};
+
+R['admin/portofolio']=()=>{const tabs=[['pending','Menunggu'],['approved','Disetujui'],['rejected','Ditolak']];const list=D.portfolios.filter(p=>p.status===S.mtab);
+ return shell('porto','Moderasi Portofolio',`<div class="ftabs" style="margin:0">${tabs.map(t=>`<span class="ftab ${S.mtab===t[0]?'on':''}" data-act="mtab" data-id="${t[0]}">${t[1]}<em>${D.portfolios.filter(p=>p.status===t[0]).length}</em></span>`).join('')}</div>
+ ${list.length?`<div class="grid3" style="gap:20px">${list.map(p=>{const a=arch(p.aid);return `<article class="card mcard">${ph(p.ph)}<div class="body"><div class="row between">${badge(p.status)}<span class="small muted">${p.submitted}</span></div><b style="color:var(--ink);font-size:16px">${esc(p.title)}</b><span class="small muted">${esc(p.type)} · ${p.year} · ${esc(p.loc)} · ${p.photos} foto</span><div class="row" style="gap:8px">${av(a,28)}<span class="small"><b style="color:var(--ink)">${esc(a.name)}</b> ${a.status==='verified'?'':'· '+ST[a.status][0]}</span></div>${p.reason?`<div class="alert alert-red small" style="padding:10px"><span><b>Alasan:</b> ${esc(p.reason)}</span></div>`:''}
+  <div class="acts"><button class="btn btn-secondary btn-sm" data-act="viewPorto" data-id="${p.id}">${ic('eye',14)} Lihat</button>${p.status==='pending'?`<button class="btn btn-danger btn-sm" data-act="askRejectP" data-id="${p.id}">Tolak</button><button class="btn btn-primary btn-sm" data-act="approveP" data-id="${p.id}">Setujui</button>`:''}</div></div></article>`;}).join('')}</div>`:`<div class="card">${empty('check','Tidak ada portofolio di sini','Semua portofolio pada status ini sudah ditangani.')}</div>`}`,'Hanya portofolio yang disetujui yang tampil ke publik');};
+
+R['admin/pengguna']=()=>{const U=users();const q=S.q.toLowerCase();const list=U.filter(u=>(S.utab==='all'||u.role===S.utab)&&(!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)));
+ return shell('user','Kelola Pengguna',`<div class="row between" style="flex-wrap:wrap"><div class="search">${ic('search',16)}<input class="input" data-bind-q="1" value="${esc(S.q)}" placeholder="Cari nama atau email…"></div></div>
+ <div class="ftabs" style="margin:0">${[['all','Semua'],['client','Klien'],['architect','Arsitek'],['admin','Admin']].map(t=>`<span class="ftab ${S.utab===t[0]?'on':''}" data-act="utab" data-id="${t[0]}">${t[1]}<em>${t[0]==='all'?U.length:U.filter(u=>u.role===t[0]).length}</em></span>`).join('')}</div>
+ <div class="card" style="overflow:hidden">${list.length?`<table><thead><tr><th>Pengguna</th><th>Peran</th><th class="hide-sm">Bergabung</th><th>Status</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><div class="who">${av(u)}<div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div></div></td><td><span class="chip">${roleName[u.role]}</span></td><td class="hide-sm muted">${u.joinMonth} 2026</td><td>${badge(u.active?'active':'inactive')}</td><td style="text-align:right">${u.role==='admin'?'<span class="small muted">Akun kamu</span>':`<button class="btn ${u.active?'btn-danger':'btn-secondary'} btn-sm" data-act="askToggle" data-id="${u.id}">${u.active?'Nonaktifkan':'Aktifkan'}</button>`}</td></tr>`).join('')}</tbody></table>`:empty('search','Tidak ada pengguna yang cocok','')}</div>`,'Akun nonaktif tidak bisa masuk ke sistem');};
+
+/* ============ ROUTER ============ */
+function parse(){const h=(location.hash||'#/peta').slice(2);const s=h.split('/');
+ if(h===''||h==='peta')return ['peta'];
+ if(s[0]==='arsitek'&&s[1])return ['profil',s[1]];
+ if(s[0]==='portofolio'&&s[1])return ['portofolio',s[1]];
+ if(s[0]==='saya'&&s[1]==='portofolio'&&s[2]==='baru')return ['formPorto'];
+ if(s[0]==='saya'&&s[1]==='portofolio'&&s[3]==='ubah')return ['formPorto',s[2]];
+ if(s[0]==='admin'&&s[1]==='arsitek'&&s[2])return ['admin/tinjau',s[2]];
+ return [h];}
+function render(keepScroll){const [k,arg]=parse();const fn=R[k]||R.peta;const html=fn(arg);if(html==='redirect')return;document.getElementById('app').innerHTML=html;document.body.classList.toggle('wire',S.mode==='wire');renderBar();if(!keepScroll)window.scrollTo(0,0);}
+function go(h){if(location.hash===h)render();else location.hash=h;}
+window.addEventListener('hashchange',()=>{const r=location.hash;if(S.lastRoute!==r){S.gi=0;S.fi=0;S.readMore=false;S.errors={};S.form={};S.loginErr='';if(!/masuk/.test(r))S.flash='';S.lastRoute=r;closeModal();}render();});
+function renderBar(){const u=me();document.getElementById('pbar').innerHTML=`<button data-go="#/peta">${ic('map',15)} Peta layar</button><span class="sep"></span><button class="${S.mode==='hifi'?'on':''}" data-act="mode" data-id="hifi">Hi-fi</button><button class="${S.mode==='wire'?'on':''}" data-act="mode" data-id="wire">${ic('layers',15)} Wireframe</button><span class="sep"></span><span class="who">${u?roleName[S.role]+': '+esc(u.name):'Belum masuk (tamu)'}</span>`;}
+
+/* ============ ACTIONS ============ */
+function loginAs(role,uid){S.role=role;S.uid=uid;}
+function setAs(role){if(role==='client')loginAs('client',100);if(role==='architect')loginAs('architect',9);if(role==='admin')loginAs('admin',999);}
+const ACT={
+ closeModal:(el,e)=>{if(!el.dataset.self||e.target===el)closeModal();},
+ mode:el=>{S.mode=el.dataset.id;try{localStorage.setItem('ta-mode',S.mode)}catch(e){}document.body.classList.toggle('wire',S.mode==='wire');renderBar();},
+ home:()=>go(S.role==='admin'?'#/admin':S.role==='architect'?'#/saya/profil':'#/arsitek'),
+ logout:()=>{S.role=null;S.uid=null;S.form={};toast('Kamu sudah keluar.');go('#/masuk');},
+ demo:el=>{S.form={email:el.dataset.id,password:el.dataset.pw||'rahasia123'};S.loginErr='';render(true);},
+ login:()=>{const {email='',password=''}=S.form;S.errors={};S.flash='';
+  if(!email.trim())S.errors.email='Email wajib diisi.';else if(!/^\S+@\S+\.\S+$/.test(email))S.errors.email='Format email tidak valid.';
+  if(!password)S.errors.password='Kata sandi wajib diisi.';
+  if(Object.keys(S.errors).length){S.loginErr='';return render(true);}
+  const u=users().find(x=>x.email.toLowerCase()===email.toLowerCase().trim());
+  if(!u||password.length<8||password==='salah'){S.loginErr='Email atau kata sandi tidak valid.';return render(true);}
+  if(!u.active){S.loginErr='Akun kamu dinonaktifkan. Hubungi admin Teman Arsitek.';return render(true);}
+  S.loginErr='';S.form={};loginAs(u.role,u.id);toast('Selamat datang, '+u.name.split(' ')[0]+'!');
+  let after=S.after;S.after=null;if(after&&((/^#\/admin/.test(after)&&u.role!=='admin')||(/^#\/saya/.test(after)&&u.role!=='architect')||after==='#/masuk'))after=null;go(after?after:u.role==='admin'?'#/admin':u.role==='architect'?'#/saya/profil':'#/arsitek');},
+ pickRole:el=>{S.regRole=el.dataset.id;render(true);},
+ register:()=>{const f=S.form;S.errors={};
+  if(!(f.name||'').trim())S.errors.name='Nama wajib diisi.';
+  if(!(f.email||'').trim())S.errors.email='Email wajib diisi.';else if(!/^\S+@\S+\.\S+$/.test(f.email))S.errors.email='Format email tidak valid.';else if(users().some(u=>u.email.toLowerCase()===f.email.toLowerCase()))S.errors.email='Email sudah terdaftar. Silakan masuk.';
+  if((f.password||'').length<8)S.errors.password='Kata sandi minimal 8 karakter.';
+  if(f.password2!==f.password)S.errors.password2='Konfirmasi kata sandi tidak sama.';
+  if(Object.keys(S.errors).length)return render(true);
+  const ini=f.name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  if(S.regRole==='architect'){const id=Math.max(...D.architects.map(a=>a.id))+1;D.architects.push({id,name:f.name.trim(),ini,studio:'',spec:'',city:'',exp:null,status:'draft',joined:'Nov 2026',phone:'',email:f.email,ph:id%8,av:id%5+1,bio:'',submitted:null,active:true,joinMonth:'Nov'});loginAs('architect',id);S.form={};toast('Akun arsitek berhasil dibuat. Lengkapi profilmu.');go('#/saya/profil');}
+  else{const id=100+D.clients.length+1;D.clients.push({id,name:f.name.trim(),email:f.email,ini,active:true,joinMonth:'Nov',av:2});loginAs('client',id);S.form={};toast('Akun berhasil dibuat. Selamat datang!');go('#/arsitek');}},
+ gal:el=>{const [k,arg]=parse();let n;if(k==='profil'){n=approvedOf(+arg).reduce((s,p)=>s+p.photos,0);}else{n=port(arg).photos;}S.gi=(S.gi+ +el.dataset.id+n)%n;render(true);},
+ galTo:el=>{S.gi=+el.dataset.id;render(true);},
+ featTo:el=>{S.fi=+el.dataset.id;render(true);document.getElementById('porto')?.scrollIntoView({behavior:'smooth',block:'start'});},
+ readMore:()=>{S.readMore=!S.readMore;render(true);},
+ fakePhoto:()=>toast('Simulasi: foto profil diperbarui.'),
+ saveProfile:()=>{const a=me();const f=S.form;Object.assign(a,{name:f.name,studio:f.studio,spec:f.spec,city:f.city,exp:f.exp===''?null:+f.exp,phone:f.phone,bio:f.bio});a.ini=a.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();S.errors={};toast('Perubahan profil disimpan.');render(true);},
+ submitVerif:()=>{const f=S.form;S.errors={};for(const [k,m] of [['name','Nama'],['spec','Keahlian'],['city','Kota domisili'],['exp','Pengalaman'],['phone','Nomor telepon'],['bio','Bio']])if(!String(f[k]??'').trim())S.errors[k]=m+' wajib diisi sebelum mengajukan verifikasi.';
+  if(Object.keys(S.errors).length){toast('Lengkapi kolom yang ditandai dulu.');return render(true);}ACT.saveProfile();const a=me();a.status='pending';a.submitted='25 Nov 2026';toast('Pengajuan verifikasi terkirim ke admin.');render(true);},
+ ptab:el=>{S.ptab=el.dataset.id;render(true);},
+ askDelete:el=>{const p=port(el.dataset.id);modal(`<div class="row" style="gap:12px"><span class="avatar" style="width:44px;height:44px;background:var(--rdl);color:var(--rd)">${ic('trash',20)}</span><h2>Hapus portofolio?</h2></div><p>“<b>${esc(p.title)}</b>” beserta <b>${p.photos} foto</b> di dalamnya akan dihapus permanen dan tidak bisa dikembalikan.</p><div class="row" style="justify-content:flex-end"><button class="btn btn-secondary" data-act="closeModal">Batal</button><button class="btn btn-danger-solid" data-act="doDelete" data-id="${p.id}">Ya, hapus</button></div>`);},
+ doDelete:el=>{D.portfolios=D.portfolios.filter(p=>p.id!==+el.dataset.id);closeModal();toast('Portofolio dan fotonya sudah dihapus.');render(true);},
+ addPhoto:()=>{const n=S.uploads.filter(u=>!u.err).length;S.uploads.push({ph:(n*3+1)%8,name:`foto-${n+1}.jpg`,size:(1.2+n*.4).toFixed(1).replace('.',',')+' MB',cap:CAPS[n%8]});delete S.errors.photos;render(true);},
+ addBad:el=>{S.uploads.push(el.dataset.id==='pdf'?{name:'denah-rumah.pdf',err:'Format harus JPG atau PNG.'}:{name:'fasad-hd.jpg',err:'Ukuran 7,2 MB melebihi batas 5 MB.'});render(true);},
+ rmPhoto:el=>{S.uploads.splice(+el.dataset.id,1);render(true);},
+ savePorto:el=>{const f=S.form;S.errors={};if(!(f.title||'').trim())S.errors.title='Judul wajib diisi.';if(!f.type)S.errors.type='Pilih jenis bangunan.';if(!f.year)S.errors.year='Tahun wajib diisi.';else if(+f.year<1950||+f.year>2026)S.errors.year='Tahun tidak valid.';if(!(f.loc||'').trim())S.errors.loc='Lokasi wajib diisi.';
+  const good=S.uploads.filter(u=>!u.err);if(S.uploads.some(u=>u.err))S.errors.photos='Hapus file yang tidak sesuai (lihat kotak merah) sebelum menyimpan.';else if(!good.length)S.errors.photos='Unggah minimal 1 foto.';
+  if(Object.keys(S.errors).length){render(true);window.scrollTo({top:0,behavior:'smooth'});return;}
+  const id=el.dataset.id;const data={title:f.title.trim(),type:f.type,year:+f.year,loc:f.loc.trim(),desc:(f.desc||'').trim()||'Belum ada deskripsi.',photos:good.length,status:'pending',submitted:'25 Nov 2026',reason:''};
+  if(id)Object.assign(port(id),data);else D.portfolios.push({id:Math.max(...D.portfolios.map(p=>p.id))+1,aid:S.uid,ph:good[0].ph,...data});
+  S.form={};S.uploads=[];S.ptab='all';toast(id?'Perubahan disimpan. Menunggu tinjauan admin.':'Portofolio disimpan dengan status Menunggu Tinjauan.');go('#/saya/portofolio');},
+ atab:el=>{S.tab=el.dataset.id;render(true);},
+ utab:el=>{S.utab=el.dataset.id;render(true);},
+ mtab:el=>{S.mtab=el.dataset.id;render(true);},
+ approve:el=>{const a=arch(el.dataset.id);a.status='verified';D.logs.push({aid:a.id,admin:'Admin Teman Arsitek',decision:'approved',reason:'',at:'25 Nov 2026, '+new Date().toTimeString().slice(0,5).replace(':','.')});toast(a.name+' sekarang Terverifikasi dan tampil di katalog.');render(true);},
+ askReject:el=>{const a=arch(el.dataset.id);S.rej='';modal(`<h2>Tolak verifikasi ${esc(a.name)}?</h2><p class="muted">Alasan akan dikirim ke arsitek supaya ia bisa memperbaiki data lalu mengajukan ulang.</p><div class="field"><label>Alasan penolakan <span class="req">*</span></label><textarea class="input" id="rej" placeholder="mis. Foto profil belum ada dan pengalaman belum dijelaskan."></textarea><span class="ferr hide" id="rejErr">Alasan penolakan wajib diisi.</span></div><div class="row" style="justify-content:flex-end"><button class="btn btn-secondary" data-act="closeModal">Batal</button><button class="btn btn-danger-solid" data-act="doReject" data-id="${a.id}">Tolak Verifikasi</button></div>`);},
+ doReject:el=>{const r=document.getElementById('rej').value.trim();if(!r){document.getElementById('rejErr').classList.remove('hide');document.getElementById('rej').classList.add('err');return;}const a=arch(el.dataset.id);a.status='rejected';D.logs.push({aid:a.id,admin:'Admin Teman Arsitek',decision:'rejected',reason:r,at:'25 Nov 2026, '+new Date().toTimeString().slice(0,5).replace(':','.')});closeModal();toast('Verifikasi ditolak. Keputusan dicatat di log.');render(true);},
+ approveP:el=>{const p=port(el.dataset.id);p.status='approved';p.reason='';toast('“'+p.title+'” disetujui.');render(true);},
+ askRejectP:el=>{const p=port(el.dataset.id);modal(`<h2>Tolak portofolio “${esc(p.title)}”?</h2><div class="field"><label>Alasan <span class="req">*</span></label><textarea class="input" id="rej" placeholder="mis. Foto buram, mohon unggah ulang."></textarea><span class="ferr hide" id="rejErr">Alasan wajib diisi.</span></div><div class="row" style="justify-content:flex-end"><button class="btn btn-secondary" data-act="closeModal">Batal</button><button class="btn btn-danger-solid" data-act="doRejectP" data-id="${p.id}">Tolak Portofolio</button></div>`);},
+ doRejectP:el=>{const r=document.getElementById('rej').value.trim();if(!r){document.getElementById('rejErr').classList.remove('hide');return;}const p=port(el.dataset.id);p.status='rejected';p.reason=r;closeModal();toast('Portofolio ditolak.');render(true);},
+ viewPorto:el=>{const p=port(el.dataset.id);const a=arch(p.aid);modal(`<div class="row between"><h2>${esc(p.title)}</h2><button class="btn btn-ghost btn-sm" data-act="closeModal" aria-label="Tutup">${ic('x',18)}</button></div><div style="border-radius:12px;overflow:hidden;aspect-ratio:16/9">${ph(p.ph).replace('class="ph','style="height:100%" class="ph')}</div><div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip">${esc(p.type)}</span><span class="chip">${p.year}</span><span class="chip">${esc(p.loc)}</span><span class="chip">${p.photos} foto</span></div><p>${esc(p.desc)}</p><span class="small muted">Oleh ${esc(a.name)} · diajukan ${p.submitted}</span>`);},
+ askToggle:el=>{const u=users().find(x=>x.id===+el.dataset.id);modal(`<h2>${u.active?'Nonaktifkan':'Aktifkan'} akun ${esc(u.name)}?</h2><p class="muted">${u.active?'Pengguna ini tidak akan bisa masuk sampai akunnya diaktifkan kembali.':'Pengguna ini akan bisa masuk kembali.'}</p><div class="row" style="justify-content:flex-end"><button class="btn btn-secondary" data-act="closeModal">Batal</button><button class="btn ${u.active?'btn-danger-solid':'btn-primary'}" data-act="doToggle" data-id="${u.id}">${u.active?'Nonaktifkan':'Aktifkan'}</button></div>`);},
+ doToggle:el=>{const id=+el.dataset.id;const o=D.architects.find(a=>a.id===id)||D.clients.find(c=>c.id===id);o.active=!o.active;closeModal();toast('Akun '+o.name+(o.active?' diaktifkan.':' dinonaktifkan.'));render(true);}
+};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');const a=e.target.closest('[data-act]');
+ const isBackdrop=a&&a.dataset.act==='closeModal'&&a.dataset.self;
+ if(a&&!isBackdrop&&(!g||g.contains(a))){e.preventDefault();ACT[a.dataset.act]?.(a,e);return;}
+ if(isBackdrop&&e.target===a){closeModal();return;}
+ if(g){e.preventDefault();if(isBackdrop)closeModal();if(g.dataset.as)setAs(g.dataset.as);go(g.dataset.go);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.classList?.contains('acard'))e.target.click();});
+document.addEventListener('input',e=>{const k=e.target.dataset.bind;if(k){S.form[k]=e.target.value;if(S.errors[k]){delete S.errors[k];e.target.classList.remove('err');const n=e.target.parentElement.querySelector('.ferr');if(n)n.remove();}}if(e.target.dataset.bindQ){S.q=e.target.value;const pos=e.target.selectionStart;render(true);const i=document.querySelector('[data-bind-q]');i.focus();i.setSelectionRange(pos,pos);}});
+document.addEventListener('change',e=>{const k=e.target.dataset.bind;if(k&&e.target.tagName==='SELECT')S.form[k]=e.target.value;});
+if(new URLSearchParams(location.search).has('capture'))document.body.classList.add('capture');
+const asParam=new URLSearchParams(location.search).get('as');if(asParam)setAs(asParam);
+const modeParam=new URLSearchParams(location.search).get('mode');if(modeParam)S.mode=modeParam;
+S.lastRoute=location.hash;render();
+</script>
+</body>
+</html>
