@@ -38,11 +38,11 @@ API desain milik arsitek (header `Authorization: Bearer <token>`, middleware `au
 
 | Method | URI | Isi |
 |---|---|---|
-| GET | `/api/v1/catalog/designs` | Desain milik sendiri, filter `?status=draft\|published\|hidden` |
-| POST | `/api/v1/catalog/designs` | Tambah (multipart), 201 "Desain disimpan." |
-| GET | `/api/v1/catalog/designs/{design}` | Detail + foto |
-| PUT | `/api/v1/catalog/designs/{design}` | Ubah; multipart dikirim sebagai POST + `_method=PUT` |
-| DELETE | `/api/v1/catalog/designs/{design}` | Hapus beserta berkas foto, "Desain dihapus." |
+| GET | `/api/v1/catalog/me/designs` | Desain milik sendiri, filter `?status=draft\|published\|hidden` |
+| POST | `/api/v1/catalog/me/designs` | Tambah (multipart), 201 "Desain disimpan." |
+| GET | `/api/v1/catalog/me/designs/{design}` | Detail + foto |
+| PUT | `/api/v1/catalog/me/designs/{design}` | Ubah; multipart dikirim sebagai POST + `_method=PUT` |
+| DELETE | `/api/v1/catalog/me/designs/{design}` | Hapus beserta berkas foto, "Desain dihapus." |
 
 API paket layanan milik arsitek (`auth.token` + `role:architect`; 401/403/422; tanpa paginasi; `ServicePackageResource`: `id`, `type`, `type_label`, `name`, `description`, `price_min`, `price_max`, `price_label`, `is_active`):
 

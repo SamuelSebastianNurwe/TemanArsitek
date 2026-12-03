@@ -19,7 +19,7 @@ class DesignApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const URL = '/api/v1/catalog/designs';
+    private const URL = '/api/v1/catalog/me/designs';
 
     protected function setUp(): void
     {

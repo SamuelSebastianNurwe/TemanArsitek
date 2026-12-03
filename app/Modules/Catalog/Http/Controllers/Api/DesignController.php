@@ -74,7 +74,7 @@ class DesignController extends Controller
 
     private function respond(string $message, Design $design, int $status = 200): JsonResponse
     {
-        $design->load(['category', 'images']);
+        $design->load(['category', 'images', 'coverImage']);
 
         return response()->json(['message' => $message, 'data' => new DesignResource($design)], $status);
     }

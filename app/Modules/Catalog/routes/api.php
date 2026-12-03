@@ -11,12 +11,12 @@ Route::prefix('v1/catalog')->group(function () {
     Route::get('categories', [ReferenceDataController::class, 'categories']);
 
     Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {
-        Route::get('designs', [DesignController::class, 'index']);
-        Route::post('designs', [DesignController::class, 'store']);
-        Route::get('designs/{design}', [DesignController::class, 'show'])->whereNumber('design');
+        Route::get('me/designs', [DesignController::class, 'index']);
+        Route::post('me/designs', [DesignController::class, 'store']);
+        Route::get('me/designs/{design}', [DesignController::class, 'show'])->whereNumber('design');
         // Multipart: kirim POST + _method=PUT (PHP tidak mem-parse multipart pada PUT).
-        Route::put('designs/{design}', [DesignController::class, 'update'])->whereNumber('design');
-        Route::delete('designs/{design}', [DesignController::class, 'destroy'])->whereNumber('design');
+        Route::put('me/designs/{design}', [DesignController::class, 'update'])->whereNumber('design');
+        Route::delete('me/designs/{design}', [DesignController::class, 'destroy'])->whereNumber('design');
 
         Route::get('me/packages', [ServicePackageController::class, 'index']);
         Route::post('me/packages', [ServicePackageController::class, 'store']);
