@@ -124,6 +124,18 @@ API admin (`auth.token` + `role:admin`): GET/POST `/api/v1/catalog/admin/categor
 
 Perubahan `Shared` (perlu ditinjau ketiga pemilik): `admin-sidebar.blade.php` (`$teamMenu` kini 4-tuple dengan pola aktif; menu Moderasi Desain, Kategori, Lokasi ditambah; "Paket Jasa" dihapus) dan ikon `tag`, `map-pin` di `icon.blade.php`.
 
+## Admin: moderasi desain (FR-14, P-01)
+
+Desain tidak perlu disetujui sebelum tampil; admin dapat menyembunyikan desain terbit (takedown) dengan alasan dan memulihkannya. Logika di `DesignModerationService` (`hide`, `restore`, `paginateForAdmin`, `countByStatus`; transisi dalam transaksi dengan `lockForUpdate`). Menyembunyikan mengisi `hidden_reason`, `hidden_at`, `hidden_by`; memulihkan mengembalikan ke `published`, mengosongkan `hidden_*`, `published_at` tetap. Arsitek tidak bisa membatalkan sendiri (status desain `hidden` diabaikan pada form ubah) dan melihat alasan di Desain Saya.
+
+| Nama | Method & URI | Isi |
+|---|---|---|
+| `catalog.admin.designs.index` | GET `/admin/desain` | Daftar, tab Terbit (default)/Disembunyikan/Draf/Semua + jumlah, cari judul atau nama arsitek |
+| `catalog.admin.designs.show` | GET `/admin/desain/{design}` | Galeri, detail, arsitek, aksi Sembunyikan (modal alasan) atau Pulihkan |
+| `catalog.admin.designs.hide` / `.restore` | POST `/admin/desain/{design}/sembunyikan`, `/pulihkan` | Aksi moderasi |
+
+API admin: GET `/api/v1/catalog/admin/designs` (`?status=published|hidden|draft|all`, `?search=`), GET `.../designs/{design}`, POST `.../designs/{design}/hide` (`reason`), POST `.../designs/{design}/restore`. Resource `AdminDesignResource` menambah `architect`, `hidden_at`, `hidden_by`.
+
 ## Event
 
 Tidak ada yang ditetapkan.
@@ -135,7 +147,7 @@ Tidak ada yang ditetapkan.
 | FR-07 Detail desain + galeri + rentang harga | Selesai (web + API) | `tests/Feature/Catalog/PublicDesignWebTest.php`, `PublicDesignApiTest.php` |
 | FR-08 (layanan & harga di profil arsitek) | Selesai (slot profil + kartu, API paket) | `tests/Feature/Catalog/ProfileSlotsTest.php`, `PublicDesignApiTest.php` |
 | FR-12 (desain, layanan, harga oleh arsitek) | Selesai (desain dan layanan & harga, web + API) | `tests/Feature/Catalog/DesignWebTest.php`, `DesignApiTest.php`, `ServicePackageServiceTest.php`, `ServicePackageWebTest.php`, `ServicePackageApiTest.php` |
-| FR-14 (kategori, lokasi) | Selesai (web + API admin; moderasi desain di task berikutnya) | `tests/Feature/Catalog/AdminCategoryTest.php`, `AdminLocationTest.php`, `tests/Feature/Shared/PanelLayoutTest.php` |
+| FR-14 (kategori, lokasi, moderasi desain) | Selesai (kategori, lokasi, dan moderasi desain; web + API admin) | `tests/Feature/Catalog/AdminCategoryTest.php`, `AdminLocationTest.php`, `DesignModerationTest.php`, `tests/Feature/Shared/PanelLayoutTest.php` |
 
 ## Keputusan terkait
 

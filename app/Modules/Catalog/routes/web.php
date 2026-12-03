@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Web\Admin\CategoryController;
+use App\Modules\Catalog\Http\Controllers\Web\Admin\DesignModerationController;
 use App\Modules\Catalog\Http\Controllers\Web\Admin\LocationController;
 use App\Modules\Catalog\Http\Controllers\Web\DesignController;
 use App\Modules\Catalog\Http\Controllers\Web\PublicDesignController;
@@ -70,4 +71,9 @@ Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin')->na
     Route::get('/lokasi/{location}/ubah', [LocationController::class, 'edit'])->whereNumber('location')->name('locations.edit');
     Route::put('/lokasi/{location}', [LocationController::class, 'update'])->whereNumber('location')->name('locations.update');
     Route::delete('/lokasi/{location}', [LocationController::class, 'destroy'])->whereNumber('location')->name('locations.destroy');
+
+    Route::get('/desain', [DesignModerationController::class, 'index'])->name('designs.index');
+    Route::get('/desain/{design}', [DesignModerationController::class, 'show'])->whereNumber('design')->name('designs.show');
+    Route::post('/desain/{design}/sembunyikan', [DesignModerationController::class, 'hide'])->whereNumber('design')->name('designs.hide');
+    Route::post('/desain/{design}/pulihkan', [DesignModerationController::class, 'restore'])->whereNumber('design')->name('designs.restore');
 });

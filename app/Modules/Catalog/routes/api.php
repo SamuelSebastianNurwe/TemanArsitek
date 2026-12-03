@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Http\Controllers\Api\Admin\CategoryController;
+use App\Modules\Catalog\Http\Controllers\Api\Admin\DesignModerationController;
 use App\Modules\Catalog\Http\Controllers\Api\Admin\LocationController;
 use App\Modules\Catalog\Http\Controllers\Api\DesignController;
 use App\Modules\Catalog\Http\Controllers\Api\PublicCatalogController;
@@ -40,5 +41,10 @@ Route::prefix('v1/catalog')->group(function () {
         Route::post('locations', [LocationController::class, 'store']);
         Route::put('locations/{location}', [LocationController::class, 'update'])->whereNumber('location');
         Route::delete('locations/{location}', [LocationController::class, 'destroy'])->whereNumber('location');
+
+        Route::get('designs', [DesignModerationController::class, 'index']);
+        Route::get('designs/{design}', [DesignModerationController::class, 'show'])->whereNumber('design');
+        Route::post('designs/{design}/hide', [DesignModerationController::class, 'hide'])->whereNumber('design');
+        Route::post('designs/{design}/restore', [DesignModerationController::class, 'restore'])->whereNumber('design');
     });
 });
