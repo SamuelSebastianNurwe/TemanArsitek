@@ -11,9 +11,10 @@ Arsitek memperbarui progres proyek (judul, deskripsi, persen, lampiran foto) sel
 | Metode | URL | Nama | Akses |
 |---|---|---|---|
 | POST | `/pesanan/{booking}/progres` | `project-progress.store` | arsitek pemilik pesanan |
+| POST | `/pesanan/{booking}/ajukan-selesai` | `project-progress.complete` | arsitek pemilik pesanan |
 | GET | `/progres/lampiran/{progress}/{index}` | `project-progress.attachments.show` | klien/arsitek pesanan dan admin |
 
-API (`/api/v1/project-progress`, token, tanpa nama rute): `POST bookings/{booking}/updates` (201, arsitek pemilik), `GET bookings/{booking}/updates` (peserta/admin, `meta.latest_percent`), `GET updates/{progress}/attachments/{index}`.
+API (`/api/v1/project-progress`, token, tanpa nama rute): `POST bookings/{booking}/completion` (200, arsitek pemilik), `POST bookings/{booking}/updates` (201, arsitek pemilik), `GET bookings/{booking}/updates` (peserta/admin, `meta.latest_percent`), `GET updates/{progress}/attachments/{index}`.
 
 ## Tabel milik modul
 
@@ -25,6 +26,10 @@ API (`/api/v1/project-progress`, token, tanpa nama rute): `POST bookings/{bookin
 - Lampiran disimpan di disk privat `local` (`project-progress/`) dan hanya dilayani lewat rute berotorisasi (inline, nosniff, `private, no-store`). Berkas hanya dihapus bila transaksi penyimpanannya gagal.
 - Otorisasi: `ProjectProgressPolicy::post` (arsitek pemilik) dan `viewAttachment` (peserta pesanan atau admin).
 
+## Pengajuan selesai (P-04)
+
+`Services\ProjectCompletionService::request` menolak bila persen terakhir < 100 (galat `percent`: "Unggah pembaruan progres 100% sebelum mengajukan selesai."), lalu memanggil `BookingLifecycleService::requestCompletion` milik Booking (`awaiting_settlement`, atau `awaiting_confirmation` bila pelunasan sudah dibayar sebelum revisi). Tombol "Ajukan Selesai" tampil di bagian Progres Proyek untuk arsitek pemilik saat `in_progress` dan 100%. Test: `tests/Feature/ProjectProgress/CompletionTest.php`.
+
 ## Event
 
 Tidak ada.
@@ -33,7 +38,7 @@ Tidak ada.
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-07 Arsitek memperbarui progres, klien memantau | Selesai (pembaruan & pemantauan) | `tests/Feature/ProjectProgress/ProgressTest.php`, `ProgressApiTest.php`, `ProgressSchemaTest.php` |
+| FR-07 Arsitek memperbarui progres, klien memantau | Selesai (pembaruan, pemantauan, pengajuan selesai) | `tests/Feature/ProjectProgress/ProgressTest.php`, `ProgressApiTest.php`, `ProgressSchemaTest.php`, `CompletionTest.php` |
 
 ## Keputusan terkait
 

@@ -42,6 +42,18 @@
     </form>
   @endif
 
+  @if ($canComplete)
+    <form method="POST" action="{{ route('project-progress.complete', $booking->id) }}" data-confirm="Ajukan pekerjaan selesai? Klien akan diminta membayar pelunasan dan mengonfirmasi." class="progress-form">
+      @csrf
+      <input type="hidden" name="action" value="complete">
+      @if (old('action') === 'complete')
+        @error('percent')<p class="form-error" role="alert">{{ $message }}</p>@enderror
+      @endif
+      <p class="text-muted text-small">Progres sudah 100%. Ajukan selesai agar klien dapat melunasi dan mengonfirmasi.</p>
+      <button type="submit" class="btn btn-primary">Ajukan Selesai</button>
+    </form>
+  @endif
+
   @if ($timeline->isEmpty())
     @unless ($notStarted)
       <p class="text-muted" style="margin-top: 14px">Belum ada pembaruan progres.</p>

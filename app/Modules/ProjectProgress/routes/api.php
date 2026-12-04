@@ -14,5 +14,7 @@ Route::prefix('v1/project-progress')->middleware('auth.token')->group(function (
     Route::middleware('role:'.UserRole::Architect->value)->group(function () {
         Route::post('bookings/{booking}/updates', [ProgressController::class, 'store'])
             ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/completion', [ProgressController::class, 'complete'])
+            ->where('booking', '[0-9]{1,18}');
     });
 });
