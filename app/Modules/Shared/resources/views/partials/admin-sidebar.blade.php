@@ -15,8 +15,9 @@
       ['Lokasi', 'catalog.admin.locations.index', 'map-pin', 'catalog.admin.locations*'],
       ['Konsultasi', 'consultation.admin.index', 'chat', 'consultation.admin*'],
       ['Moderasi Ulasan', 'engagement.admin.reviews.index', 'star', 'engagement.admin.reviews*'],
-      ['Pemesanan', 'admin.orders', 'cart', 'admin.orders*'],
-      ['Pembayaran', 'admin.payments', 'card', 'admin.payments*'],
+      ['Pemesanan', 'booking.admin.index', 'cart', 'booking.admin*'],
+      ['Pembayaran', 'payment.admin.payments.index', 'card', 'payment.admin.payments*'],
+      ['Penyaluran Dana', 'payment.admin.payouts.index', 'wallet', 'payment.admin.payouts*'],
       ['Laporan', 'admin.reports', 'chart', 'admin.reports*'],
   ];
 @endphp
