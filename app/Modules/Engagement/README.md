@@ -52,6 +52,16 @@ API publik: GET `/api/v1/engagement/architects/{architectProfile}/reviews` -> `R
 
 API (`auth.token` + `role:client`): PUT `/api/v1/engagement/reviews/architects/{architectProfile}` dengan `rating` (1-5) dan `comment` (10-1000 karakter) -> 201 (baru) / 200 (diubah) `ReviewResource`; 403 bila belum layak; 404 bila arsitek tidak publik; 422 validasi. `reviewer_name` selalu disingkat ("Budi Santoso Wijaya" -> "Budi W."), `hidden_reason` hanya terlihat oleh penulis dan admin.
 
+### Moderasi ulasan oleh admin (FR-14, P-14)
+
+| Nama | Method & URI | Middleware | Keterangan |
+|---|---|---|---|
+| `engagement.admin.reviews.index` | GET `/admin/ulasan` | `auth`, `role:admin` | Tab Tampil (bawaan)/Disembunyikan/Semua + jumlah, cari komentar/nama klien/nama arsitek, filter `rating` 1-5; filter tidak valid dialihkan ke daftar tanpa query. Menu sidebar admin "Moderasi Ulasan" (Shared) |
+| `engagement.admin.reviews.hide` | POST `/admin/ulasan/{id}/sembunyikan` | `auth`, `role:admin` | `reason` wajib (maks `engagement.review_max_length`); modal per baris terbuka ulang bila galat (`review_id`) |
+| `engagement.admin.reviews.restore` | POST `/admin/ulasan/{id}/pulihkan` | `auth`, `role:admin` | Mengosongkan `hidden_*` |
+
+API (`auth.token` + `role:admin`): GET `/api/v1/engagement/admin/reviews` (`status` published/hidden/all, `search`, `rating`; `AdminReviewResource` = `ReviewResource` + `client` + `hidden_at`), POST `.../{id}/hide` (`reason`) -> "Ulasan disembunyikan.", POST `.../{id}/restore` -> "Ulasan dipulihkan.". `ReviewModerationService` memakai transaksi + `lockForUpdate` dan membaca ulang status; transisi yang tidak sah memberi galat validasi `status` (422). Ulasan tersembunyi keluar dari profil publik dan semua agregat rating; penulis melihat alasannya di form ulasan dan tetap bisa mengubah isinya tanpa mengembalikan status.
+
 ### Kontrak kelayakan `ReviewEligibilityCheck`
 
 - Klien boleh menulis bila: berperan klien, arsitek publik, dan (sudah punya ulasan **atau** salah satu check bertag mengizinkan). Mengubah ulasan yang sudah ada tidak mengubah status moderasinya.
@@ -72,7 +82,7 @@ Tidak ada yang ditetapkan.
 |---|---|---|
 | FR-09 Favorit | Selesai | `tests/Feature/Engagement/FavoriteTest.php`, `FavoriteApiTest.php`, `tests/Unit/Engagement/EngagementEnumsTest.php` |
 | FR-11 Ulasan & peringkat | Selesai (tulis/ubah, rata-rata, daftar publik; moderasi = FR-14 di bawah) | `tests/Feature/Engagement/ReviewTest.php`, `ReviewApiTest.php`, `ReviewEligibilityTest.php`, `RatingDisplayTest.php`, `PublicReviewApiTest.php`, `tests/Unit/Engagement/ReviewerNameTest.php` |
-| FR-14 (moderasi ulasan) | Belum | - |
+| FR-14 (moderasi ulasan) | Selesai (admin menyembunyikan/memulihkan ulasan, P-14) | `tests/Feature/Engagement/ReviewModerationTest.php` |
 
 ## Keputusan terkait
 

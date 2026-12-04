@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Engagement\Http\Controllers\Web\Admin\ReviewModerationController;
 use App\Modules\Engagement\Http\Controllers\Web\FavoriteController;
 use App\Modules\Engagement\Http\Controllers\Web\PublicReviewController;
 use App\Modules\Engagement\Http\Controllers\Web\ReviewController;
@@ -18,6 +19,14 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->prefix('favorit')-
         ->where('architectProfile', '[0-9]{1,18}')->name('architects.store');
     Route::delete('/arsitek/{architectProfile}', [FavoriteController::class, 'destroyArchitect'])
         ->where('architectProfile', '[0-9]{1,18}')->name('architects.destroy');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/ulasan')->name('engagement.admin.reviews.')->group(function () {
+    Route::get('/', [ReviewModerationController::class, 'index'])->name('index');
+    Route::post('/{id}/sembunyikan', [ReviewModerationController::class, 'hide'])
+        ->where('id', '[0-9]{1,18}')->name('hide');
+    Route::post('/{id}/pulihkan', [ReviewModerationController::class, 'restore'])
+        ->where('id', '[0-9]{1,18}')->name('restore');
 });
 
 Route::get('/arsitek/{architectProfile}/ulasan', [PublicReviewController::class, 'index'])
