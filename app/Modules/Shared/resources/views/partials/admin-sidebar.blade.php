@@ -15,7 +15,7 @@
       ['Lokasi', 'catalog.admin.locations.index', 'map-pin', 'catalog.admin.locations*'],
       ['Konsultasi', 'consultation.admin.index', 'chat', 'consultation.admin*'],
       ['Moderasi Ulasan', 'engagement.admin.reviews.index', 'star', 'engagement.admin.reviews*'],
-      ['Pemesanan','admin.orders', 'cart', 'admin.orders*'],
+      ['Pemesanan', 'admin.orders', 'cart', 'admin.orders*'],
       ['Pembayaran', 'admin.payments', 'card', 'admin.payments*'],
       ['Laporan', 'admin.reports', 'chart', 'admin.reports*'],
   ];
