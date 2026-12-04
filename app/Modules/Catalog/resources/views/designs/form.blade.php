@@ -131,7 +131,7 @@
           @if ($isHidden)
             <x-alert type="error">
               <x-icon name="alert" />
-              <span>Desain ini disembunyikan admin: {{ $design->hidden_reason }}. Perubahan tetap disimpan, tetapi desain tidak tampil sampai dipulihkan admin.</span>
+              <span>Desain ini disembunyikan admin: {{ rtrim($design->hidden_reason, '.') }}. Perubahan tetap disimpan, tetapi desain tidak tampil sampai dipulihkan admin.</span>
             </x-alert>
           @else
             <fieldset class="fieldset-reset">
