@@ -56,7 +56,6 @@ class ConsultationEnumsTest extends TestCase
         $this->assertSame('Klien', MessageSenderRole::Client->label());
         $this->assertSame('Arsitek', MessageSenderRole::Architect->label());
         $this->assertSame('Sistem Teman Arsitek', MessageSenderRole::System->label());
-        $this->assertSame('info', MessageSenderRole::System->badgeVariant());
     }
 
     public function test_quick_topic_labels(): void

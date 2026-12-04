@@ -51,6 +51,20 @@ class QuickQuestionWebTest extends TestCase
         $this->actingAs($client)->get(self::URL.'?arsitek=99999999999999999999')->assertNotFound();
     }
 
+    public function test_zero_quick_limit_does_not_crash_form_or_store(): void
+    {
+        config(['teman_arsitek.consultation.quick_limit' => 0]);
+        $client = User::factory()->client()->create();
+
+        $this->actingAs($client)->get(self::URL)
+            ->assertOk()
+            ->assertSee('Kuota belum tersedia.');
+
+        $this->actingAs($client)->from(self::URL)->post(self::URL, ['topic' => 'cost', 'question' => self::QUESTION])
+            ->assertSessionHasErrors('question');
+        $this->assertSame(0, Consultation::query()->quick()->forClient($client)->count());
+    }
+
     public function test_store_redirects_with_flash(): void
     {
         $client = User::factory()->client()->create();

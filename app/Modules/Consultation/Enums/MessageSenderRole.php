@@ -16,13 +16,4 @@ enum MessageSenderRole: string
             self::System => 'Sistem Teman Arsitek',
         };
     }
-
-    public function badgeVariant(): string
-    {
-        return match ($this) {
-            self::Client => 'neutral',
-            self::Architect => 'success',
-            self::System => 'info',
-        };
-    }
 }

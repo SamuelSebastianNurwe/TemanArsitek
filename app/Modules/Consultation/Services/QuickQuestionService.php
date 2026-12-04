@@ -108,10 +108,11 @@ class QuickQuestionService
             return;
         }
 
-        $renews = $quota->renewsAt->locale('id')->translatedFormat('d F Y H:i');
+        $renews = $quota->renewsAt?->locale('id')->translatedFormat('d F Y H:i');
+        $recovery = $renews === null ? 'Kuota belum tersedia.' : "Kuota pulih pada {$renews}.";
 
         throw ValidationException::withMessages([
-            'question' => "Kuota Tanya Singkat Anda habis. Kuota pulih pada {$renews}. Untuk jawaban langsung, ajukan konsultasi berbayar.",
+            'question' => "Kuota Tanya Singkat Anda habis. {$recovery} Untuk jawaban langsung, ajukan konsultasi berbayar.",
         ]);
     }
 

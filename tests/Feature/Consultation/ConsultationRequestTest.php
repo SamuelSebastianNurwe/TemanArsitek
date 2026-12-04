@@ -201,10 +201,14 @@ class ConsultationRequestTest extends TestCase
 
         foreach ([$active, $cancelled] as $consultation) {
             $status = $consultation->status;
-            $this->actingAs($client)->post('/konsultasi/'.$consultation->id.'/batalkan')
+            $this->actingAs($client)->from('/konsultasi')->post('/konsultasi/'.$consultation->id.'/batalkan')
                 ->assertSessionHasErrors(['status' => 'Konsultasi ini tidak bisa dibatalkan lagi.']);
             $this->assertSame($status, $consultation->fresh()->status);
         }
+
+        $this->actingAs($client)->from('/konsultasi')->followingRedirects()
+            ->post('/konsultasi/'.$active->id.'/batalkan')
+            ->assertSee('Konsultasi ini tidak bisa dibatalkan lagi.');
 
         $this->assertSame(0, ConsultationMessage::query()->count());
     }

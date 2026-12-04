@@ -14,6 +14,7 @@ use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Events\ConsultationCompleted;
 use App\Modules\Consultation\Events\ConsultationRequested;
 use App\Modules\Consultation\Models\Consultation;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -113,8 +114,9 @@ class ConsultationService
      */
     public function complete(Consultation $consultation, User $client): Consultation
     {
-        $completed = DB::transaction(function () use ($consultation) {
+        $completed = DB::transaction(function () use ($consultation, $client) {
             $locked = Consultation::query()->lockForUpdate()->findOrFail($consultation->id);
+            $this->ensureOwnedBy($locked, $client);
 
             if ($locked->status !== ConsultationStatus::Active) {
                 throw ValidationException::withMessages(['status' => 'Hanya konsultasi yang sedang berlangsung yang bisa diselesaikan.']);
@@ -136,8 +138,9 @@ class ConsultationService
      */
     public function cancel(Consultation $consultation, User $client): Consultation
     {
-        return DB::transaction(function () use ($consultation) {
+        return DB::transaction(function () use ($consultation, $client) {
             $locked = Consultation::query()->lockForUpdate()->findOrFail($consultation->id);
+            $this->ensureOwnedBy($locked, $client);
 
             if (! $locked->canBeCancelled()) {
                 throw ValidationException::withMessages(['status' => 'Konsultasi ini tidak bisa dibatalkan lagi.']);
@@ -148,6 +151,13 @@ class ConsultationService
 
             return $locked;
         });
+    }
+
+    private function ensureOwnedBy(Consultation $consultation, User $client): void
+    {
+        if ($consultation->client_id !== $client->id) {
+            throw new AuthorizationException;
+        }
     }
 
     /**

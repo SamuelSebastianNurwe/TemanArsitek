@@ -132,6 +132,26 @@ class ChatServiceTest extends TestCase
         $this->assertSame(0, $consultation->fresh()->architect_last_read_message_id);
     }
 
+    public function test_complete_and_cancel_reject_non_owner_client(): void
+    {
+        $other = User::factory()->client()->create();
+        $service = app(ConsultationService::class);
+        $active = Consultation::factory()->active()->create();
+        $requested = Consultation::factory()->create();
+
+        foreach ([fn () => $service->complete($active, $other), fn () => $service->cancel($requested, $other)] as $call) {
+            try {
+                $call();
+                $this->fail('Klien lain seharusnya ditolak.');
+            } catch (AuthorizationException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+
+        $this->assertSame(ConsultationStatus::Active, $active->fresh()->status);
+        $this->assertSame(ConsultationStatus::Requested, $requested->fresh()->status);
+    }
+
     public function test_complete_dispatches_event_once(): void
     {
         Event::fake([ConsultationCompleted::class]);

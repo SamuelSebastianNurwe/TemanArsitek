@@ -2,7 +2,6 @@
 
 namespace App\Modules\Consultation\Database\Factories;
 
-use App\Modules\Auth\Models\User;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\Consultation;
 use App\Modules\Consultation\Models\ConsultationMessage;
@@ -46,10 +45,5 @@ class ConsultationMessageFactory extends Factory
             'sender_role' => MessageSenderRole::System,
             'sender_id' => null,
         ]);
-    }
-
-    public function fromUser(User $user): static
-    {
-        return $this->state(fn () => ['sender_id' => $user->id]);
     }
 }

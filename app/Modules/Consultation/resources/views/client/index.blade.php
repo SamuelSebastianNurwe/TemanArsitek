@@ -24,6 +24,10 @@
       <a href="{{ route('consultation.quick.create') }}" class="btn btn-secondary">Tanya Singkat</a>
     </div>
 
+    @error('status')
+      <x-alert type="danger"><span>{{ $message }}</span></x-alert>
+    @enderror
+
     <x-filter-tabs param="status" :current="$current" :tabs="$tabs" label="Saring status konsultasi" />
 
     @if ($items->isEmpty() && $items->total() > 0)

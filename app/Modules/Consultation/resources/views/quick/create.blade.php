@@ -42,7 +42,7 @@
     @if ($exhausted)
       <x-alert type="warning">
         <x-icon name="alert" />
-        <span>Kuota Tanya Singkat Anda habis. Kuota pulih pada {{ $quota->renewsAt->locale('id')->translatedFormat('d F Y H:i') }}. Untuk jawaban langsung, ajukan konsultasi berbayar.</span>
+        <span>Kuota Tanya Singkat Anda habis. {{ $quota->renewsAt ? 'Kuota pulih pada '.$quota->renewsAt->locale('id')->translatedFormat('d F Y H:i').'.' : 'Kuota belum tersedia.' }} Untuk jawaban langsung, ajukan konsultasi berbayar.</span>
       </x-alert>
     @endif
 
