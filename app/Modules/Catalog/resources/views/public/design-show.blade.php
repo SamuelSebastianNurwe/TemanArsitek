@@ -80,6 +80,7 @@
           <p class="text-muted" style="margin-top: 10px">{{ $place }}</p>
         @endif
         <a href="{{ route('architect.public.show', $architect->id) }}" class="btn btn-secondary btn-block" style="margin-top: 14px">Lihat profil arsitek</a>
+        @includeWhen(Route::has('booking.client.create'), 'booking::partials.design-order-button', ['design' => $design])
         <div style="margin-top: 14px">
           @include('engagement::partials.favorite-button', ['target' => $design])
         </div>
