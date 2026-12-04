@@ -20,6 +20,7 @@
   $counterpart = $isClient ? ($architectUser?->name ?? 'Sistem Teman Arsitek') : $consultation->client->name;
   $lastId = $messages->last()?->id ?? 0;
   $reviewRouteExists = Route::has('engagement.reviews.edit');
+  $payRouteExists = Route::has('payment.consultations.create');
 @endphp
 
 @section('content')
@@ -90,6 +91,11 @@
           @csrf
           <button type="submit" class="btn btn-secondary btn-sm">Selesaikan konsultasi</button>
         </form>
+      @endif
+      @if ($isClient && ($paymentBill ?? null) && $payRouteExists)
+        <a href="{{ route('payment.consultations.create', $consultation->id) }}" class="btn btn-primary btn-sm">
+          {{ $status === ConsultationStatus::AwaitingPayment ? 'Bayar DP' : 'Bayar pelunasan' }}
+        </a>
       @endif
       @if ($isClient && $status === ConsultationStatus::Completed && $reviewRouteExists)
         <a href="{{ route('engagement.reviews.edit', $consultation->architect_id) }}" class="btn btn-primary btn-sm">Beri ulasan</a>
