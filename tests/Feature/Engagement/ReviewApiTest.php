@@ -53,7 +53,7 @@ class ReviewApiTest extends TestCase
 
         $this->asUser($client)->putJson($this->url($architect->id), ['rating' => 5, 'comment' => 'Ulasan tanpa konsultasi.'])
             ->assertForbidden()
-            ->assertJsonPath('message', 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar dengan arsitek ini.');
+            ->assertJsonPath('message', 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar atau pesanan dengan arsitek ini.');
         $this->asUser(User::factory()->admin()->create())->putJson($this->url($architect->id), [])->assertForbidden();
     }
 

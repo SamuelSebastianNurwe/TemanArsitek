@@ -89,7 +89,7 @@ class ReviewTest extends TestCase
     {
         $client = User::factory()->client()->create();
         $architect = ArchitectProfile::factory()->verified()->create();
-        $message = 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar dengan arsitek ini.';
+        $message = 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar atau pesanan dengan arsitek ini.';
 
         $this->actingAs($client)->get($this->url($architect, '/tulis'))->assertForbidden()->assertSee($message);
         $this->actingAs($client)->put($this->url($architect), ['rating' => 5, 'comment' => self::COMMENT])

@@ -21,7 +21,7 @@ class ReviewEligibility
 
     public function denyMessage(): string
     {
-        return 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar dengan arsitek ini.';
+        return 'Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar atau pesanan dengan arsitek ini.';
     }
 
     private function hasReview(User $user, ArchitectProfile $architect): bool

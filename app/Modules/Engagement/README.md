@@ -68,7 +68,8 @@ API (`auth.token` + `role:admin`): GET `/api/v1/engagement/admin/reviews` (`stat
 
 - Klien boleh menulis bila: berperan klien, arsitek publik, dan (sudah punya ulasan **atau** salah satu check bertag mengizinkan). Mengubah ulasan yang sudah ada tidak mengubah status moderasinya.
 - Implementasi bawaan: `Consultation\Support\CompletedConsultationReviewCheck` (konsultasi berbayar `completed` klien-arsitek), didaftarkan di `ConsultationServiceProvider::register()`.
-- Modul lain (mis. `Booking` milik Azra) cukup mengimplementasikan `App\Modules\Engagement\Contracts\ReviewEligibilityCheck` dan mendaftarkannya di `register()` providernya sendiri tanpa mengubah `Engagement`:
+- Implementasi kedua: `Booking\Support\CompletedBookingReviewCheck` (pesanan `completed` klien-arsitek, P-18), didaftarkan di `BookingServiceProvider::register()`. Kelayakan ulasan jadi: konsultasi berbayar selesai **atau** pesanan selesai. Pesan penolakan (`ReviewEligibility::denyMessage()`): "Ulasan hanya bisa diberikan setelah Anda menyelesaikan konsultasi berbayar atau pesanan dengan arsitek ini." Test: `tests/Feature/Booking/BookingReviewEligibilityTest.php`.
+- Modul lain cukup mengimplementasikan `App\Modules\Engagement\Contracts\ReviewEligibilityCheck` dan mendaftarkannya di `register()` providernya sendiri tanpa mengubah `Engagement`:
 
 ```php
 $this->app->tag([PesananSelesaiReviewCheck::class], ReviewEligibilityCheck::TAG);
