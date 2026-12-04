@@ -7,6 +7,7 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Consultation\Models\Consultation;
 use App\Modules\Engagement\Enums\ReviewStatus;
 use App\Modules\Engagement\Models\Review;
+use App\Modules\Engagement\Services\ReviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,6 +27,18 @@ class ReviewTest extends TestCase
         $id = $target instanceof Consultation ? $target->architect_id : $target->id;
 
         return "/arsitek/{$id}/ulasan{$suffix}";
+    }
+
+    public function test_service_save_twice_keeps_single_row(): void
+    {
+        $consultation = $this->eligible();
+        $service = app(ReviewService::class);
+
+        $service->save($consultation->client, $consultation->architectProfile, 4, self::COMMENT);
+        $service->save($consultation->client, $consultation->architectProfile, 5, self::COMMENT);
+
+        $this->assertSame(1, Review::query()->count());
+        $this->assertSame(5, Review::query()->firstOrFail()->rating);
     }
 
     public function test_completed_chat_shows_review_link_to_architect_profile_id(): void
@@ -110,7 +123,7 @@ class ReviewTest extends TestCase
 
         $this->actingAs($consultation->client)->get($this->url($consultation, '/tulis'))
             ->assertOk()
-            ->assertSee('Ulasan Anda disembunyikan admin: Kata kasar.. Perubahan tetap disimpan, tetapi ulasan tidak tampil.');
+            ->assertSee('Ulasan Anda disembunyikan admin: Kata kasar. Perubahan tetap disimpan, tetapi ulasan tidak tampil.');
 
         $this->actingAs($consultation->client)->put($this->url($consultation), ['rating' => 2, 'comment' => 'Sudah saya perbaiki kalimatnya.'])
             ->assertRedirect();

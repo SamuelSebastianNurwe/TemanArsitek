@@ -25,7 +25,7 @@
     @if ($isHidden)
       <x-alert type="warning">
         <x-icon name="info" />
-        <span>Ulasan Anda disembunyikan admin: {{ $review->hidden_reason }}. Perubahan tetap disimpan, tetapi ulasan tidak tampil.</span>
+        <span>Ulasan Anda disembunyikan admin: {{ rtrim($review->hidden_reason, '.') }}. Perubahan tetap disimpan, tetapi ulasan tidak tampil.</span>
       </x-alert>
     @endif
 

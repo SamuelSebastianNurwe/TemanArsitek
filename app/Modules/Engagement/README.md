@@ -28,6 +28,8 @@ API (`auth.token` + `role:client`), prefiks `/api/v1/engagement`:
 - Profil arsitek: view slot `engagement::slots.profile-favorite` didaftarkan ke slot `profil-aksi` (`PublicProfileSlots`) dan tampil setelah tombol konsultasi; di pratinjau tombol nonaktif.
 - Detail desain (milik `Catalog`): `@include('engagement::partials.favorite-button', ['target' => $design])` pada kartu "Dirancang oleh" (P-12, satu pemilik).
 - Tombol tidak dipasang pada kartu daftar agar tidak menimbulkan N+1.
+- Catatan (ditunda): tautan "Masuk untuk menyimpan" bagi tamu mengarah ke `/login` polos sehingga tujuan semula hilang setelah masuk; memperbaikinya butuh perubahan di modul `Auth`.
+- Catatan: GET `/api/v1/engagement/admin/reviews` tanpa parameter `status` mengembalikan semua status (bukan hanya `published`); kirim `status=published` atau `status=hidden` untuk menyaring.
 
 ## Tabel milik modul
 

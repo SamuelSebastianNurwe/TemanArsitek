@@ -11,6 +11,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class ReviewService
@@ -91,6 +92,15 @@ class ReviewService
             throw new AuthorizationException($this->eligibility->denyMessage());
         }
 
+        try {
+            return $this->upsert($client, $architect, $rating, $comment);
+        } catch (UniqueConstraintViolationException) {
+            return $this->upsert($client, $architect, $rating, $comment);
+        }
+    }
+
+    private function upsert(User $client, ArchitectProfile $architect, int $rating, string $comment): Review
+    {
         return DB::transaction(function () use ($client, $architect, $rating, $comment) {
             $review = Review::query()
                 ->where('client_id', $client->id)
