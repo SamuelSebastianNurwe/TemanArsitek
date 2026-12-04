@@ -7,11 +7,13 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Booking\Database\Factories\BookingFactory;
 use App\Modules\Booking\Enums\BookingStatus;
 use App\Modules\Booking\Enums\DisputeOutcome;
+use App\Modules\Booking\Policies\BookingPolicy;
 use App\Modules\Booking\Support\BookingCode;
 use App\Modules\Catalog\Models\Design;
 use App\Modules\Catalog\Models\ServicePackage;
 use App\Modules\Catalog\Support\Rupiah;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +24,7 @@ use LogicException;
  * Semua kolom diisi service lewat forceFill (tidak ada mass assignment).
  */
 #[UseFactory(BookingFactory::class)]
+#[UsePolicy(BookingPolicy::class)]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */

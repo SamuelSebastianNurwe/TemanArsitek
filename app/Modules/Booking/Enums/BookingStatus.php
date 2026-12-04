@@ -83,6 +83,11 @@ enum BookingStatus: string
         return in_array($this, [self::InProgress, self::AwaitingSettlement, self::AwaitingConfirmation], true);
     }
 
+    public function needsClientAction(): bool
+    {
+        return in_array($this, [self::Offered, self::AwaitingDownPayment, self::AwaitingConfirmation, self::AwaitingSettlement], true);
+    }
+
     /**
      * @return list<self>
      */

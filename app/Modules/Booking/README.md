@@ -4,11 +4,25 @@
 - **Namespace:** `App\Modules\Booking` · **View:** `booking::` · **Provider:** `BookingServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Azra_Pemesanan-Pembayaran.pdf`
 
-Iterasi 6, Task 1: skema `bookings`, mesin status, model, kode pesanan, dan factory sudah ada. Rute, service, policy, dan tampilan menyusul di task berikutnya. FK ke arsitek memakai `architect_profiles.id`, ke klien `users.id`.
+Iterasi 6: skema `bookings`, mesin status, model, kode pesanan, dan factory (Task 1); pengajuan pesanan klien, halaman Pesanan Saya, dan detail pesanan dasar (Task 2). Aksi arsitek, DP, progres, dan sengketa menyusul. FK ke arsitek memakai `architect_profiles.id`, ke klien `users.id`.
 
 ## Rute
 
-Belum ada. Prefiks API yang akan dipakai: `/api/v1/booking/...`.
+| Nama | Method dan URI | Peran |
+|---|---|---|
+| `booking.client.index` | GET `/pesanan` (`?filter=open\|closed\|all`) | klien |
+| `booking.client.create` / `booking.client.store` | GET/POST `/pesan/{architectProfile}` (GET `?paket=&desain=`) | klien |
+| `booking.show` | GET `/pesanan/{booking}` | klien, arsitek, admin (peserta atau admin) |
+
+API (`/api/v1/booking`, token): GET `bookings` (klien, filter `open|closed|all`, 422 bila tidak dikenal), POST `bookings` (klien, 201; arsitek diambil dari `service_id`), GET `bookings/{booking}` (peserta atau admin).
+
+## Slot profil dan tombol desain
+
+`BookingServiceProvider::boot()` mendaftarkan view `booking::slots.profile-order` pada slot `PROFIL_AKSI` (profil publik arsitek) dan meminta `activeServices` dimuat. Tombol "Pesan Jasa Arsitek" tampil untuk klien dan tamu bila ada paket proyek aktif; pada pratinjau arsitek tombol `disabled`. Detail desain Catalog menyertakan `booking::partials.design-order-button` ("Pesan desain ini", `?desain=`).
+
+## Aturan pengajuan
+
+Arsitek harus `isPubliclyVisible()`; paket milik arsitek, bertipe proyek, aktif; desain (opsional) milik arsitek dan publik. Satu klien hanya boleh punya satu pesanan `pending`/`offered` per arsitek (dikunci lewat `lockForUpdate` baris klien). Nama paket, label harga, dan judul desain disalin. Event `BookingCreated`.
 
 ## Tabel milik modul
 
@@ -63,14 +77,14 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 ## Event
 
-`BookingCreated`, `BookingAccepted`, `BookingRejected`, `BookingCompleted` (belum dibuat).
+`BookingCreated` (ada), `BookingAccepted`, `BookingRejected`, `BookingCompleted` (belum dibuat).
 
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-01 Klien mengirim pesanan | Belum (skema siap) | `tests/Feature/Booking/BookingSchemaTest.php` |
-| FR-02 Status pesanan | Belum (mesin status siap) | `tests/Unit/Booking/BookingStatusTest.php` |
+| FR-01 Klien mengirim pesanan | Selesai | `tests/Feature/Booking/BookingRequestTest.php`, `BookingApiTest.php`, `OrderButtonTest.php` |
+| FR-02 Status pesanan | Selesai (klien memantau status; aksi arsitek di task berikutnya) | `tests/Feature/Booking/BookingRequestTest.php`, `tests/Unit/Booking/BookingStatusTest.php` |
 | FR-03 Arsitek menerima pesanan | Belum | - |
 | FR-04 Arsitek menolak pesanan + alasan | Belum | - |
 | FR-10 Ringkasan status pesanan, DP, progres, pelunasan | Belum | - |
