@@ -94,4 +94,31 @@ return [
         'profile_reviews_limit' => 3,
         'favorites_per_page' => 12,
     ],
+
+    'booking' => [
+        'code_prefix' => 'PSN-',
+        'code_length' => 6,
+        'site_location_max_length' => 150,
+        'requirements_min_length' => 20,
+        'requirements_max_length' => 2000,
+        'reason_max_length' => 1000,
+        'offer_scope_min_length' => 20,
+        'offer_scope_max_length' => 2000,
+        'offer_max_duration_days' => 730,
+        'per_page' => 10,
+    ],
+
+    'payment' => [
+        'down_payment_percent' => 50,
+        'proof_dir' => 'payment-proofs',
+        'reference_max_length' => 100,
+        'per_page' => 10,
+    ],
+
+    'project_progress' => [
+        'attachment_dir' => 'project-progress',
+        'max_attachments' => 5,
+        'note_min_length' => 10,
+        'note_max_length' => 2000,
+    ],
 ];

@@ -36,7 +36,13 @@
             "App\\Modules\\Consultation\\Database\\Factories\\": "app/Modules/Consultation/database/factories/",
             "App\\Modules\\Consultation\\Database\\Seeders\\": "app/Modules/Consultation/database/seeders/",
             "App\\Modules\\Engagement\\Database\\Factories\\": "app/Modules/Engagement/database/factories/",
-            "App\\Modules\\Engagement\\Database\\Seeders\\": "app/Modules/Engagement/database/seeders/"
+            "App\\Modules\\Engagement\\Database\\Seeders\\": "app/Modules/Engagement/database/seeders/",
+            "App\\Modules\\Booking\\Database\\Factories\\": "app/Modules/Booking/database/factories/",
+            "App\\Modules\\Booking\\Database\\Seeders\\": "app/Modules/Booking/database/seeders/",
+            "App\\Modules\\Payment\\Database\\Factories\\": "app/Modules/Payment/database/factories/",
+            "App\\Modules\\Payment\\Database\\Seeders\\": "app/Modules/Payment/database/seeders/",
+            "App\\Modules\\ProjectProgress\\Database\\Factories\\": "app/Modules/ProjectProgress/database/factories/",
+            "App\\Modules\\ProjectProgress\\Database\\Seeders\\": "app/Modules/ProjectProgress/database/seeders/"
         }
     },
     "autoload-dev": {
