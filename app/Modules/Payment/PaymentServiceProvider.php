@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payment;
 
+use App\Modules\AdminDashboard\Contracts\DashboardExtension;
 use App\Modules\Booking\Events\BookingCancelled;
 use App\Modules\Booking\Events\BookingCompleted;
 use App\Modules\Payment\Contracts\PaymentLedger;
@@ -10,6 +11,7 @@ use App\Modules\Payment\Http\Composers\ConsultationBillComposer;
 use App\Modules\Payment\Listeners\CancelUnreleasedPayouts;
 use App\Modules\Payment\Listeners\MakeHeldPayoutsReady;
 use App\Modules\Payment\Services\PaymentQueryService;
+use App\Modules\Payment\Support\PaymentDashboardExtension;
 use App\Modules\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
@@ -19,6 +21,7 @@ class PaymentServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(PaymentLedger::class, PaymentQueryService::class);
+        $this->app->tag([PaymentDashboardExtension::class], DashboardExtension::TAG);
     }
 
     public function boot(): void
