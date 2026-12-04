@@ -83,7 +83,11 @@ class QuickQuestionService
 
     public function answerFor(QuickTopic $topic, ?ArchitectProfile $architect): string
     {
-        $answer = (string) config('teman_arsitek.consultation.quick_answers.'.$topic->value);
+        $percent = (int) config('teman_arsitek.payment.down_payment_percent');
+        $answer = strtr(
+            (string) config('teman_arsitek.consultation.quick_answers.'.$topic->value),
+            [':dp' => $percent, ':settlement' => 100 - $percent],
+        );
         $cheapest = $architect === null ? null : $this->cheapestConsultationPrice($architect);
 
         if ($cheapest === null) {

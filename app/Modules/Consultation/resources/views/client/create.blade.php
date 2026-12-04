@@ -40,7 +40,7 @@
         <x-icon name="info" />
         <span>
           @if ($requirePayment)
-            Setelah arsitek menerima, Anda membayar DP 50% lewat transfer bank; percakapan dibuka setelah pembayaran diverifikasi admin.
+            Setelah arsitek menerima, Anda membayar DP {{ (int) config('teman_arsitek.payment.down_payment_percent') }}% lewat transfer bank; percakapan dibuka setelah pembayaran diverifikasi admin.
           @else
             Percakapan dibuka setelah arsitek menerima pengajuan.
           @endif

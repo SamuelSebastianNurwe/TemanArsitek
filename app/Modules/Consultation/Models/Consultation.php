@@ -12,6 +12,7 @@ use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Enums\QuickTopic;
 use App\Modules\Consultation\Policies\ConsultationPolicy;
+use App\Modules\Payment\Support\PaymentSplit;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -31,9 +32,6 @@ class Consultation extends Model
 {
     /** @use HasFactory<ConsultationFactory> */
     use HasFactory;
-
-    /** Persentase DP sementara, sampai Payment menyediakan payment.down_payment_percent. */
-    public const DOWN_PAYMENT_PERCENT = 50;
 
     /**
      * @var list<string>
@@ -213,6 +211,6 @@ class Consultation extends Model
 
     public function downPayment(): ?int
     {
-        return $this->price === null ? null : intdiv($this->price * self::DOWN_PAYMENT_PERCENT, 100);
+        return $this->price === null ? null : PaymentSplit::downPayment($this->price);
     }
 }

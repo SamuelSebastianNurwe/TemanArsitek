@@ -26,7 +26,7 @@ class ConsultationResponseService
 
                 return sprintf(
                     'Arsitek menerima pengajuan. Silakan bayar DP %d%% (%s) agar percakapan dibuka.',
-                    Consultation::DOWN_PAYMENT_PERCENT,
+                    (int) config('teman_arsitek.payment.down_payment_percent'),
                     Rupiah::format((int) $locked->downPayment()),
                 );
             }

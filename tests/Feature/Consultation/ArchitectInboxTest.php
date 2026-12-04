@@ -76,6 +76,18 @@ class ArchitectInboxTest extends TestCase
         Event::assertDispatchedTimes(ConsultationAnswered::class, 1);
     }
 
+    public function test_accept_message_uses_configured_percent(): void
+    {
+        config(['teman_arsitek.payment.down_payment_percent' => 30]);
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $consultation = $this->requested($profile);
+
+        $this->actingAs($profile->user)->post(self::INDEX.'/'.$consultation->id.'/terima')->assertRedirect();
+
+        $system = $consultation->messages()->where('sender_role', MessageSenderRole::System->value)->first();
+        $this->assertStringContainsString('Silakan bayar DP 30%', $system->body);
+    }
+
     public function test_accept_moves_to_active_when_payment_not_required(): void
     {
         config(['teman_arsitek.consultation.require_payment' => false]);

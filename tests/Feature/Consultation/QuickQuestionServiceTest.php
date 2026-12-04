@@ -74,6 +74,18 @@ class QuickQuestionServiceTest extends TestCase
         $this->assertStringContainsString("\nIngin jawaban langsung dari Budi Santoso? Ajukan konsultasi berbayar mulai Rp 250.000.", $answer);
     }
 
+    public function test_payment_answer_uses_configured_percent(): void
+    {
+        config(['teman_arsitek.payment.down_payment_percent' => 30]);
+
+        $answer = $this->service()->answerFor(QuickTopic::Payment, null);
+
+        $this->assertStringContainsString('DP 30%', $answer);
+        $this->assertStringContainsString('pelunasan 70%', $answer);
+        $this->assertStringNotContainsString(':dp', $answer);
+        $this->assertStringNotContainsString(':settlement', $answer);
+    }
+
     public function test_no_call_to_action_without_active_consultation_package(): void
     {
         $profile = ArchitectProfile::factory()->verified()->create();
