@@ -44,6 +44,9 @@
           <div><dt>Klien</dt><dd>{{ $payment->client->name }}</dd></div>
           <div><dt>Arsitek</dt><dd>{{ $payment->architectProfile->user->name }}</dd></div>
         </dl>
+        @if ($payment->payableType() === PayableType::Booking)
+          <p class="text-small" style="margin-top: 12px"><a href="{{ route('booking.show', $payment->booking_id) }}">Buka halaman pesanan</a></p>
+        @endif
       </section>
 
       <section class="card" aria-labelledby="sender-title">

@@ -4,13 +4,14 @@ namespace App\Modules\Booking\Http\Requests;
 
 use App\Modules\Booking\Enums\ArchitectBookingFilter;
 use App\Modules\Booking\Enums\BookingFilter;
+use App\Modules\Booking\Enums\BookingStatus;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Filter daftar pesanan API; nilai yang sah bergantung pada peran
- * (klien: open|closed|all, arsitek: pending|offered|active|closed|all).
+ * (klien: filter=open|closed|all, arsitek: filter=pending|offered|active|closed|all, admin: status=status pesanan|all).
  */
 class ApiBookingIndexRequest extends FormRequest
 {
@@ -24,6 +25,10 @@ class ApiBookingIndexRequest extends FormRequest
      */
     public function rules(): array
     {
+        if ($this->isAdmin()) {
+            return ['status' => ['nullable', Rule::in([...array_column(BookingStatus::cases(), 'value'), AdminBookingIndexRequest::ALL_STATUSES])]];
+        }
+
         $enum = $this->isArchitect() ? ArchitectBookingFilter::class : BookingFilter::class;
 
         return ['filter' => ['nullable', Rule::enum($enum)]];
@@ -34,12 +39,20 @@ class ApiBookingIndexRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['filter.*' => 'Filter pesanan tidak dikenal.'];
+        return [
+            'filter.*' => 'Filter pesanan tidak dikenal.',
+            'status.*' => 'Status pesanan tidak dikenal.',
+        ];
     }
 
     public function isArchitect(): bool
     {
         return $this->user()?->role === UserRole::Architect;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->user()?->role === UserRole::Admin;
     }
 
     public function clientFilter(): BookingFilter
@@ -50,5 +63,10 @@ class ApiBookingIndexRequest extends FormRequest
     public function architectFilter(): ArchitectBookingFilter
     {
         return ArchitectBookingFilter::tryFrom((string) $this->validated('filter')) ?? ArchitectBookingFilter::Pending;
+    }
+
+    public function adminStatus(): ?BookingStatus
+    {
+        return BookingStatus::tryFrom((string) $this->validated('status'));
     }
 }

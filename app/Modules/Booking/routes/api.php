@@ -27,7 +27,7 @@ Route::prefix('v1/booking')->group(function () {
             ->where('booking', '[0-9]{1,18}');
     });
 
-    Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value])])->group(function () {
+    Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value, UserRole::Admin->value])])->group(function () {
         Route::get('bookings', [BookingController::class, 'index']);
     });
 

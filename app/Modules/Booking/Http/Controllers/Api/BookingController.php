@@ -10,8 +10,12 @@ use App\Modules\Booking\Http\Requests\StoreBookingRequest;
 use App\Modules\Booking\Http\Resources\BookingResource;
 use App\Modules\Booking\Models\Booking;
 use App\Modules\Booking\Services\BookingLifecycleService;
+use App\Modules\Booking\Services\BookingQueryService;
 use App\Modules\Booking\Services\BookingResponseService;
 use App\Modules\Booking\Services\BookingService;
+use App\Modules\Payment\Http\Resources\PayableResource;
+use App\Modules\Payment\Http\Resources\PaymentResource;
+use App\Modules\ProjectProgress\Http\Resources\ProjectProgressResource;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,15 +26,18 @@ class BookingController extends Controller
 {
     public function __construct(
         private readonly BookingService $bookings,
+        private readonly BookingQueryService $queries,
         private readonly BookingResponseService $responses,
         private readonly BookingLifecycleService $lifecycle,
     ) {}
 
     public function index(ApiBookingIndexRequest $request): AnonymousResourceCollection
     {
-        $items = $request->isArchitect()
-            ? $this->bookings->paginateForArchitect($request->user()->architectProfile()->firstOrFail(), $request->architectFilter()->value)
-            : $this->bookings->paginateForClient($request->user(), $request->clientFilter()->value);
+        $items = match (true) {
+            $request->isAdmin() => $this->queries->paginateForAdmin($request->adminStatus(), null),
+            $request->isArchitect() => $this->bookings->paginateForArchitect($request->user()->architectProfile()->firstOrFail(), $request->architectFilter()->value),
+            default => $this->bookings->paginateForClient($request->user(), $request->clientFilter()->value),
+        };
 
         return BookingResource::collection($items)->additional(['message' => 'OK']);
     }
@@ -113,7 +120,17 @@ class BookingController extends Controller
         $target = $this->bookings->findWithParties($booking);
         Gate::authorize('view', $target);
 
-        return response()->json(['message' => 'OK', 'data' => new BookingResource($target)]);
+        $summary = $this->queries->apiSummary($target);
+
+        return response()->json(['message' => 'OK', 'data' => [
+            ...(new BookingResource($target))->resolve($request),
+            'payments' => PaymentResource::collection($summary['payments'])->resolve($request),
+            'bill' => (new PayableResource($summary['bill']))->resolve($request),
+            'progress' => [
+                'latest_percent' => $summary['latestPercent'],
+                'updates' => ProjectProgressResource::collection($summary['updates'])->resolve($request),
+            ],
+        ]]);
     }
 
     public function store(StoreBookingRequest $request): JsonResponse

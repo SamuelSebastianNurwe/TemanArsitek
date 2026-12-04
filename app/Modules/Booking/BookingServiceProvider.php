@@ -5,6 +5,8 @@ namespace App\Modules\Booking;
 use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Booking\Contracts\BookingBilling;
 use App\Modules\Booking\Services\BookingBillingService;
+use App\Modules\Booking\Support\CompletedBookingReviewCheck;
+use App\Modules\Engagement\Contracts\ReviewEligibilityCheck;
 use App\Modules\Shared\Providers\ModuleServiceProvider;
 
 class BookingServiceProvider extends ModuleServiceProvider
@@ -12,6 +14,7 @@ class BookingServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(BookingBilling::class, BookingBillingService::class);
+        $this->app->tag([CompletedBookingReviewCheck::class], ReviewEligibilityCheck::TAG);
     }
 
     public function boot(): void

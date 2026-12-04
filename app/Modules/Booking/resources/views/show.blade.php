@@ -15,6 +15,15 @@
 
 @section('content')
   <div class="page-stack">
+    @include('booking::partials.stepper')
+
+    @if ($booking->status === \App\Modules\Booking\Enums\BookingStatus::Completed && $booking->client_id === auth()->id() && Route::has('engagement.reviews.edit'))
+      <x-alert type="success">
+        <span>Pesanan selesai. Bagikan pengalaman Anda bersama {{ $architectName }}.</span>
+        <a href="{{ route('engagement.reviews.edit', $booking->architect_id) }}" class="btn btn-primary btn-sm">Beri ulasan</a>
+      </x-alert>
+    @endif
+
     <header class="card">
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px">
         <span class="badge badge--neutral">{{ $booking->code() }}</span>
@@ -55,10 +64,10 @@
       </section>
     @endif
 
+    @include('booking::partials.actions')
+
     @include('payment::partials.booking-summary', ['booking' => $booking])
 
     @include('project-progress::partials.timeline', ['booking' => $booking])
-
-    @include('booking::partials.actions')
   </div>
 @endsection

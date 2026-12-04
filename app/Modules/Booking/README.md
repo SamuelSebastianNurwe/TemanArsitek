@@ -16,6 +16,20 @@ Iterasi 6: skema `bookings`, mesin status, model, kode pesanan, dan factory (Tas
 
 API (`/api/v1/booking`, token): GET `bookings` (klien, filter `open|closed|all`, 422 bila tidak dikenal), POST `bookings` (klien, 201; arsitek diambil dari `service_id`), GET `bookings/{booking}` (peserta atau admin).
 
+### Ringkasan status, admin Pemesanan, dan kelayakan ulasan (FR-10, P-12, P-18)
+
+- `booking.show` menampilkan, berurutan: stepper `partials/stepper` (`<ol aria-label="Tahapan pesanan">`, tujuh langkah Diajukan, Penawaran, DP, Dikerjakan, Pelunasan, Konfirmasi selesai, Selesai; `aria-current="step"` pada langkah aktif; `disputed` menandai langkah sebelum sengketa dengan "Sengketa"; `rejected`/`cancelled` diganti alert berisi alasan), kepala, panel aksi, ringkasan pembayaran (Payment), progres (ProjectProgress). Klien pada pesanan `completed` melihat tautan "Beri ulasan" ke `engagement.reviews.edit` (hanya bila rute ada). Admin melihat tautan bukti; arsitek tidak (kebijakan `viewProof`).
+- API GET `bookings/{booking}`: `BookingResource` + `payments` (`PaymentResource`; `proof_url` hanya untuk admin dan klien), `bill` (`PayableResource`), `progress` (`latest_percent`, `updates` 5 terbaru). Datanya dari `BookingQueryService::apiSummary` lewat `PaymentLedger`, `PayableResolver`, `ProgressService`.
+- API GET `bookings` untuk admin: semua pesanan, `?status=<status pesanan>|all` (422 bila tidak dikenal).
+
+| Nama | Method dan URI | Peran |
+|---|---|---|
+| `booking.admin.index` | GET `/admin/pesanan` (`?status=all\|<status>&search=`) | admin |
+
+Daftar admin "Pemesanan": tab Semua, Sengketa, Menunggu DP, Dikerjakan, Menunggu pelunasan, Selesai, Dibatalkan beserta jumlah; pencarian kode (PSN-000012), nama klien, nama arsitek, atau nama paket; sengketa terlama tampil paling atas; status tidak dikenal dialihkan ke daftar tanpa query (`AdminBookingIndexRequest`). `BookingQueryService` juga menyediakan `countByStatus()` dan `openDisputes($limit)` (dipakai antrean dashboard admin).
+
+Kelayakan ulasan: `Booking\Support\CompletedBookingReviewCheck` mengimplementasikan `Engagement\Contracts\ReviewEligibilityCheck` (pesanan `completed` antara klien dan arsitek itu) dan didaftarkan lewat `$this->app->tag(..., ReviewEligibilityCheck::TAG)` di `BookingServiceProvider::register()`.
+
 ## Slot profil dan tombol desain
 
 `BookingServiceProvider::boot()` mendaftarkan view `booking::slots.profile-order` pada slot `PROFIL_AKSI` (profil publik arsitek) dan meminta `activeServices` dimuat. Tombol "Pesan Jasa Arsitek" tampil untuk klien dan tamu bila ada paket proyek aktif; pada pratinjau arsitek tombol `disabled`. Detail desain Catalog menyertakan `booking::partials.design-order-button` ("Pesan desain ini", `?desain=`).
@@ -132,7 +146,7 @@ API: POST `bookings/{id}/disputes` (peserta, 200) dan POST `admin/bookings/{id}/
 | FR-02 Status pesanan | Selesai (klien memantau status; aksi arsitek di task berikutnya) | `tests/Feature/Booking/BookingRequestTest.php`, `tests/Unit/Booking/BookingStatusTest.php` |
 | FR-03 Arsitek menerima pesanan (penawaran) | Selesai | `tests/Feature/Booking/BookingResponseTest.php`, `BookingApiTest.php` |
 | FR-04 Arsitek menolak pesanan + alasan | Selesai | `tests/Feature/Booking/BookingResponseTest.php`, `BookingApiTest.php` |
-| FR-10 Ringkasan status pesanan, DP, progres, pelunasan | Belum | - |
+| FR-10 Ringkasan status pesanan, DP, progres, pelunasan | Selesai (stepper tahapan, ringkasan pembayaran dan progres, API detail lengkap, daftar admin Pemesanan, kelayakan ulasan) | `tests/Feature/Booking/BookingSummaryTest.php`, `AdminBookingTest.php`, `BookingReviewEligibilityTest.php` |
 
 ## Keputusan terkait
 

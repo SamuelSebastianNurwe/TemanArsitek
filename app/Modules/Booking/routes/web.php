@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Booking\Http\Controllers\Web\Admin\BookingController as AdminBookingController;
 use App\Modules\Booking\Http\Controllers\Web\ArchitectBookingController;
 use App\Modules\Booking\Http\Controllers\Web\BookingController;
 use App\Modules\Booking\Http\Controllers\Web\ClientBookingController;
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'role:'.implode(',', [UserRole::Client->value, UserRo
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Admin->value])->group(function () {
+    Route::get('/admin/pesanan', [AdminBookingController::class, 'index'])->name('booking.admin.index');
     Route::post('/admin/pesanan/{booking}/putuskan-sengketa', [DisputeController::class, 'resolve'])
         ->where('booking', '[0-9]{1,18}')->name('booking.admin.resolve-dispute');
 });
