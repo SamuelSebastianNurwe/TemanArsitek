@@ -43,7 +43,8 @@ Rute web admin (`auth` + `role:admin`): `payment.admin.payouts.index` (`GET /adm
 - `Services\PayoutService::release` (transaksi + `lockForUpdate` + cek ulang status) mengisi `released_at`, `released_by`, `transfer_reference`, `note`, lalu event `PayoutReleased`.
 - `cancelUnreleasedForBooking` (`held`/`pending` menjadi `cancelled`, dana yang sudah `released` tidak disentuh) dan `makeHeldReadyForBooking` (`held` menjadi `pending` + `ready_at`) disediakan untuk alur selesai/batal/sengketa pesanan.
 - Ringkasan pembayaran di detail pesanan menampilkan status penyaluran hanya untuk arsitek dan admin.
-- Test: `PayoutTest`.
+- Listener `Listeners\MakeHeldPayoutsReady` (didaftarkan di `PaymentServiceProvider`) mendengarkan `BookingCompleted` dan memanggil `makeHeldReadyForBooking`: dana pelunasan yang `held` menjadi `pending` setelah klien mengonfirmasi pekerjaan selesai (P-04).
+- Test: `PayoutTest`, `Booking\CompletionConfirmationTest`.
 
 ## Unggah bukti (FR-05, FR-06)
 
