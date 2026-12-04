@@ -77,7 +77,19 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 ## Event
 
-`BookingCreated` (ada), `BookingAccepted`, `BookingRejected`, `BookingCompleted` (belum dibuat).
+`BookingCreated`, `BookingAccepted` (penawaran terkirim), `BookingRejected`, `BookingCancelled` (pembatalan atau penolakan penawaran oleh klien; P-17) sudah ada. `BookingCompleted` belum dibuat.
+
+## Tanggapan arsitek dan keputusan klien
+
+`BookingResponseService` (transaksi + `lockForUpdate` + cek status asal; galat kunci `status`): `sendOffer` dan `reject` hanya dari `pending`; `acceptOffer` dan `declineOffer` hanya dari `offered` (alasan menolak opsional, bawaan "Klien menolak penawaran."); `cancel` hanya dari `pending`/`awaiting_down_payment` dan wajib beralasan. Pengecekan bukti pembayaran yang sedang diverifikasi ditambahkan Task 5.
+
+| Nama | Method dan URI | Peran |
+|---|---|---|
+| `booking.architect.index` | GET `/arsitek/pesanan` (`?filter=pending\|offered\|active\|closed\|all`) | arsitek |
+| `booking.architect.offer` / `booking.architect.reject` | POST `/arsitek/pesanan/{booking}/penawaran` / `tolak` | arsitek pemilik |
+| `booking.client.accept-offer` / `decline-offer` / `cancel` | POST `/pesanan/{booking}/setujui-penawaran` / `tolak-penawaran` / `batalkan` | klien pemilik |
+
+API: POST `bookings/{id}/accept` (body penawaran) dan `reject` (arsitek); `accept-offer`, `decline-offer`, `cancel` (klien); GET `bookings` juga untuk arsitek (filter `pending|offered|active|closed|all`, 422 bila tidak dikenal).
 
 ## Status FR
 
@@ -85,8 +97,8 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 |---|---|---|
 | FR-01 Klien mengirim pesanan | Selesai | `tests/Feature/Booking/BookingRequestTest.php`, `BookingApiTest.php`, `OrderButtonTest.php` |
 | FR-02 Status pesanan | Selesai (klien memantau status; aksi arsitek di task berikutnya) | `tests/Feature/Booking/BookingRequestTest.php`, `tests/Unit/Booking/BookingStatusTest.php` |
-| FR-03 Arsitek menerima pesanan | Belum | - |
-| FR-04 Arsitek menolak pesanan + alasan | Belum | - |
+| FR-03 Arsitek menerima pesanan (penawaran) | Selesai | `tests/Feature/Booking/BookingResponseTest.php`, `BookingApiTest.php` |
+| FR-04 Arsitek menolak pesanan + alasan | Selesai | `tests/Feature/Booking/BookingResponseTest.php`, `BookingApiTest.php` |
 | FR-10 Ringkasan status pesanan, DP, progres, pelunasan | Belum | - |
 
 ## Keputusan terkait

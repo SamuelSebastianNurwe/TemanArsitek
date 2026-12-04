@@ -54,5 +54,7 @@
         @endif
       </section>
     @endif
+
+    @include('booking::partials.actions')
   </div>
 @endsection

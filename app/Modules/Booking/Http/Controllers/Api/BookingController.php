@@ -3,8 +3,13 @@
 namespace App\Modules\Booking\Http\Controllers\Api;
 
 use App\Modules\Booking\Http\Requests\ApiBookingIndexRequest;
+use App\Modules\Booking\Http\Requests\DeclineOfferRequest;
+use App\Modules\Booking\Http\Requests\ReasonRequest;
+use App\Modules\Booking\Http\Requests\SendOfferRequest;
 use App\Modules\Booking\Http\Requests\StoreBookingRequest;
 use App\Modules\Booking\Http\Resources\BookingResource;
+use App\Modules\Booking\Models\Booking;
+use App\Modules\Booking\Services\BookingResponseService;
 use App\Modules\Booking\Services\BookingService;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -14,13 +19,75 @@ use Illuminate\Support\Facades\Gate;
 
 class BookingController extends Controller
 {
-    public function __construct(private readonly BookingService $bookings) {}
+    public function __construct(
+        private readonly BookingService $bookings,
+        private readonly BookingResponseService $responses,
+    ) {}
 
     public function index(ApiBookingIndexRequest $request): AnonymousResourceCollection
     {
-        $items = $this->bookings->paginateForClient($request->user(), $request->clientFilter()->value);
+        $items = $request->isArchitect()
+            ? $this->bookings->paginateForArchitect($request->user()->architectProfile()->firstOrFail(), $request->architectFilter()->value)
+            : $this->bookings->paginateForClient($request->user(), $request->clientFilter()->value);
 
         return BookingResource::collection($items)->additional(['message' => 'OK']);
+    }
+
+    public function accept(SendOfferRequest $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('respond', $target);
+
+        $updated = $this->responses->sendOffer(
+            $target,
+            $request->user()->architectProfile()->firstOrFail(),
+            $request->amount(),
+            $request->scope(),
+            $request->durationDays(),
+        );
+
+        return $this->respond($updated, 'Penawaran terkirim.');
+    }
+
+    public function reject(ReasonRequest $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('respond', $target);
+
+        $updated = $this->responses->reject($target, $request->user()->architectProfile()->firstOrFail(), $request->reason());
+
+        return $this->respond($updated, 'Pesanan ditolak.');
+    }
+
+    public function acceptOffer(Request $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('decideOffer', $target);
+
+        return $this->respond($this->responses->acceptOffer($target, $request->user()), 'Penawaran disetujui. Silakan bayar DP.');
+    }
+
+    public function declineOffer(DeclineOfferRequest $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('decideOffer', $target);
+
+        return $this->respond($this->responses->declineOffer($target, $request->user(), $request->reason()), 'Penawaran ditolak.');
+    }
+
+    public function cancel(ReasonRequest $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('cancel', $target);
+
+        return $this->respond($this->responses->cancel($target, $request->user(), $request->reason()), 'Pesanan dibatalkan.');
+    }
+
+    private function respond(Booking $booking, string $message): JsonResponse
+    {
+        $booking->load(['client', 'architectProfile.user']);
+
+        return response()->json(['message' => $message, 'data' => new BookingResource($booking)]);
     }
 
     public function show(Request $request, int $booking): JsonResponse

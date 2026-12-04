@@ -4,6 +4,7 @@ namespace App\Modules\Booking\Services;
 
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
+use App\Modules\Booking\Enums\ArchitectBookingFilter;
 use App\Modules\Booking\Enums\BookingFilter;
 use App\Modules\Booking\Enums\BookingStatus;
 use App\Modules\Booking\Events\BookingCreated;
@@ -161,6 +162,41 @@ class BookingService
         $counts = [];
 
         foreach (BookingFilter::cases() as $filter) {
+            $statuses = $filter->statuses();
+            $counts[$filter->value] = $statuses === null
+                ? (int) $byStatus->sum()
+                : (int) collect($statuses)->sum(fn (BookingStatus $status) => $byStatus[$status->value] ?? 0);
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Booking>
+     */
+    public function paginateForArchitect(ArchitectProfile $architect, string $filter): LengthAwarePaginator
+    {
+        $statuses = (ArchitectBookingFilter::tryFrom($filter) ?? ArchitectBookingFilter::Pending)->statuses();
+
+        return Booking::query()
+            ->forArchitect($architect)
+            ->when($statuses !== null, fn ($query) => $query->withStatus(...$statuses))
+            ->with('client')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate((int) config('teman_arsitek.pagination.per_page'))
+            ->withQueryString();
+    }
+
+    /**
+     * @return array<string, int> jumlah per nilai ArchitectBookingFilter
+     */
+    public function countForArchitect(ArchitectProfile $architect): array
+    {
+        $byStatus = Booking::query()->forArchitect($architect)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = [];
+
+        foreach (ArchitectBookingFilter::cases() as $filter) {
             $statuses = $filter->statuses();
             $counts[$filter->value] = $statuses === null
                 ? (int) $byStatus->sum()

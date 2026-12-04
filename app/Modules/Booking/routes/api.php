@@ -6,8 +6,24 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/booking')->group(function () {
     Route::middleware(['auth.token', 'role:'.UserRole::Client->value])->group(function () {
-        Route::get('bookings', [BookingController::class, 'index']);
         Route::post('bookings', [BookingController::class, 'store']);
+        Route::post('bookings/{booking}/accept-offer', [BookingController::class, 'acceptOffer'])
+            ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/decline-offer', [BookingController::class, 'declineOffer'])
+            ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+            ->where('booking', '[0-9]{1,18}');
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {
+        Route::post('bookings/{booking}/accept', [BookingController::class, 'accept'])
+            ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/reject', [BookingController::class, 'reject'])
+            ->where('booking', '[0-9]{1,18}');
+    });
+
+    Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value])])->group(function () {
+        Route::get('bookings', [BookingController::class, 'index']);
     });
 
     Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value, UserRole::Admin->value])])->group(function () {
