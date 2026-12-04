@@ -29,7 +29,7 @@ Indeks: `(client_id, status)`, `(architect_id, status)`, `(status, updated_at)`.
 
 ## Kode pesanan
 
-`BookingCode::for($id)` menghasilkan `PSN-` + id berpadding nol (mis. `PSN-000012`). Prefiks dan panjang berasal dari `config('teman_arsitek.booking')`.
+`BookingCode::for($id)` menghasilkan `PSN-` + id berpadding nol (mis. `PSN-000012`). Prefiks (`PSN`) berasal dari `config('teman_arsitek.booking.code_prefix')`; lebar nomor 6 digit.
 
 ## Status pesanan (P-03)
 
@@ -59,7 +59,7 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 ## Konfigurasi
 
-`config/teman_arsitek.php` blok `booking` (kode, batas panjang teks, durasi penawaran), `payment`, dan `project_progress` (dipakai task berikutnya).
+`config/teman_arsitek.php` blok `booking` (prefiks kode, batas panjang teks dan alasan, durasi maksimal 365 hari), `payment`, dan `project_progress` (dipakai task berikutnya).
 
 ## Event
 

@@ -96,29 +96,29 @@ return [
     ],
 
     'booking' => [
-        'code_prefix' => 'PSN-',
-        'code_length' => 6,
-        'site_location_max_length' => 150,
         'requirements_min_length' => 20,
-        'requirements_max_length' => 2000,
+        'text_max_length' => 3000,
         'reason_max_length' => 1000,
-        'offer_scope_min_length' => 20,
-        'offer_scope_max_length' => 2000,
-        'offer_max_duration_days' => 730,
-        'per_page' => 10,
+        'max_duration_days' => 365,
+        'code_prefix' => 'PSN',
     ],
 
     'payment' => [
         'down_payment_percent' => 50,
+        'proof_disk' => 'local',
         'proof_dir' => 'payment-proofs',
-        'reference_max_length' => 100,
-        'per_page' => 10,
+        'proof_mimes' => 'jpg,jpeg,png',
+        'consultation_code_prefix' => 'KSL',
+        'bank_accounts' => [
+            ['bank' => 'Bank BCA', 'number' => '1234567890', 'holder' => 'Teman Arsitek (rekening contoh)'],
+            ['bank' => 'Bank Mandiri', 'number' => '1300012345678', 'holder' => 'Teman Arsitek (rekening contoh)'],
+        ],
     ],
 
     'project_progress' => [
+        'max_attachments' => 3,
+        'attachment_disk' => 'local',
         'attachment_dir' => 'project-progress',
-        'max_attachments' => 5,
-        'note_min_length' => 10,
-        'note_max_length' => 2000,
+        'attachment_mimes' => 'jpg,jpeg,png',
     ],
 ];

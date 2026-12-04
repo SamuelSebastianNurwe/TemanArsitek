@@ -163,6 +163,25 @@ class BookingSchemaTest extends TestCase
         $this->assertNotNull($disputed->disputed_by);
     }
 
+    public function test_cancelled_and_disputed_states_use_the_booking_client_without_extra_users(): void
+    {
+        $client = User::factory()->client()->create();
+        $architect = ArchitectProfile::factory()->verified()->create();
+        $before = User::query()->count();
+
+        $cancelled = Booking::factory()->forClient($client)->forArchitect($architect)->cancelled()->create();
+        $disputed = Booking::factory()->forClient($client)->forArchitect($architect)
+            ->disputed(BookingStatus::AwaitingConfirmation)->create();
+
+        $this->assertSame($client->id, $cancelled->cancelled_by);
+        $this->assertSame($client->id, $disputed->disputed_by);
+        $this->assertNotNull($disputed->settlement_paid_at);
+        $this->assertSame($before, User::query()->count());
+
+        $defaults = Booking::factory()->cancelled()->create();
+        $this->assertSame($defaults->client_id, $defaults->cancelled_by);
+    }
+
     public function test_migration_is_reversible(): void
     {
         $migration = require base_path(self::MIGRATION);

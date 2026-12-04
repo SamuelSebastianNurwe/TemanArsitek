@@ -87,23 +87,23 @@ class BookingFactory extends Factory
 
     public function cancelled(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn () => [
             'status' => BookingStatus::Cancelled,
             'cancellation_reason' => 'Rencana pembangunan ditunda.',
-            'cancelled_by' => $attributes['client_id'],
             'cancelled_at' => now(),
-        ]);
+        ])->afterMaking(fn (Booking $booking) => $booking->forceFill(['cancelled_by' => $booking->client_id]));
     }
 
     public function disputed(BookingStatus $from = BookingStatus::InProgress): static
     {
-        return $this->state(fn (array $attributes) => array_merge($this->stage($from, self::DEFAULT_OFFER), [
+        $paid = $from === BookingStatus::AwaitingConfirmation ? ['settlement_paid_at' => now()] : [];
+
+        return $this->state(fn () => array_merge($this->stage($from, self::DEFAULT_OFFER), $paid, [
             'status' => BookingStatus::Disputed,
             'status_before_dispute' => $from,
             'dispute_reason' => 'Arsitek tidak memberi kabar selama tiga minggu.',
-            'disputed_by' => $attributes['client_id'],
             'disputed_at' => now(),
-        ]));
+        ]))->afterMaking(fn (Booking $booking) => $booking->forceFill(['disputed_by' => $booking->client_id]));
     }
 
     public function settlementPaid(): static
