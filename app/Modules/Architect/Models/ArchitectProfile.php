@@ -11,6 +11,7 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Models\Design;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Models\ServicePackage;
+use App\Modules\Engagement\Models\Review;
 use App\Modules\Portfolio\Enums\PortfolioStatus;
 use App\Modules\Portfolio\Models\Portfolio;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -140,6 +141,14 @@ class ArchitectProfile extends Model
     public function activeServices(): HasMany
     {
         return $this->servicePackages()->active()->orderBy('type')->orderBy('price_min');
+    }
+
+    /**
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'architect_id');
     }
 
     /**

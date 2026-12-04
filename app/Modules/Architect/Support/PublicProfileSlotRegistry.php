@@ -3,6 +3,7 @@
 namespace App\Modules\Architect\Support;
 
 use App\Modules\Architect\Contracts\PublicProfileSlots;
+use Closure;
 
 class PublicProfileSlotRegistry implements PublicProfileSlots
 {
@@ -11,6 +12,19 @@ class PublicProfileSlotRegistry implements PublicProfileSlots
 
     /** @var list<string> */
     private array $eagerLoads = [];
+
+    /** @var list<Closure> */
+    private array $cardQueryExtensions = [];
+
+    public function extendCardQuery(Closure $callback): void
+    {
+        $this->cardQueryExtensions[] = $callback;
+    }
+
+    public function cardQueryExtensions(): array
+    {
+        return $this->cardQueryExtensions;
+    }
 
     public function register(string $slot, string $view): void
     {

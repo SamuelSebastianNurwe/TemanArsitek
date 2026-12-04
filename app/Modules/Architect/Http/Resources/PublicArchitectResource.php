@@ -34,6 +34,8 @@ class PublicArchitectResource extends JsonResource
             'bio' => $this->bio,
             'joined_at' => $this->user->created_at?->toIso8601String(),
             'approved_portfolios_count' => $this->whenCounted('approved_portfolios_count'),
+            'rating_average' => $this->whenHas('rating_average', fn () => round((float) $this->rating_average, 1)),
+            'rating_count' => $this->whenHas('rating_count', fn () => (int) $this->rating_count),
             'cover_url' => $this->whenLoaded('latestApprovedPortfolio', fn () => $this->latestApprovedPortfolio?->coverUrl()),
             'building_types' => $this->whenLoaded('approvedPortfolios', fn () => array_map(
                 fn (BuildingType $type) => $type->label(),

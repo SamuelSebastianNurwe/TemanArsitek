@@ -27,6 +27,7 @@
     <p class="public-card__meta">{{ $profile->city }} · {{ $profile->experience_years }} tahun</p>
     <p class="public-card__meta"><strong>{{ $profile->approved_portfolios_count ?? $profile->approvedPortfolios->count() }} karya</strong></p>
     <div class="public-card__extra">
+      <x-architect::slot name="kartu-rating" :profile="$profile" />
       <x-architect::slot name="kartu-harga" :profile="$profile" />
     </div>
     <span class="public-card__cta" aria-hidden="true">Lihat profil →</span>

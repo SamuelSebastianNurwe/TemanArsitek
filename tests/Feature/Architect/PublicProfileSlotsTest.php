@@ -4,6 +4,7 @@ namespace Tests\Feature\Architect;
 
 use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Services\PublicArchitectService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\View;
@@ -63,7 +64,21 @@ class PublicProfileSlotsTest extends TestCase
         $this->slots()->register(PublicProfileSlots::ULASAN, self::PROBE_VIEW);
         $this->slots()->register(PublicProfileSlots::ULASAN, self::PROBE_VIEW);
 
-        $this->assertSame([self::PROBE_VIEW], $this->slots()->viewsFor(PublicProfileSlots::ULASAN));
+        $views = $this->slots()->viewsFor(PublicProfileSlots::ULASAN);
+
+        $this->assertSame(1, array_count_values($views)[self::PROBE_VIEW]);
+    }
+
+    public function test_card_query_extensions_are_applied(): void
+    {
+        $profile = ArchitectProfile::factory()->verified()->create();
+        $before = count($this->slots()->cardQueryExtensions());
+        $this->slots()->extendCardQuery(fn ($query) => $query->withCount('verificationLogs as fake_logs_count'));
+
+        $card = app(PublicArchitectService::class)->cardQuery()->find($profile->id);
+
+        $this->assertSame(0, $card->fake_logs_count);
+        $this->assertCount($before + 1, $this->slots()->cardQueryExtensions());
     }
 
     public function test_eager_loads_are_applied_to_index_and_show(): void

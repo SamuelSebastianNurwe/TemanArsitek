@@ -55,6 +55,9 @@ $this->app->make(PublicProfileSlots::class)->register(PublicProfileSlots::LAYANA
 | `ULASAN` | `ulasan` | profil, setelah Portofolio | bagian disembunyikan |
 | `PROFIL_AKSI` | `profil-aksi` | kartu ringkasan kanan | tombol nonaktif "Segera hadir" |
 | `KARTU_HARGA` | `kartu-harga` | kartu arsitek di daftar | tidak tampil |
+| `KARTU_RATING` | `kartu-rating` | kartu arsitek di daftar, sebelum `kartu-harga` | tidak tampil |
+
+`extendCardQuery(Closure $callback)` mendaftarkan perluasan kueri kartu (mis. `withAvg`/`withCount`); `cardQueryExtensions()` membacanya (urut pendaftaran). `PublicArchitectService::cardQuery()` memanggil tiap ekstensi sesudah `with`/`withCount` bawaan, sehingga `/arsitek`, API, Search, dan Favorit memakainya otomatis. Contoh: Engagement menambah `rating_average` dan `rating_count`; `PublicArchitectResource` mengirimnya bila ada. Relasi `ArchitectProfile::reviews()` (`HasMany` ke `Engagement\Models\Review`, FK `architect_id`) tersedia untuk kueri baca.
 
 Slot yang membutuhkan relasi tambahan memanggil `eagerLoad('relasi')` (unik, urut pendaftaran; dibaca lewat `eagerLoads()`); relasi itu ikut dimuat pada daftar, `cardQuery()`, dan halaman profil sehingga tidak ada N+1.
 

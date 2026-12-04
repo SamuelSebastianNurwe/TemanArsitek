@@ -21,10 +21,16 @@ class PublicArchitectService
      */
     public function cardQuery(): Builder
     {
-        return ArchitectProfile::query()
+        $query = ArchitectProfile::query()
             ->publiclyVisible()
             ->with(['user', 'latestApprovedPortfolio.coverImage', 'location', ...$this->slots->eagerLoads()])
             ->withCount(['portfolios as approved_portfolios_count' => fn (Builder $query) => $query->approved()]);
+
+        foreach ($this->slots->cardQueryExtensions() as $extension) {
+            $extension($query);
+        }
+
+        return $query;
     }
 
     /**
