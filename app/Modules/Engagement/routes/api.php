@@ -1,0 +1,21 @@
+<?php
+
+use App\Modules\Engagement\Http\Controllers\Api\FavoriteController;
+use App\Modules\Shared\Enums\UserRole;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1/engagement')->group(function () {
+    Route::middleware(['auth.token', 'role:'.UserRole::Client->value])->prefix('favorites')->group(function () {
+        Route::get('/', [FavoriteController::class, 'index']);
+
+        Route::post('designs/{design}', [FavoriteController::class, 'storeDesign'])
+            ->where('design', '[0-9]{1,18}');
+        Route::delete('designs/{design}', [FavoriteController::class, 'destroyDesign'])
+            ->where('design', '[0-9]{1,18}');
+
+        Route::post('architects/{architectProfile}', [FavoriteController::class, 'storeArchitect'])
+            ->where('architectProfile', '[0-9]{1,18}');
+        Route::delete('architects/{architectProfile}', [FavoriteController::class, 'destroyArchitect'])
+            ->where('architectProfile', '[0-9]{1,18}');
+    });
+});
