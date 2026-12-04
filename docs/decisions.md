@@ -429,7 +429,7 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 - `layouts/architect.blade.php`: menu "Permintaan Konsultasi".
 - `partials/admin-sidebar.blade.php`: item "Konsultasi" dan "Moderasi Ulasan" (grup "Fitur tim lain").
 
-**Berkas modul lain yang diubah:** `Architect` (kontrak `PublicProfileSlots::extendCardQuery()`, slot `kartu-rating`, relasi `reviews`, `PublicArchitectResource`, kartu arsitek; Samuel) dan `Catalog` (tombol favorit di `design-show.blade.php`, P-12; Sandro).
+**Berkas modul lain yang diubah:** `Architect` (kontrak `PublicProfileSlots::extendCardQuery()`, slot `kartu-rating`, relasi `reviews`, `PublicArchitectResource`, kartu arsitek; Samuel) dan `Catalog` (tombol favorit di `design-show.blade.php`, P-12; Sandro). Penyesuaian khusus test pada `tests/Feature/Auth/SeederTest.php`, `tests/Feature/Architect/PublicProfileSlotsTest.php`, `tests/Feature/Architect/PublicProfileWebTest.php`, dan `tests/Feature/Shared/PublicLayoutTest.php`.
 
 **Usulan untuk CLAUDE.md §3.6 (PR terpisah, persetujuan tiga pemilik):** tambahkan event `ConsultationCompleted` pada daftar `Consultation` (saat ini `ConsultationRequested`, `ConsultationAnswered`). CLAUDE.md tidak diubah di iterasi ini.
 
