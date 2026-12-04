@@ -4,7 +4,7 @@
 - **Namespace:** `App\Modules\Payment` · **View:** `payment::` · **Provider:** `PaymentServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Azra_Pemesanan-Pembayaran.pdf`
 
-Skema: DP dan pelunasan dengan bukti transfer diverifikasi admin, tanpa payment gateway. Persentase DP (`payment.down_payment_percent`, bawaan 50) dan batas unggah diambil dari `config/teman_arsitek.php`. Klien mengunggah bukti, admin memverifikasi atau menolaknya; penyaluran dana ke arsitek menyusul.
+Skema: DP dan pelunasan dengan bukti transfer diverifikasi admin, tanpa payment gateway. Persentase DP (`payment.down_payment_percent`, bawaan 50) dan batas unggah diambil dari `config/teman_arsitek.php`. Klien mengunggah bukti, admin memverifikasi atau menolaknya; admin lalu mencatat penyaluran dana ke arsitek.
 
 ## Rute
 
@@ -34,6 +34,16 @@ API (`/api/v1/payment`, `auth.token`, rute tanpa nama): `GET bills`, `GET paymen
 - `reject` hanya untuk `submitted`: status `rejected`, `rejection_reason`, `reviewed_*`, event `PaymentRejected`; sumber tidak berubah dan klien dapat mengunggah ulang.
 - `paginateForAdmin`, `countByStatus`, `oldestSubmitted` melayani antrean admin (dan dasbor pada task berikutnya).
 - Test: `PaymentVerificationTest`, `AdminPaymentApiTest`.
+
+## Penyaluran dana (FR-09)
+
+Rute web admin (`auth` + `role:admin`): `payment.admin.payouts.index` (`GET /admin/penyaluran-dana?status=pending|held|released|cancelled&search=`, bawaan `pending` terlama dulu; filter tak dikenal dialihkan ke rute tanpa query) dan `payment.admin.payouts.release` (`POST /admin/penyaluran-dana/{payout}/salurkan`, `transfer_reference` wajib, `note` opsional). Arsitek (`role:architect`): `payment.architect.payouts.index` (`GET /arsitek/dana-saya`, menu "Dana Saya"). API (`/api/v1/payment`): `GET admin/payouts`, `POST admin/payouts/{payout}/release` (200 "Penyaluran dana dicatat."), `GET payouts` (arsitek; `meta.totals`).
+
+- P-10: dana DP (dan DP konsultasi) langsung `pending` ("Siap disalurkan"); pelunasan pesanan `held` sampai klien mengonfirmasi selesai. Admin hanya dapat menyalurkan `pending`; `held` ditolak, dan pesanan bersengketa menunda penyaluran (`BookingBilling::isOnHold`), keduanya galat `status`.
+- `Services\PayoutService::release` (transaksi + `lockForUpdate` + cek ulang status) mengisi `released_at`, `released_by`, `transfer_reference`, `note`, lalu event `PayoutReleased`.
+- `cancelUnreleasedForBooking` (`held`/`pending` menjadi `cancelled`, dana yang sudah `released` tidak disentuh) dan `makeHeldReadyForBooking` (`held` menjadi `pending` + `ready_at`) disediakan untuk alur selesai/batal/sengketa pesanan.
+- Ringkasan pembayaran di detail pesanan menampilkan status penyaluran hanya untuk arsitek dan admin.
+- Test: `PayoutTest`.
 
 ## Unggah bukti (FR-05, FR-06)
 
@@ -98,7 +108,7 @@ Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memak
 
 ## Event
 
-`PaymentSubmitted` (klien mengunggah bukti), `PaymentVerified` dan `PaymentRejected` (admin memutuskan; dikirim setelah commit), `PayoutReleased` (belum dibuat).
+`PaymentSubmitted` (klien mengunggah bukti), `PaymentVerified` dan `PaymentRejected` (admin memutuskan; dikirim setelah commit), `PayoutReleased` (admin mencatat transfer dana ke arsitek; dikirim setelah commit).
 
 ## Status FR
 
@@ -107,7 +117,7 @@ Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memak
 | FR-05 Pembayaran DP (unggah bukti) | Selesai (unggah bukti dan verifikasi admin) | `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest` |
 | FR-06 Pelunasan (unggah bukti dan verifikasi) | Selesai | `PaymentSubmissionTest`, `ClientPaymentApiTest`, `PaymentVerificationTest`, `AdminPaymentApiTest` |
 | FR-08 Verifikasi pembayaran oleh admin | Selesai | `PaymentVerificationTest`, `AdminPaymentApiTest` |
-| FR-09 Penyaluran dana ke arsitek | Sebagian (verifikasi pelunasan dan pembuatan `payouts`; penyaluran menyusul) | `PaymentSchemaTest`, `PaymentVerificationTest` |
+| FR-09 Penyaluran dana ke arsitek | Selesai (pembuatan `payouts` saat verifikasi, pencatatan penyaluran oleh admin, halaman Dana Saya) | `PaymentSchemaTest`, `PaymentVerificationTest`, `PayoutTest` |
 
 ## Keputusan terkait
 

@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Payment\Http\Controllers\Web\Admin\PaymentController as AdminPaymentController;
+use App\Modules\Payment\Http\Controllers\Web\Admin\PayoutController as AdminPayoutController;
+use App\Modules\Payment\Http\Controllers\Web\ArchitectPayoutController;
 use App\Modules\Payment\Http\Controllers\Web\ClientPaymentController;
 use App\Modules\Payment\Http\Controllers\Web\ProofController;
 use App\Modules\Shared\Enums\UserRole;
@@ -26,6 +28,16 @@ Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/pemba
         ->where('payment', '[0-9]{1,18}')->name('verify');
     Route::post('/{payment}/tolak', [AdminPaymentController::class, 'reject'])
         ->where('payment', '[0-9]{1,18}')->name('reject');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/penyaluran-dana')->name('payment.admin.payouts.')->group(function () {
+    Route::get('/', [AdminPayoutController::class, 'index'])->name('index');
+    Route::post('/{payout}/salurkan', [AdminPayoutController::class, 'release'])
+        ->where('payout', '[0-9]{1,18}')->name('release');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/dana-saya')->name('payment.architect.payouts.')->group(function () {
+    Route::get('/', [ArchitectPayoutController::class, 'index'])->name('index');
 });
 
 Route::middleware(['auth', 'role:'.implode(',', [UserRole::Client->value, UserRole::Admin->value])])->group(function () {

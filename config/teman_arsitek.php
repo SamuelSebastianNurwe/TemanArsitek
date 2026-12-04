@@ -110,6 +110,7 @@ return [
         'proof_mimes' => 'jpg,jpeg,png',
         'consultation_code_prefix' => 'KSL',
         'reason_max_length' => 1000,
+        'transfer_reference_max_length' => 100,
         'bank_accounts' => [
             ['bank' => 'Bank BCA', 'number' => '1234567890', 'holder' => 'Teman Arsitek (rekening contoh)'],
             ['bank' => 'Bank Mandiri', 'number' => '1300012345678', 'holder' => 'Teman Arsitek (rekening contoh)'],

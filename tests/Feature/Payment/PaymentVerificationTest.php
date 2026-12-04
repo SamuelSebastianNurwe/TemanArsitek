@@ -301,7 +301,7 @@ class PaymentVerificationTest extends TestCase
         $this->actingAs($this->admin())->get(self::INDEX)
             ->assertOk()
             ->assertSee('href="'.route('payment.admin.payments.index').'" class="admin-nav__link is-active" aria-current="page"', false)
-            ->assertSee('Penyaluran Dana')
+            ->assertSee('href="'.route('payment.admin.payouts.index').'"', false)
             ->assertSee('Segera hadir');
     }
 }
