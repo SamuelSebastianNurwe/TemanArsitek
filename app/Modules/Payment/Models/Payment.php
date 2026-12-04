@@ -147,9 +147,12 @@ class Payment extends Model
 
     public function reference(): string
     {
-        $id = $this->sourceId();
+        return self::referenceFor($this->payableType(), $this->sourceId());
+    }
 
-        return match ($this->payableType()) {
+    public static function referenceFor(PayableType $type, int $id): string
+    {
+        return match ($type) {
             PayableType::Booking => BookingCode::for($id),
             PayableType::Consultation => config('teman_arsitek.payment.consultation_code_prefix')
                 .'-'.str_pad((string) $id, self::REFERENCE_DIGITS, '0', STR_PAD_LEFT),

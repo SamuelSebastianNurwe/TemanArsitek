@@ -53,6 +53,14 @@ Indeks: `(status, created_at)`, `(architect_id, status)`.
 
 Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memakai `restrictOnDelete`: akun atau pesanan yang sudah punya pembayaran sengaja tidak bisa dihapus (menghapus klien dengan pembayaran konsultasi melempar `QueryException`). Belum ada alur hapus akun; perilaku ini diterima dan diuji (`PaymentSchemaTest::test_deleting_client_with_paid_consultation_payment_fails`).
 
+## Tagihan dan kontrak
+
+- `Support\Payable` (`final readonly`): tipe, id, referensi, judul (nama paket atau "Konsultasi: {topik}"), klien, arsitek, total, `dueStage`, `onHold`; `amountDue()` memakai `PaymentSplit`, `isPayable()` = ada tahap jatuh tempo dan tidak ditahan.
+- `Services\PayableResolver` menyusun `Payable` lewat kontrak pemilik sumbernya (`BookingBilling`, `ConsultationBilling`): `forBooking`, `forConsultation`, `resolve(Payment)`, `markStagePaid(Payment)` (DP pesanan memanggil `markDownPaymentPaid`, pelunasan pesanan `markSettlementPaid`, DP konsultasi `markPaid`, pelunasan konsultasi tidak mengubah status), `initialPayoutStatus(Payment)` (pelunasan pesanan `held`, lainnya `pending`; P-10), dan `dueForClient(User)` yang menggabungkan kedua sumber dengan satu query `whereIn` untuk pembayaran konsultasi (C17).
+- P-11: pelunasan konsultasi jatuh tempo bila status `completed`, DP `verified` ada, dan pelunasan `verified` belum ada.
+- `Contracts\PaymentLedger` (singleton, diikat ke `PaymentQueryService`): `hasPendingSubmission(PayableType, int)` dan `forSource(PayableType, int)` (urut id, dengan `payout`). Dipakai Booking untuk menolak pembatalan saat bukti DP sedang ditinjau.
+- Test: `PayableResolverTest`.
+
 ## Event
 
 `PaymentSubmitted`, `PaymentVerified`, `PaymentRejected`, `PayoutReleased` (belum dibuat).
