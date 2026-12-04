@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Consultation;
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Consultation\Contracts\ConsultationBilling;
 use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\MessageSenderRole;
@@ -71,6 +72,34 @@ class ConsultationBillingTest extends TestCase
         }
 
         $this->assertSame(1, $consultation->messages()->count());
+    }
+
+    public function test_find_paid_ignores_quick_questions(): void
+    {
+        $awaiting = Consultation::factory()->awaitingPayment()->create();
+        $completed = Consultation::factory()->completed()->create();
+        $quick = Consultation::factory()->quick()->create();
+
+        $this->assertTrue($this->billing()->findPaid($awaiting->id)->is($awaiting));
+        $this->assertTrue($this->billing()->findPaid($completed->id)->is($completed));
+        $this->assertNull($this->billing()->findPaid($quick->id));
+        $this->assertNull($this->billing()->findPaid(PHP_INT_MAX));
+    }
+
+    public function test_billable_for_client(): void
+    {
+        $client = User::factory()->client()->create();
+        $awaiting = Consultation::factory()->forClient($client)->awaitingPayment()->create();
+        $completed = Consultation::factory()->forClient($client)->completed()->create();
+        Consultation::factory()->forClient($client)->active()->create();
+        Consultation::factory()->forClient($client)->rejected()->create();
+        Consultation::factory()->forClient($client)->quick()->create();
+        Consultation::factory()->awaitingPayment()->create();
+
+        $billable = $this->billing()->billableForClient($client);
+
+        $this->assertSame([$awaiting->id, $completed->id], $billable->pluck('id')->all());
+        $this->assertTrue($billable->every(fn (Consultation $c) => $c->relationLoaded('architectProfile') && $c->architectProfile->relationLoaded('user')));
     }
 
     public function test_down_payment_is_half_of_price(): void

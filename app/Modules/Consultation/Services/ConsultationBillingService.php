@@ -2,10 +2,12 @@
 
 namespace App\Modules\Consultation\Services;
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Consultation\Contracts\ConsultationBilling;
 use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\Consultation;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,6 +19,22 @@ class ConsultationBillingService implements ConsultationBilling
             ->paid()
             ->where('status', ConsultationStatus::AwaitingPayment)
             ->find($consultationId);
+    }
+
+    public function findPaid(int $consultationId): ?Consultation
+    {
+        return Consultation::query()->paid()->find($consultationId);
+    }
+
+    public function billableForClient(User $client): Collection
+    {
+        return Consultation::query()
+            ->paid()
+            ->forClient($client)
+            ->whereIn('status', [ConsultationStatus::AwaitingPayment, ConsultationStatus::Completed])
+            ->with('architectProfile.user')
+            ->orderBy('id')
+            ->get();
     }
 
     public function markPaid(int $consultationId): Consultation
