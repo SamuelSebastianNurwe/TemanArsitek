@@ -18,6 +18,8 @@
     $clientMenu = [
         ['Konsultasi Saya', 'consultation.client.index'],
         ['Favorit Saya', 'engagement.favorites.index'],
+        ['Pesanan Saya', 'booking.client.index'],
+        ['Pembayaran', 'payment.client.index'],
     ];
   @endphp
 
