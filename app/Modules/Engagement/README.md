@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Engagement` · **View:** `engagement::` · **Provider:** `EngagementServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia favorit (Task 8), tulis/ubah ulasan (Task 9), serta rata-rata dan daftar ulasan publik (Task 10); moderasi menyusul (Task 11).
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Seluruh FR modul ini selesai: favorit, tulis/ubah ulasan, rata-rata dan daftar ulasan publik, moderasi admin, dan seeder demo. Keputusan ada di K-15 (`docs/decisions.md`).
 
 ## Rute
 
@@ -72,6 +72,18 @@ API (`auth.token` + `role:admin`): GET `/api/v1/engagement/admin/reviews` (`stat
 $this->app->tag([PesananSelesaiReviewCheck::class], ReviewEligibilityCheck::TAG);
 ```
 
+## Seeder demo
+
+`EngagementDemoSeeder` (`database/seeders/`, dipanggil `DatabaseSeeder` setelah `ConsultationDemoSeeder`) memakai akun `AuthSeeder` dan desain `CatalogDemoSeeder`. Tiap baris dicari dulu lewat kunci uniknya lalu dibuat dengan `forceFill` (C10), sehingga aman diulang dan ulasan yang sudah ada tidak ditimpa.
+
+| Data | Isi |
+|---|---|
+| Favorit (4) | `klien@` menyimpan desain "Rumah Tropis Dua Lantai Dago" dan "Rumah Kontemporer Cimahi" serta arsitek `arsitek@`; `klien1@` menyimpan arsitek `arsitek@` |
+| Ulasan tampil (2) | `klien@` memberi `arsitek@` bintang 5; `klien3@` memberi `arsitek@` bintang 4 (rata-rata "4,5" dari 2 ulasan) |
+| Ulasan tersembunyi (1) | `klien4@` memberi `arsitek1@` bintang 2 berisi nomor telepon; disembunyikan admin dengan alasan "Memuat nomor telepon pribadi." |
+
+Ulasan `klien@` dan `klien3@` sejalan dengan konsultasi `completed` pada `ConsultationDemoSeeder`.
+
 ## Event
 
 Tidak ada yang ditetapkan.
@@ -86,4 +98,4 @@ Tidak ada yang ditetapkan.
 
 ## Keputusan terkait
 
-K-05 (ulasan setelah proyek selesai muncul di alur Azra), K-15 (P-11 favorit, P-12). Lihat `docs/decisions.md`.
+K-05 (ulasan setelah proyek selesai muncul di alur Azra), K-15 (P-11 sampai P-16). Lihat `docs/decisions.md`.
