@@ -4,6 +4,7 @@ namespace App\Modules\AdminDashboard\Http\Controllers\Api;
 
 use App\Modules\AdminDashboard\Services\DashboardQueueItem;
 use App\Modules\AdminDashboard\Services\DashboardService;
+use App\Modules\AdminDashboard\Services\DashboardStat;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 
@@ -31,6 +32,12 @@ class DashboardController extends Controller
                     'submitted_at' => $item->submittedAt->toIso8601String(),
                     'id' => $item->id,
                 ], $summary['queue']),
+                'extra_stats' => array_map(fn (DashboardStat $stat) => [
+                    'label' => $stat->label,
+                    'value' => $stat->value,
+                    'hint' => $stat->hint,
+                    'url' => $stat->url,
+                ], $summary['extra_stats']),
             ],
         ]);
     }

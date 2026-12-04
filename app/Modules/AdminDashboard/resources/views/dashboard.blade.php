@@ -35,6 +35,28 @@
     </a>
   </div>
 
+  @if (count($extra_stats) > 0)
+    <div class="stat-grid">
+      @foreach ($extra_stats as $stat)
+        @if ($stat->url)
+          <a class="card stat-card" href="{{ $stat->url }}">
+        @else
+          <div class="card stat-card">
+        @endif
+          <p class="stat-card__label">{{ $stat->label }}</p>
+          <p class="stat-card__value">{{ $stat->value }}</p>
+          @if ($stat->hint)
+            <p class="stat-card__hint">{{ $stat->hint }}</p>
+          @endif
+        @if ($stat->url)
+          </a>
+        @else
+          </div>
+        @endif
+      @endforeach
+    </div>
+  @endif
+
   <div class="dashboard-split">
     <section class="card" aria-labelledby="chart-title">
       <div class="card__header"><h2 class="section-title" id="chart-title">Pendaftaran pengguna — {{ count($registrations) }} bulan terakhir</h2></div>
@@ -72,13 +94,13 @@
   </div>
 
   <section class="card" aria-labelledby="queue-title">
-    <div class="card__header"><h2 class="section-title" id="queue-title">Antrean verifikasi terbaru</h2></div>
+    <div class="card__header"><h2 class="section-title" id="queue-title">Antrean tindakan admin</h2></div>
     @if (count($queue) === 0)
       <x-empty-state title="Tidak ada antrean. Semua pengajuan sudah ditinjau." icon="check" />
     @else
       <div class="data-table-wrap">
         <table class="data-table">
-          <caption class="sr-only">Antrean verifikasi, terlama diajukan lebih dulu</caption>
+          <caption class="sr-only">Antrean tindakan admin, terlama diajukan lebih dulu</caption>
           <thead>
             <tr>
               <th scope="col">Diajukan oleh</th>
