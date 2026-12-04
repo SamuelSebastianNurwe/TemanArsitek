@@ -31,9 +31,6 @@ Route::prefix('v1/consultation')->group(function () {
 
     Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
         Route::get('consultations', [AdminConsultationController::class, 'index']);
-        // Sementara: hapus saat Payment memanggil ConsultationBilling::markPaid.
-        Route::post('consultations/{consultation}/mark-paid', [AdminConsultationController::class, 'markPaid'])
-            ->where('consultation', '[0-9]{1,18}');
     });
 
     Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {

@@ -6,14 +6,12 @@
 
 @php
   use App\Modules\Catalog\Support\Rupiah;
-  use App\Modules\Consultation\Enums\ConsultationStatus;
   use App\Modules\Consultation\Http\Requests\AdminConsultationIndexRequest;
 
   $tabs = collect($statuses)
       ->map(fn ($status) => ['value' => $status->value, 'label' => $status->label(), 'count' => $counts[$status->value]])
       ->push(['value' => AdminConsultationIndexRequest::ALL_STATUSES, 'label' => 'Semua', 'count' => $counts['all']])
       ->all();
-  $requirePayment = (bool) config('teman_arsitek.consultation.require_payment');
 @endphp
 
 @section('content')
@@ -25,10 +23,6 @@
     <x-search-box placeholder="Cari nama klien atau arsitek…" :keep="['status']" />
     <x-filter-tabs param="status" :current="$current" :tabs="$tabs" label="Saring status konsultasi" />
   </div>
-
-  @if ($requirePayment)
-    <p class="text-muted text-small">Tombol sementara sampai modul Pembayaran tersedia.</p>
-  @endif
 
   <div class="data-table-wrap">
     @if ($items->isEmpty() && $items->total() > 0)
@@ -63,11 +57,8 @@
               <td data-label="Status"><x-status-badge :status="$consultation->status" /></td>
               <td data-label="Diajukan" class="cell-hide-mobile text-muted">{{ $consultation->created_at->locale('id')->translatedFormat('j M Y H:i') }}</td>
               <td class="cell-action">
-                @if ($requirePayment && $consultation->status === ConsultationStatus::AwaitingPayment)
-                  <form method="POST" action="{{ route('consultation.admin.mark-paid', $consultation->id) }}" data-confirm="Tandai DP konsultasi ini sudah diterima? Gunakan hanya setelah bukti transfer dicek.">
-                    @csrf
-                    <button type="submit" class="btn btn-primary btn-sm">Tandai DP diterima (sementara)</button>
-                  </form>
+                @if (Route::has('payment.admin.payments.index'))
+                  <a href="{{ route('payment.admin.payments.index', ['type' => 'consultation', 'status' => 'all', 'search' => 'KSL-'.str_pad($consultation->id, 6, '0', STR_PAD_LEFT)]) }}" class="btn btn-secondary btn-sm">Lihat pembayaran</a>
                 @endif
               </td>
             </tr>

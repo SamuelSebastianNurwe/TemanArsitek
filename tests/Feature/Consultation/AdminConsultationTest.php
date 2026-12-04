@@ -8,6 +8,7 @@ use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\Consultation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AdminConsultationTest extends TestCase
@@ -35,39 +36,34 @@ class AdminConsultationTest extends TestCase
             ->assertSee('Konsultasi')
             ->assertSee('Isi percakapan tidak ditampilkan.')
             ->assertSee($awaiting->client->name)
-            ->assertSee('Tandai DP diterima')
+            ->assertDontSee('Tandai DP diterima')
             ->assertDontSee('Rahasia isi pesan klien')
             ->assertDontSee('Topik berjalan')
             ->assertViewHas('counts', fn ($counts) => $counts['awaiting_payment'] === 1 && $counts['active'] === 1 && $counts['all'] === 2);
     }
 
-    public function test_mark_paid_button_only_when_payment_required(): void
+    public function test_temporary_mark_paid_route_is_removed(): void
     {
-        Consultation::factory()->awaitingPayment()->create();
-        config(['teman_arsitek.consultation.require_payment' => false]);
+        $consultation = Consultation::factory()->awaitingPayment()->create();
+        $admin = $this->admin();
 
-        $this->actingAs($this->admin())->get(self::INDEX)
-            ->assertOk()
-            ->assertDontSee('Tandai DP diterima');
+        $this->assertFalse(Route::has('consultation.admin.mark-paid'));
+        $this->actingAs($admin)->post(self::INDEX.'/'.$consultation->id.'/tandai-dibayar')->assertStatus(404);
+        $this->withToken(app(AuthService::class)->issueApiToken($admin))
+            ->postJson(self::API.'/'.$consultation->id.'/mark-paid')
+            ->assertStatus(404);
+        $this->assertSame(ConsultationStatus::AwaitingPayment, $consultation->fresh()->status);
     }
 
-    public function test_admin_marks_paid(): void
+    public function test_index_links_to_consultation_payments(): void
     {
         $consultation = Consultation::factory()->awaitingPayment()->create();
 
-        $this->actingAs($this->admin())->post(self::INDEX.'/'.$consultation->id.'/tandai-dibayar')
-            ->assertRedirect()
-            ->assertSessionHas('status', 'Pembayaran DP ditandai. Percakapan dibuka.');
-
-        $this->assertSame(ConsultationStatus::Active, $consultation->fresh()->status);
-    }
-
-    public function test_mark_paid_again_shows_error(): void
-    {
-        $consultation = Consultation::factory()->active()->create();
-
-        $this->actingAs($this->admin())->post(self::INDEX.'/'.$consultation->id.'/tandai-dibayar')
-            ->assertSessionHasErrors('status');
+        $this->actingAs($this->admin())->get(self::INDEX)
+            ->assertOk()
+            ->assertSee('Lihat pembayaran')
+            ->assertSee('/admin/pembayaran?type=consultation', false)
+            ->assertSee('KSL-'.str_pad((string) $consultation->id, 6, '0', STR_PAD_LEFT));
     }
 
     public function test_search_by_client_name(): void
@@ -91,13 +87,11 @@ class AdminConsultationTest extends TestCase
         $consultation = Consultation::factory()->awaitingPayment()->create();
 
         $this->get(self::INDEX)->assertRedirect('/login');
-        $this->post(self::INDEX.'/'.$consultation->id.'/tandai-dibayar')->assertRedirect('/login');
         $this->actingAs($consultation->client)->get(self::INDEX)->assertForbidden();
-        $this->actingAs($consultation->architectProfile->user)->post(self::INDEX.'/'.$consultation->id.'/tandai-dibayar')->assertForbidden();
-        $this->assertSame(ConsultationStatus::AwaitingPayment, $consultation->fresh()->status);
+        $this->actingAs($consultation->architectProfile->user)->get(self::INDEX)->assertForbidden();
     }
 
-    public function test_api_index_mark_paid_422_401_403(): void
+    public function test_api_index_401_403(): void
     {
         $consultation = Consultation::factory()->awaitingPayment()->create();
         $consultation->appendMessage(MessageSenderRole::Client, $consultation->client_id, 'Isi pesan rahasia');
@@ -110,11 +104,6 @@ class AdminConsultationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.0.id', $consultation->id)
             ->assertJsonMissingPath('data.0.messages');
-
-        $url = self::API.'/'.$consultation->id.'/mark-paid';
-        $this->withToken($token)->postJson($url)->assertOk()->assertJsonPath('message', 'Pembayaran DP ditandai.');
-        $this->withToken($token)->postJson($url)->assertStatus(422)->assertJsonValidationErrors('status');
-        $this->withToken($token)->postJson(self::API.'/999999/mark-paid')->assertStatus(422);
     }
 
     public function test_sidebar_shows_consultation_menu(): void

@@ -34,9 +34,6 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value.','.UserRole::Archite
 
 Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/konsultasi')->name('consultation.admin.')->group(function () {
     Route::get('/', [AdminConsultationController::class, 'index'])->name('index');
-    // Sementara: hapus bersama tombolnya saat Payment memanggil ConsultationBilling::markPaid.
-    Route::post('/{consultation}/tandai-dibayar', [AdminConsultationController::class, 'markPaid'])
-        ->where('consultation', '[0-9]{1,18}')->name('mark-paid');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/konsultasi')->name('consultation.architect.')->group(function () {

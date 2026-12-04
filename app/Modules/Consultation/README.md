@@ -23,8 +23,6 @@
 | `consultation.architect.accept` | POST `/arsitek/konsultasi/{consultation}/terima` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Terima pengajuan |
 | `consultation.architect.reject` | POST `/arsitek/konsultasi/{consultation}/tolak` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Tolak dengan `reason` |
 | `consultation.admin.index` | GET `/admin/konsultasi` (`?status={status}\|all&search=`) | `auth`, `role:admin` | Metadata konsultasi berbayar (tanpa isi pesan); tab bawaan Menunggu pembayaran; cari nama klien/arsitek; filter tidak dikenal dialihkan ke rute tanpa query |
-| `consultation.admin.mark-paid` | POST `/admin/konsultasi/{consultation}/tandai-dibayar` | `auth`, `role:admin` | **Sementara** (hapus saat Payment rilis): memanggil `ConsultationBilling::markPaid`; tombol hanya muncul bila `require_payment` true dan status `awaiting_payment` |
-
 API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicatat lain:
 
 | Method & URI | Keterangan |
@@ -41,8 +39,6 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 | POST `consultations/{id}/messages` (`role:client,architect`) | `body` → 201 `ConsultationMessageResource`; 422 `body` bila kosong, terlalu panjang, atau konsultasi bukan `active`; 403 bila bukan peserta |
 | POST `consultations/{id}/complete` | 200 "Konsultasi diselesaikan."; 422 `status` bila bukan `active`; 403 bila bukan klien pemilik |
 | GET `admin/consultations` (`role:admin`) | Metadata konsultasi berbayar terpaginasi (tanpa `messages`); `?status=`/`all` (bawaan `awaiting_payment`), `?search=` |
-| POST `admin/consultations/{id}/mark-paid` (`role:admin`) | **Sementara.** 200 "Pembayaran DP ditandai."; 422 `status` |
-
 ## Untuk Payment (Azra): kaitan pembayaran (P-05, P-06)
 
 - **Kontrak:** `App\Modules\Consultation\Contracts\ConsultationBilling` (singleton, diikat ke `ConsultationBillingService`).
@@ -53,7 +49,7 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 - **Dasar tagihan:** `consultations.price` (salinan harga paket saat diajukan) dan `Consultation::downPayment()` mendelegasikan ke `Payment\Support\PaymentSplit::downPayment()` (250000 menjadi 125000; 250001 juga 125000). Persen DP satu sumber: `teman_arsitek.payment.down_payment_percent`; konstanta persen DP lama sudah dihapus.
 - **P-05:** setelah arsitek menerima dan `consultation.require_payment` true, status `awaiting_payment`; Payment memanggil `markPaid` saat DP terverifikasi. Bila `require_payment` false, konsultasi langsung `active`.
 - **P-06:** klien menutup konsultasi aktif menjadi `completed` dengan event `ConsultationCompleted` (pemicu pelunasan). Chat tidak dikunci menunggu pelunasan; setelah `completed` percakapan hanya-baca.
-- **Sementara, harus dihapus saat Payment rilis:** rute web `consultation.admin.mark-paid`, rute API `admin/consultations/{id}/mark-paid`, tombol "Tandai DP diterima (sementara)" dan catatannya di `resources/views/admin/index.blade.php`, serta method `markPaid` pada kedua controller admin. Halaman daftar admin (metadata saja, P-10) tetap dipakai.
+- **Dihapus iterasi 6:** rute penandaan DP sementara beserta tombolnya. DP diverifikasi lewat `payment.admin.payments.*` yang memanggil `ConsultationBilling::markPaid`. Halaman daftar admin (metadata saja, P-10) tetap dipakai dan memuat tautan "Lihat pembayaran".
 - **Shared:** menu "Konsultasi" ditambahkan ke `$teamMenu` pada `Shared/resources/views/partials/admin-sidebar.blade.php` (perubahan minimal satu baris, butuh persetujuan ketiga pemilik).
 
 ## Kotak masuk arsitek: terima dan tolak (FR-13)
@@ -139,7 +135,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 | `klien@` | `arsitek@` | Renovasi dapur rumah tipe 45 | `completed` | 6 (diakhiri pesan sistem) |
 | `klien@` | `arsitek1@` | Rumah tumbuh di lahan 6 x 15 m | `active` | 4; pesan terakhir arsitek belum dibaca klien ("1 baru") |
 | `klien@` | `arsitek@` | Desain fasad rumah dua lantai | `requested` | 1 |
-| `klien1@` | `arsitek@` | Konsultasi tata letak kos-kosan | `awaiting_payment` | 2 (tombol "Tandai DP diterima" di `/admin/konsultasi`) |
+| `klien1@` | `arsitek@` | Konsultasi tata letak kos-kosan | `awaiting_payment` | 2 (bukti DP di `/admin/pembayaran`) |
 | `klien2@` | `arsitek1@` | Rumah di Lembang | `rejected` ("Jadwal saya penuh bulan ini.") | 2 |
 | `klien3@` | `arsitek@` | Perluasan kamar tidur | `completed` | 3 |
 | `klien4@` | `arsitek1@` | Desain carport | `completed` | 3 |
@@ -155,7 +151,7 @@ Dua Tanya Singkat dibuat lewat `QuickQuestionService::ask`, jadi memakai kuota `
 | FR-10 Klien mengajukan konsultasi | Selesai (pengajuan, pembatalan, Konsultasi Saya) | `tests/Feature/Consultation/ConsultationRequestTest.php`, `ConsultationApiTest.php`, `ConsultationSchemaTest.php`, `tests/Feature/Shared/PublicLayoutTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
 | K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
 | FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
-| K-02 Kaitan pembayaran: kontrak `ConsultationBilling` + tombol DP sementara admin | Selesai (menunggu tinjauan Azra) | `tests/Feature/Consultation/ConsultationBillingTest.php`, `AdminConsultationTest.php` |
+| K-02 Kaitan pembayaran: kontrak `ConsultationBilling` (DP diverifikasi lewat modul Payment) | Selesai | `tests/Feature/Consultation/ConsultationBillingTest.php`, `AdminConsultationTest.php` |
 | FR-13 Percakapan (bubble chat, polling, belum-dibaca, selesaikan) | Selesai | `tests/Feature/Consultation/ChatServiceTest.php`, `ChatWebTest.php`, `ChatApiTest.php` |
 | FR-10 Tombol "Ajukan Konsultasi" dan "Tanya Singkat" di profil arsitek (slot `profil-aksi`) | Selesai | `tests/Feature/Consultation/ProfileActionsSlotTest.php`, `tests/Feature/Architect/PublicProfileSlotsTest.php` |
 
