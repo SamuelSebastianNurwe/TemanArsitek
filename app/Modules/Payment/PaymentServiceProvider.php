@@ -2,10 +2,12 @@
 
 namespace App\Modules\Payment;
 
+use App\Modules\Booking\Events\BookingCancelled;
 use App\Modules\Booking\Events\BookingCompleted;
 use App\Modules\Payment\Contracts\PaymentLedger;
 use App\Modules\Payment\Http\Composers\BookingSummaryComposer;
 use App\Modules\Payment\Http\Composers\ConsultationBillComposer;
+use App\Modules\Payment\Listeners\CancelUnreleasedPayouts;
 use App\Modules\Payment\Listeners\MakeHeldPayoutsReady;
 use App\Modules\Payment\Services\PaymentQueryService;
 use App\Modules\Shared\Providers\ModuleServiceProvider;
@@ -24,6 +26,7 @@ class PaymentServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(BookingCompleted::class, MakeHeldPayoutsReady::class);
+        Event::listen(BookingCancelled::class, CancelUnreleasedPayouts::class);
         View::composer('payment::partials.booking-summary', BookingSummaryComposer::class);
         View::composer('consultation::chat.show', ConsultationBillComposer::class);
     }

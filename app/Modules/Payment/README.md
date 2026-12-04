@@ -44,7 +44,8 @@ Rute web admin (`auth` + `role:admin`): `payment.admin.payouts.index` (`GET /adm
 - `cancelUnreleasedForBooking` (`held`/`pending` menjadi `cancelled`, dana yang sudah `released` tidak disentuh) dan `makeHeldReadyForBooking` (`held` menjadi `pending` + `ready_at`) disediakan untuk alur selesai/batal/sengketa pesanan.
 - Ringkasan pembayaran di detail pesanan menampilkan status penyaluran hanya untuk arsitek dan admin.
 - Listener `Listeners\MakeHeldPayoutsReady` (didaftarkan di `PaymentServiceProvider`) mendengarkan `BookingCompleted` dan memanggil `makeHeldReadyForBooking`: dana pelunasan yang `held` menjadi `pending` setelah klien mengonfirmasi pekerjaan selesai (P-04).
-- Test: `PayoutTest`, `Booking\CompletionConfirmationTest`.
+- Listener `Listeners\CancelUnreleasedPayouts` (didaftarkan di `PaymentServiceProvider`) mendengarkan `BookingCancelled` dan memanggil `cancelUnreleasedForBooking` dengan catatan "Pesanan dibatalkan: {alasan}": dana `held`/`pending` menjadi `cancelled`, dana `released` tidak ditarik; pesanan yang dibatalkan sebelum DP tidak punya payout (0 baris).
+- Test: `PayoutTest`, `Booking\CompletionConfirmationTest`, `Booking\DisputeTest`.
 
 ## Unggah bukti (FR-05, FR-06)
 
