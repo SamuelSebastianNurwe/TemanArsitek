@@ -92,6 +92,55 @@
   </x-modal>
 @endif
 
+@if ($isArchitectOwner && $booking->status === BookingStatus::InProgress && $booking->revision_note)
+  <x-alert type="warning"><span>Klien meminta revisi: {{ $booking->revision_note }}</span></x-alert>
+@endif
+
+@if ($isArchitectOwner && $booking->status === BookingStatus::AwaitingSettlement)
+  <x-alert type="info"><span>Menunggu pelunasan klien.</span></x-alert>
+@endif
+
+@if ($isArchitectOwner && $booking->status === BookingStatus::AwaitingConfirmation)
+  <x-alert type="info"><span>Pelunasan sudah diverifikasi dan ditahan admin. Menunggu konfirmasi klien.</span></x-alert>
+@endif
+
+@if ($isClientOwner && $booking->status === BookingStatus::AwaitingSettlement)
+  <x-alert type="info">
+    <span>Arsitek mengajukan pekerjaan selesai. Bayar pelunasan {{ \App\Modules\Catalog\Support\Rupiah::format(\App\Modules\Payment\Support\PaymentSplit::settlement((int) $booking->offer_amount)) }}; dana ditahan admin sampai Anda mengonfirmasi.</span>
+  </x-alert>
+@endif
+
+@if ($isClientOwner && $booking->status === BookingStatus::AwaitingConfirmation)
+  <section class="card" aria-labelledby="confirm-title">
+    <h2 id="confirm-title" class="section-title" style="margin-bottom: 14px">Konfirmasi Pekerjaan</h2>
+    <p class="text-muted">Periksa hasil pekerjaan arsitek. Dana pelunasan tetap ditahan selama revisi.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
+      <form method="POST" action="{{ route('booking.client.confirm-completion', $booking->id) }}" data-confirm="Konfirmasi pekerjaan selesai? Dana pelunasan akan disalurkan ke arsitek.">
+        @csrf
+        <button type="submit" class="btn btn-primary">Konfirmasi Pekerjaan Selesai</button>
+      </form>
+      <button type="button" class="btn btn-danger-outline" data-modal-open="modal-minta-revisi">Minta Revisi</button>
+    </div>
+  </section>
+
+  <x-modal id="modal-minta-revisi" title="Minta revisi pekerjaan?" :open="$errors->has('reason') && $modal === 'revision'">
+    <form method="POST" action="{{ route('booking.client.request-revision', $booking->id) }}" novalidate>
+      @csrf
+      <input type="hidden" name="modal" value="revision">
+      <p class="text-muted" style="margin: 8px 0 18px">Dana pelunasan tetap ditahan selama revisi.</p>
+      <div class="form-group">
+        <label for="reason-revision">Catatan revisi<span class="form-required" aria-hidden="true">*</span></label>
+        <textarea id="reason-revision" name="reason" rows="4" maxlength="{{ $reasonMax }}">{{ $modal === 'revision' ? old('reason') : '' }}</textarea>
+        @if ($modal === 'revision') @error('reason')<p class="form-error" role="alert">{{ $message }}</p>@enderror @endif
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn-secondary" data-modal-close>Batal</button>
+        <button type="submit" class="btn btn-danger">Kirim permintaan revisi</button>
+      </div>
+    </form>
+  </x-modal>
+@endif
+
 @if ($isClientOwner && in_array($booking->status, [BookingStatus::Pending, BookingStatus::AwaitingDownPayment], true))
   <section class="card" aria-labelledby="cancel-title">
     <h2 id="cancel-title" class="section-title" style="margin-bottom: 14px">Batalkan Pesanan</h2>

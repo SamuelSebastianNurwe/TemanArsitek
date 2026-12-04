@@ -18,6 +18,10 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->group(function () 
         ->where('booking', '[0-9]{1,18}')->name('booking.client.decline-offer');
     Route::post('/pesanan/{booking}/batalkan', [ClientBookingController::class, 'cancel'])
         ->where('booking', '[0-9]{1,18}')->name('booking.client.cancel');
+    Route::post('/pesanan/{booking}/konfirmasi-selesai', [ClientBookingController::class, 'confirmCompletion'])
+        ->where('booking', '[0-9]{1,18}')->name('booking.client.confirm-completion');
+    Route::post('/pesanan/{booking}/minta-revisi', [ClientBookingController::class, 'requestRevision'])
+        ->where('booking', '[0-9]{1,18}')->name('booking.client.request-revision');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek/pesanan')->name('booking.architect.')->group(function () {

@@ -7,6 +7,7 @@ use App\Modules\Booking\Http\Requests\BookingIndexRequest;
 use App\Modules\Booking\Http\Requests\DeclineOfferRequest;
 use App\Modules\Booking\Http\Requests\ReasonRequest;
 use App\Modules\Booking\Http\Requests\StoreBookingRequest;
+use App\Modules\Booking\Services\BookingLifecycleService;
 use App\Modules\Booking\Services\BookingResponseService;
 use App\Modules\Booking\Services\BookingService;
 use App\Modules\Shared\Http\Controllers\Controller;
@@ -20,6 +21,7 @@ class ClientBookingController extends Controller
     public function __construct(
         private readonly BookingService $bookings,
         private readonly BookingResponseService $responses,
+        private readonly BookingLifecycleService $lifecycle,
     ) {}
 
     public function index(BookingIndexRequest $request): View
@@ -88,5 +90,25 @@ class ClientBookingController extends Controller
         $this->responses->cancel($target, $request->user(), $request->reason());
 
         return back()->with('status', 'Pesanan dibatalkan.');
+    }
+
+    public function confirmCompletion(Request $request, int $booking): RedirectResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('confirmCompletion', $target);
+
+        $this->lifecycle->confirmCompletion($target, $request->user());
+
+        return back()->with('status', 'Pekerjaan dikonfirmasi selesai. Terima kasih!');
+    }
+
+    public function requestRevision(ReasonRequest $request, int $booking): RedirectResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('confirmCompletion', $target);
+
+        $this->lifecycle->requestRevision($target, $request->user(), $request->reason());
+
+        return back()->with('status', 'Permintaan revisi terkirim.');
     }
 }

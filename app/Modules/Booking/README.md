@@ -103,6 +103,16 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 API: POST `bookings/{id}/accept` (body penawaran) dan `reject` (arsitek); `accept-offer`, `decline-offer`, `cancel` (klien); GET `bookings` juga untuk arsitek (filter `pending|offered|active|closed|all`, 422 bila tidak dikenal).
 
+## Pengajuan selesai dan konfirmasi klien (P-04)
+
+`BookingLifecycleService` (transaksi + `lockForUpdate` + cek status asal; galat kunci `status`): `requestCompletion` (dari `in_progress`; `settlement_paid_at` kosong menjadi `awaiting_settlement`, terisi setelah revisi menjadi `awaiting_confirmation`; mengisi `completion_requested_at`, mengosongkan `revision_note`), `confirmCompletion` (dari `awaiting_confirmation` menjadi `completed`, mengisi `completion_confirmed_at` dan `completed_at`, event `BookingCompleted`), `requestRevision` (dari `awaiting_confirmation` kembali ke `in_progress` dengan `revision_note`; dana pelunasan tetap `held`). Pengajuan dipicu modul ProjectProgress lewat `ProjectCompletionService`; listener Payment `MakeHeldPayoutsReady` menyiapkan dana setelah `BookingCompleted`.
+
+| Nama | Method dan URI | Peran |
+|---|---|---|
+| `booking.client.confirm-completion` / `request-revision` | POST `/pesanan/{booking}/konfirmasi-selesai` / `minta-revisi` (`reason` wajib) | klien pemilik |
+
+API: POST `bookings/{id}/confirm-completion` dan `request-revision` (klien pemilik, 200; 422 bila status salah atau catatan kosong). Test: `tests/Feature/Booking/CompletionConfirmationTest.php`.
+
 ## Status FR
 
 | FR | Status | Bukti test |

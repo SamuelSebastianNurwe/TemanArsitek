@@ -13,6 +13,10 @@ Route::prefix('v1/booking')->group(function () {
             ->where('booking', '[0-9]{1,18}');
         Route::post('bookings/{booking}/cancel', [BookingController::class, 'cancel'])
             ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/confirm-completion', [BookingController::class, 'confirmCompletion'])
+            ->where('booking', '[0-9]{1,18}');
+        Route::post('bookings/{booking}/request-revision', [BookingController::class, 'requestRevision'])
+            ->where('booking', '[0-9]{1,18}');
     });
 
     Route::middleware(['auth.token', 'role:'.UserRole::Architect->value])->group(function () {

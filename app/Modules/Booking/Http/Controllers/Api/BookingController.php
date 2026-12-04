@@ -9,6 +9,7 @@ use App\Modules\Booking\Http\Requests\SendOfferRequest;
 use App\Modules\Booking\Http\Requests\StoreBookingRequest;
 use App\Modules\Booking\Http\Resources\BookingResource;
 use App\Modules\Booking\Models\Booking;
+use App\Modules\Booking\Services\BookingLifecycleService;
 use App\Modules\Booking\Services\BookingResponseService;
 use App\Modules\Booking\Services\BookingService;
 use App\Modules\Shared\Http\Controllers\Controller;
@@ -22,6 +23,7 @@ class BookingController extends Controller
     public function __construct(
         private readonly BookingService $bookings,
         private readonly BookingResponseService $responses,
+        private readonly BookingLifecycleService $lifecycle,
     ) {}
 
     public function index(ApiBookingIndexRequest $request): AnonymousResourceCollection
@@ -81,6 +83,22 @@ class BookingController extends Controller
         Gate::authorize('cancel', $target);
 
         return $this->respond($this->responses->cancel($target, $request->user(), $request->reason()), 'Pesanan dibatalkan.');
+    }
+
+    public function confirmCompletion(Request $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('confirmCompletion', $target);
+
+        return $this->respond($this->lifecycle->confirmCompletion($target, $request->user()), 'Pekerjaan dikonfirmasi selesai. Terima kasih!');
+    }
+
+    public function requestRevision(ReasonRequest $request, int $booking): JsonResponse
+    {
+        $target = $this->bookings->findWithParties($booking);
+        Gate::authorize('confirmCompletion', $target);
+
+        return $this->respond($this->lifecycle->requestRevision($target, $request->user(), $request->reason()), 'Permintaan revisi terkirim.');
     }
 
     private function respond(Booking $booking, string $message): JsonResponse
