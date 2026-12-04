@@ -57,6 +57,8 @@
 
     @include('payment::partials.booking-summary', ['booking' => $booking])
 
+    @include('project-progress::partials.timeline', ['booking' => $booking])
+
     @include('booking::partials.actions')
   </div>
 @endsection
