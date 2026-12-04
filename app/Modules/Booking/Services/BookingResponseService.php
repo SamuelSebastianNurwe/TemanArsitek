@@ -9,6 +9,8 @@ use App\Modules\Booking\Events\BookingAccepted;
 use App\Modules\Booking\Events\BookingCancelled;
 use App\Modules\Booking\Events\BookingRejected;
 use App\Modules\Booking\Models\Booking;
+use App\Modules\Payment\Contracts\PaymentLedger;
+use App\Modules\Payment\Enums\PayableType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -19,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 class BookingResponseService
 {
     private const DEFAULT_DECLINE_REASON = 'Klien menolak penawaran.';
+
+    public function __construct(private readonly PaymentLedger $ledger) {}
 
     /**
      * @throws ValidationException bila pesanan tidak lagi menunggu tanggapan
@@ -94,6 +98,10 @@ class BookingResponseService
                 [BookingStatus::Pending, BookingStatus::AwaitingDownPayment],
                 'Pesanan ini tidak bisa dibatalkan lagi.',
             );
+
+            if ($this->ledger->hasPendingSubmission(PayableType::Booking, $locked->id)) {
+                throw ValidationException::withMessages(['status' => 'Bukti DP sedang diverifikasi admin, pesanan belum bisa dibatalkan.']);
+            }
 
             return $this->cancelLocked($locked, $client, $reason);
         });

@@ -77,7 +77,19 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 ## Event
 
-`BookingCreated`, `BookingAccepted` (penawaran terkirim), `BookingRejected`, `BookingCancelled` (pembatalan atau penolakan penawaran oleh klien; P-17) sudah ada. `BookingCompleted` belum dibuat.
+`BookingCreated`, `BookingAccepted` (penawaran terkirim), `BookingRejected`, `BookingCancelled` (pembatalan atau penolakan penawaran oleh klien; P-17) sudah ada. `BookingCompleted` sudah didefinisikan (final, `ShouldDispatchAfterCommit`) tetapi baru dikirim saat klien mengonfirmasi hasil pekerjaan (Task 10); pelunasan terverifikasi tidak mengirimnya.
+
+## Kontrak untuk Payment
+
+`Contracts\BookingBilling` (singleton, diikat ke `BookingBillingService`), dipanggil Payment di dalam transaksinya sendiri (transaksi bersarang menjadi savepoint). Setiap perubahan mengunci baris dan memeriksa ulang status; galat berupa `ValidationException` kunci `status`.
+
+- `find(int): ?Booking`
+- `markDownPaymentPaid(int): Booking`: `awaiting_down_payment` menjadi `in_progress` (`started_at`). Galat "Pesanan ini tidak sedang menunggu DP."
+- `markSettlementPaid(int): Booking`: `awaiting_settlement` menjadi `awaiting_confirmation` (`settlement_paid_at`), tanpa `BookingCompleted`. Galat "Pesanan ini tidak sedang menunggu pelunasan."
+- `isOnHold(int): bool`: true bila `disputed`.
+- `dueForClient(User): Collection`: pesanan klien berstatus `awaiting_down_payment` atau `awaiting_settlement` dengan `architectProfile.user`.
+
+`BookingResponseService::cancel` menolak pembatalan bila `PaymentLedger::hasPendingSubmission` untuk pesanan itu bernilai true ("Bukti DP sedang diverifikasi admin, pesanan belum bisa dibatalkan."). Test: `BookingBillingTest`.
 
 ## Tanggapan arsitek dan keputusan klien
 
