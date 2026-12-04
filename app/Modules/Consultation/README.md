@@ -115,7 +115,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 
 ## Enum
 
-`ConsultationType` (`quick`, `paid`), `ConsultationStatus` (7 status; `isOpen()`, `acceptsMessages()`, `openStatuses()`), `MessageSenderRole`, `QuickTopic` (6 topik Tanya Singkat). Semua punya `label()`; status dan peran pengirim punya `badgeVariant()`.
+`ConsultationType` (`quick`, `paid`), `ConsultationStatus` (7 status; `isOpen()`, `acceptsMessages()`, `openStatuses()`), `MessageSenderRole`, `QuickTopic` (6 topik Tanya Singkat). Semua punya `label()`; status punya `badgeVariant()`.
 
 ## Aturan data
 
