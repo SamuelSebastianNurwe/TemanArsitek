@@ -251,7 +251,7 @@ class ChatWebTest extends TestCase
         $this->assertSame(0, $unread());
     }
 
-    public function test_client_completes_and_review_link_absent_until_route_exists(): void
+    public function test_client_completes_and_review_link_appears(): void
     {
         Event::fake([ConsultationCompleted::class]);
         $consultation = Consultation::factory()->active()->create();
@@ -266,7 +266,7 @@ class ChatWebTest extends TestCase
         $this->actingAs($consultation->client)->get($this->url($consultation))
             ->assertOk()
             ->assertSee('Percakapan ditutup dan hanya bisa dibaca.')
-            ->assertDontSee('Beri ulasan');
+            ->assertSee('Beri ulasan');
 
         $this->actingAs($consultation->client)->post($this->url($consultation, '/selesaikan'))
             ->assertSessionHasErrors(['status' => 'Hanya konsultasi yang sedang berlangsung yang bisa diselesaikan.']);

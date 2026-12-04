@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Engagement` · **View:** `engagement::` · **Provider:** `EngagementServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia favorit (Task 8); ulasan dan moderasinya menyusul (Task 9–10).
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia favorit (Task 8) dan tulis/ubah ulasan (Task 9); daftar ulasan publik, rata-rata, dan moderasi menyusul (Task 10-11).
 
 ## Rute
 
@@ -32,7 +32,26 @@ API (`auth.token` + `role:client`), prefiks `/api/v1/engagement`:
 ## Tabel milik modul
 
 - `favorites`: `id`, `user_id` (FK `users`, cascade), `design_id` (FK `designs`, nullable, cascade), `architect_id` (FK `architect_profiles`, nullable, cascade), timestamps; unik `[user_id, design_id]` dan `[user_id, architect_id]`. Tepat satu dari `design_id`/`architect_id` terisi. Model `Favorite` tanpa mass assignment (service memakai `forceFill`).
-- `reviews` (belum dibuat; Task 9).
+- `reviews`: `id`, `client_id` (FK `users`, cascade), `architect_id` (FK `architect_profiles`, cascade), `rating` (1-5), `comment`, `status` (`published`/`hidden`, bawaan `published`), `hidden_reason`, `hidden_at`, `hidden_by` (FK `users`, nullOnDelete), timestamps; unik `[client_id, architect_id]`; indeks `[architect_id, status, created_at]`. Model `Review` hanya mengizinkan mass assignment `rating` dan `comment`; `client_id`/`architect_id` diisi service lewat `forceFill`.
+
+## Ulasan (FR-11, P-13, P-14, P-15)
+
+| Nama | Method & URI | Middleware | Keterangan |
+|---|---|---|---|
+| `engagement.reviews.edit` | GET `/arsitek/{architectProfile}/ulasan/tulis` | `auth`, `role:client` | Form peringkat (5 radio "1 bintang"..."5 bintang", tanpa JS) + komentar; `{architectProfile}` = id profil arsitek. 404 bila arsitek tidak publik, 403 + pesan bila belum layak; ulasan tersembunyi menampilkan alasan |
+| `engagement.reviews.save` | PUT `/arsitek/{architectProfile}/ulasan` | `auth`, `role:client` | Membuat/mengubah satu ulasan per klien-arsitek; kembali ke profil publik dengan "Ulasan disimpan. Terima kasih!" |
+
+API (`auth.token` + `role:client`): PUT `/api/v1/engagement/reviews/architects/{architectProfile}` dengan `rating` (1-5) dan `comment` (10-1000 karakter) -> 201 (baru) / 200 (diubah) `ReviewResource`; 403 bila belum layak; 404 bila arsitek tidak publik; 422 validasi. `reviewer_name` selalu disingkat ("Budi Santoso Wijaya" -> "Budi W."), `hidden_reason` hanya terlihat oleh penulis dan admin.
+
+### Kontrak kelayakan `ReviewEligibilityCheck`
+
+- Klien boleh menulis bila: berperan klien, arsitek publik, dan (sudah punya ulasan **atau** salah satu check bertag mengizinkan). Mengubah ulasan yang sudah ada tidak mengubah status moderasinya.
+- Implementasi bawaan: `Consultation\Support\CompletedConsultationReviewCheck` (konsultasi berbayar `completed` klien-arsitek), didaftarkan di `ConsultationServiceProvider::register()`.
+- Modul lain (mis. `Booking` milik Azra) cukup mengimplementasikan `App\Modules\Engagement\Contracts\ReviewEligibilityCheck` dan mendaftarkannya di `register()` providernya sendiri tanpa mengubah `Engagement`:
+
+```php
+$this->app->tag([PesananSelesaiReviewCheck::class], ReviewEligibilityCheck::TAG);
+```
 
 ## Event
 
@@ -43,7 +62,7 @@ Tidak ada yang ditetapkan.
 | FR | Status | Bukti test |
 |---|---|---|
 | FR-09 Favorit | Selesai | `tests/Feature/Engagement/FavoriteTest.php`, `FavoriteApiTest.php`, `tests/Unit/Engagement/EngagementEnumsTest.php` |
-| FR-11 Ulasan & peringkat | Belum | - |
+| FR-11 Ulasan & peringkat | Sebagian (tulis/ubah ulasan selesai; daftar publik, rata-rata, dan moderasi menyusul Task 10-11) | `tests/Feature/Engagement/ReviewTest.php`, `ReviewApiTest.php`, `ReviewEligibilityTest.php`, `tests/Unit/Engagement/ReviewerNameTest.php` |
 | FR-14 (moderasi ulasan) | Belum | - |
 
 ## Keputusan terkait

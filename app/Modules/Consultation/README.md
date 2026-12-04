@@ -66,7 +66,8 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 - `ChatService`: `send` (transaksi + `lockForUpdate`; hanya `active`, selain itu galat `body` "Percakapan belum dibuka atau sudah ditutup."; peran dari `viewerRole()`; menaikkan penanda baca pengirim), `latest`/`hasOlder`/`after`/`window` (halaman `messages_page_size`, urut naik, `with('sender')`), `markRead` (query update tanpa mengubah `updated_at`). `ConsultationService::complete` menutup konsultasi (hanya `active`).
 - `ConsultationPolicy`: `view` = peserta (klien pemilik atau arsitek pemilik jenis `paid`); `sendMessage` = peserta (status non-aktif ditolak service sebagai galat form, bukan 403); `complete` = klien pemilik. Admin dan pihak lain 403.
 - Kirim pesan = form POST biasa (berfungsi tanpa JS). Pembaruan lewat polling `public/js/consultation-chat.js` (dimuat hanya di halaman chat) setiap `poll_interval_seconds` ke `consultation.messages.index?after={id}`; berhenti saat tab tersembunyi; isi pesan disisipkan lewat `textContent`; bila status berubah tampil "Status konsultasi berubah. Muat ulang halaman." Gaya gelembung di `public/style/consultation-chat.css` (milik modul, hanya token `var(--...)`).
-- Tautan "Beri ulasan" muncul untuk klien pada konsultasi `completed` hanya bila rute `engagement.reviews.edit` terdaftar (Engagement).
+- Tautan "Beri ulasan" muncul untuk klien pada konsultasi `completed` dan menuju `engagement.reviews.edit` dengan id profil arsitek (Engagement); guard `Route::has` dipertahankan.
+- **Kelayakan ulasan (P-13):** `Consultation\Support\CompletedConsultationReviewCheck` mengimplementasikan `Engagement\Contracts\ReviewEligibilityCheck` (ada konsultasi `paid` berstatus `completed` antara klien dan arsitek itu) dan didaftarkan lewat `$this->app->tag(..., ReviewEligibilityCheck::TAG)` di `ConsultationServiceProvider::register()`.
 
 ## Konsultasi berbayar: pengajuan dan pembatalan (FR-10)
 

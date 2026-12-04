@@ -5,6 +5,8 @@ namespace App\Modules\Consultation;
 use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Consultation\Contracts\ConsultationBilling;
 use App\Modules\Consultation\Services\ConsultationBillingService;
+use App\Modules\Consultation\Support\CompletedConsultationReviewCheck;
+use App\Modules\Engagement\Contracts\ReviewEligibilityCheck;
 use App\Modules\Shared\Providers\ModuleServiceProvider;
 
 class ConsultationServiceProvider extends ModuleServiceProvider
@@ -12,6 +14,7 @@ class ConsultationServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(ConsultationBilling::class, ConsultationBillingService::class);
+        $this->app->tag([CompletedConsultationReviewCheck::class], ReviewEligibilityCheck::TAG);
     }
 
     public function boot(): void
