@@ -1,11 +1,15 @@
 <?php
 
 use App\Modules\Engagement\Http\Controllers\Api\FavoriteController;
+use App\Modules\Engagement\Http\Controllers\Api\PublicReviewController;
 use App\Modules\Engagement\Http\Controllers\Api\ReviewController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/engagement')->group(function () {
+    Route::get('architects/{architectProfile}/reviews', [PublicReviewController::class, 'index'])
+        ->where('architectProfile', '[0-9]{1,18}');
+
     Route::middleware(['auth.token', 'role:'.UserRole::Client->value])->prefix('favorites')->group(function () {
         Route::get('/', [FavoriteController::class, 'index']);
 

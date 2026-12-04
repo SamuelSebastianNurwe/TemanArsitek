@@ -5,7 +5,11 @@ namespace App\Modules\Engagement\Services;
 use App\Modules\Architect\Models\ArchitectProfile;
 use App\Modules\Auth\Models\User;
 use App\Modules\Engagement\Models\Review;
+use App\Modules\Engagement\Support\RatingSummary;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +29,50 @@ class ReviewService
         }
 
         return $architect;
+    }
+
+    public function summaryFor(ArchitectProfile $architect): RatingSummary
+    {
+        $counts = Review::query()
+            ->published()
+            ->where('architect_id', $architect->id)
+            ->selectRaw('rating, COUNT(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating')
+            ->all();
+
+        return RatingSummary::fromCounts($counts);
+    }
+
+    /**
+     * @return Collection<int, Review>
+     */
+    public function latestPublished(ArchitectProfile $architect, int $limit): Collection
+    {
+        return $this->publishedQuery($architect)->limit($limit)->get();
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, Review>
+     */
+    public function paginatePublished(ArchitectProfile $architect): LengthAwarePaginator
+    {
+        return $this->publishedQuery($architect)
+            ->paginate(config('teman_arsitek.pagination.per_page'))
+            ->withQueryString();
+    }
+
+    /**
+     * @return Builder<Review>
+     */
+    private function publishedQuery(ArchitectProfile $architect): Builder
+    {
+        return Review::query()
+            ->published()
+            ->where('architect_id', $architect->id)
+            ->with('client')
+            ->latest()
+            ->latest('id');
     }
 
     public function findFor(User $client, ArchitectProfile $architect): ?Review

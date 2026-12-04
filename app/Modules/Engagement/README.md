@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Engagement` · **View:** `engagement::` · **Provider:** `EngagementServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia favorit (Task 8) dan tulis/ubah ulasan (Task 9); daftar ulasan publik, rata-rata, dan moderasi menyusul (Task 10-11).
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia favorit (Task 8), tulis/ubah ulasan (Task 9), serta rata-rata dan daftar ulasan publik (Task 10); moderasi menyusul (Task 11).
 
 ## Rute
 
@@ -38,8 +38,17 @@ API (`auth.token` + `role:client`), prefiks `/api/v1/engagement`:
 
 | Nama | Method & URI | Middleware | Keterangan |
 |---|---|---|---|
+| `engagement.reviews.index` | GET `/arsitek/{architectProfile}/ulasan` | publik | Ringkasan rating + daftar ulasan tampil berpaginasi (`pagination.per_page`); 404 bila arsitek tidak publik |
 | `engagement.reviews.edit` | GET `/arsitek/{architectProfile}/ulasan/tulis` | `auth`, `role:client` | Form peringkat (5 radio "1 bintang"..."5 bintang", tanpa JS) + komentar; `{architectProfile}` = id profil arsitek. 404 bila arsitek tidak publik, 403 + pesan bila belum layak; ulasan tersembunyi menampilkan alasan |
 | `engagement.reviews.save` | PUT `/arsitek/{architectProfile}/ulasan` | `auth`, `role:client` | Membuat/mengubah satu ulasan per klien-arsitek; kembali ke profil publik dengan "Ulasan disimpan. Terima kasih!" |
+
+API publik: GET `/api/v1/engagement/architects/{architectProfile}/reviews` -> `ReviewResource::collection` terpaginasi (hanya ulasan tampil; tanpa `hidden_reason`/`client_id`) dengan `meta.summary` = `{average, count, distribution}` (kunci distribusi 5..1); 404 bila arsitek tidak publik.
+
+### Tampilan rating (P-14, P-15, P-16)
+
+- Slot profil `ulasan` (`engagement::slots.reviews`): judul "Ulasan dan Peringkat", bintang + "4,5 dari 5 · 2 ulasan", batang distribusi 5 sampai 1, `profile_reviews_limit` (3) ulasan terbaru dengan nama disingkat, tautan "Lihat semua ulasan" bila lebih banyak, tombol "Tulis ulasan"/"Ubah ulasan Anda" hanya bila klien layak. Bagian tetap tampil dengan "Belum ada ulasan untuk arsitek ini." bila kosong. View composer memakai satu query ringkasan (`ReviewService::summaryFor`, GROUP BY rating) dan satu query ulasan terbaru (`with('client')`).
+- Slot kartu `kartu-rating` (`engagement::slots.card-rating`): "4,5 (2)" atau "Belum ada ulasan". Datanya dari ekstensi kueri kartu (`PublicProfileSlots::extendCardQuery`): `withAvg` (`rating_average`) dan `withCount` (`rating_count`) khusus ulasan `published`, sehingga dipakai otomatis oleh `/arsitek`, tab Arsitek `/cari`, Favorit Saya, dan API. Agregat di-cast `(float)`/`(int)` karena MySQL mengembalikan AVG sebagai string; `PublicArchitectResource` mengirim `rating_average` (dibulatkan 1 desimal) dan `rating_count`.
+- Kartu desain tidak menampilkan rating; filter/urut berdasarkan rating tidak dibuat (K-03). Gaya di `public/style/engagement.css` (dimuat lewat `@pushOnce('styles')` oleh komponen `engagement::stars`).
 
 API (`auth.token` + `role:client`): PUT `/api/v1/engagement/reviews/architects/{architectProfile}` dengan `rating` (1-5) dan `comment` (10-1000 karakter) -> 201 (baru) / 200 (diubah) `ReviewResource`; 403 bila belum layak; 404 bila arsitek tidak publik; 422 validasi. `reviewer_name` selalu disingkat ("Budi Santoso Wijaya" -> "Budi W."), `hidden_reason` hanya terlihat oleh penulis dan admin.
 
@@ -62,7 +71,7 @@ Tidak ada yang ditetapkan.
 | FR | Status | Bukti test |
 |---|---|---|
 | FR-09 Favorit | Selesai | `tests/Feature/Engagement/FavoriteTest.php`, `FavoriteApiTest.php`, `tests/Unit/Engagement/EngagementEnumsTest.php` |
-| FR-11 Ulasan & peringkat | Sebagian (tulis/ubah ulasan selesai; daftar publik, rata-rata, dan moderasi menyusul Task 10-11) | `tests/Feature/Engagement/ReviewTest.php`, `ReviewApiTest.php`, `ReviewEligibilityTest.php`, `tests/Unit/Engagement/ReviewerNameTest.php` |
+| FR-11 Ulasan & peringkat | Selesai (tulis/ubah, rata-rata, daftar publik; moderasi = FR-14 di bawah) | `tests/Feature/Engagement/ReviewTest.php`, `ReviewApiTest.php`, `ReviewEligibilityTest.php`, `RatingDisplayTest.php`, `PublicReviewApiTest.php`, `tests/Unit/Engagement/ReviewerNameTest.php` |
 | FR-14 (moderasi ulasan) | Belum | - |
 
 ## Keputusan terkait

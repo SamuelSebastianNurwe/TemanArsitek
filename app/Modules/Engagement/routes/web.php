@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Engagement\Http\Controllers\Web\FavoriteController;
+use App\Modules\Engagement\Http\Controllers\Web\PublicReviewController;
 use App\Modules\Engagement\Http\Controllers\Web\ReviewController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,9 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->prefix('favorit')-
     Route::delete('/arsitek/{architectProfile}', [FavoriteController::class, 'destroyArchitect'])
         ->where('architectProfile', '[0-9]{1,18}')->name('architects.destroy');
 });
+
+Route::get('/arsitek/{architectProfile}/ulasan', [PublicReviewController::class, 'index'])
+    ->where('architectProfile', '[0-9]{1,18}')->name('engagement.reviews.index');
 
 Route::middleware(['auth', 'role:'.UserRole::Client->value])->prefix('arsitek/{architectProfile}/ulasan')->name('engagement.reviews.')->group(function () {
     Route::get('/tulis', [ReviewController::class, 'edit'])

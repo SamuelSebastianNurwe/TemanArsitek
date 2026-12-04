@@ -1,0 +1,105 @@
+/* Bintang, ringkasan rating, dan daftar ulasan (modul Engagement). Hanya memakai token dari panel.css. */
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  line-height: 1;
+}
+
+.stars__star {
+  color: var(--color-border, #d0d5dd);
+  font-size: 20px;
+}
+
+.stars--sm .stars__star {
+  font-size: 14px;
+}
+
+.stars__star.is-filled {
+  color: #f5a623;
+}
+
+.public-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.rating-summary {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.rating-summary__total p {
+  margin: 4px 0 0;
+}
+
+.rating-bars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rating-bars__row {
+  display: grid;
+  grid-template-columns: 36px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.rating-bars__track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-border, #e4e7ec);
+}
+
+.rating-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #f5a623;
+}
+
+.rating-bars__count {
+  text-align: right;
+}
+
+.review-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list__item {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border, #e4e7ec);
+}
+
+.review-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.review-list__comment {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (min-width: 640px) {
+  .rating-summary {
+    grid-template-columns: 200px 1fr;
+    align-items: center;
+  }
+}
