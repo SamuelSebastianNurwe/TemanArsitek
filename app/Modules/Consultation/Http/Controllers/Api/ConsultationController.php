@@ -9,6 +9,7 @@ use App\Modules\Consultation\Http\Requests\RejectConsultationRequest;
 use App\Modules\Consultation\Http\Requests\RequestConsultationRequest;
 use App\Modules\Consultation\Http\Resources\ConsultationResource;
 use App\Modules\Consultation\Models\Consultation;
+use App\Modules\Consultation\Services\ChatService;
 use App\Modules\Consultation\Services\ConsultationResponseService;
 use App\Modules\Consultation\Services\ConsultationService;
 use App\Modules\Shared\Enums\UserRole;
@@ -24,6 +25,7 @@ class ConsultationController extends Controller
     public function __construct(
         private readonly ConsultationService $consultations,
         private readonly ConsultationResponseService $responses,
+        private readonly ChatService $chat,
     ) {}
 
     /**
@@ -36,6 +38,28 @@ class ConsultationController extends Controller
             : $this->consultations->paginateForClient($request->user(), app(ConsultationIndexRequest::class)->filter()->value);
 
         return ConsultationResource::collection($items)->additional(['message' => 'OK']);
+    }
+
+    public function show(Request $request, int $consultation): JsonResponse
+    {
+        $target = $this->consultations->findWithParties($consultation);
+        Gate::authorize('view', $target);
+
+        $target->setRelation('messages', $this->chat->latest($target, null));
+        $this->chat->markRead($target, $request->user());
+
+        return response()->json(['message' => 'OK', 'data' => new ConsultationResource($target)]);
+    }
+
+    public function complete(Request $request, int $consultation): JsonResponse
+    {
+        $target = $this->consultations->findWithParties($consultation);
+        Gate::authorize('complete', $target);
+
+        $completed = $this->consultations->complete($target, $request->user());
+        $completed->load('architectProfile.user');
+
+        return response()->json(['message' => 'Konsultasi diselesaikan.', 'data' => new ConsultationResource($completed)]);
     }
 
     public function accept(Request $request, int $consultation): JsonResponse

@@ -26,7 +26,9 @@ class ConsultationMessageResource extends JsonResource
             'sender_name' => $this->sender_role === MessageSenderRole::System
                 ? $this->sender_role->label()
                 : $this->sender?->name,
+            'is_mine' => $request->user() !== null && $this->isFrom($request->user()),
             'body' => $this->body,
+            'sent_label' => $this->created_at?->locale('id')->translatedFormat('j M Y, H:i'),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

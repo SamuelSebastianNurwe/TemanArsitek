@@ -46,7 +46,7 @@ class ConsultationRequestTest extends TestCase
         [$profile, $package] = $this->architectWithPackage();
 
         $this->actingAs($client)->post($this->createUrl($profile), $this->payload($package))
-            ->assertRedirect(route('consultation.client.index'))
+            ->assertRedirect(route('consultation.show', Consultation::query()->paid()->firstOrFail()))
             ->assertSessionHas('status', 'Pengajuan konsultasi terkirim. Arsitek akan menanggapi pengajuan Anda.');
 
         $consultation = Consultation::query()->paid()->firstOrFail();

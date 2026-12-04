@@ -44,12 +44,21 @@ class ClientConsultationController extends Controller
         $profile = $this->consultations->visibleArchitectOrFail($architect);
         $package = $this->consultations->findPackage($request->serviceId());
 
-        $this->consultations->request($request->user(), $profile, $package, $request->topic(), $request->message());
+        $consultation = $this->consultations->request($request->user(), $profile, $package, $request->topic(), $request->message());
 
-        // Task 6 mengalihkan ke consultation.show.
         return redirect()
-            ->route('consultation.client.index')
+            ->route('consultation.show', $consultation)
             ->with('status', 'Pengajuan konsultasi terkirim. Arsitek akan menanggapi pengajuan Anda.');
+    }
+
+    public function complete(Request $request, int $consultation): RedirectResponse
+    {
+        $target = $this->consultations->findOrFail($consultation);
+        Gate::authorize('complete', $target);
+
+        $this->consultations->complete($target, $request->user());
+
+        return redirect()->route('consultation.show', $target)->with('status', 'Konsultasi diselesaikan.');
     }
 
     public function cancel(Request $request, int $consultation): RedirectResponse

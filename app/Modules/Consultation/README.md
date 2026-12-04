@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Consultation` · **View:** `consultation::` · **Provider:** `ConsultationServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia skema, Tanya Singkat, serta pengajuan/pembatalan konsultasi berbayar dan "Konsultasi Saya" (Task 1–3); tanggapan arsitek, chat, dan admin menyusul.
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia skema, Tanya Singkat, pengajuan/pembatalan konsultasi berbayar, "Konsultasi Saya", kotak masuk arsitek, halaman admin, dan percakapan chat (Task 1–6).
 
 ## Rute
 
@@ -15,6 +15,10 @@
 | `consultation.client.create` | GET `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Form pengajuan konsultasi berbayar; arsitek harus publik (404) |
 | `consultation.client.store` | POST `/konsultasi/ajukan/{architect}` | `auth`, `role:client` | Kirim pengajuan (`service_id`, `topic`, `message`) |
 | `consultation.client.cancel` | POST `/konsultasi/{consultation}/batalkan` | `auth`, `role:client` + `ConsultationPolicy::cancel` | Batalkan saat `requested`/`awaiting_payment` |
+| `consultation.client.complete` | POST `/konsultasi/{consultation}/selesaikan` | `auth`, `role:client` + `ConsultationPolicy::complete` | Klien menandai konsultasi `active` selesai (P-06); event `ConsultationCompleted` |
+| `consultation.show` | GET `/konsultasi/{consultation}` (`?before={id}`) | `auth`, `role:client,architect` + `ConsultationPolicy::view` | Percakapan (bubble chat) di layout publik (klien) atau arsitek; membuka halaman menandai terbaca; parameter salah dialihkan ke rute tanpa query |
+| `consultation.messages.index` | GET `/konsultasi/{consultation}/pesan` (`?after=\|before=`) | idem | JSON polling `{data, meta{status, accepts_messages, last_id}}`; menandai terbaca |
+| `consultation.messages.store` | POST `/konsultasi/{consultation}/pesan` | idem | Kirim pesan (`body`); redirect ke `consultation.show#pesan-terakhir`; galat 422/form bila bukan `active` |
 | `consultation.architect.index` | GET `/arsitek/konsultasi` (`?status=requested\|awaiting_payment\|active\|closed\|all`) | `auth`, `role:architect` | Permintaan Konsultasi: tab Menunggu tanggapan (bawaan) dan lainnya; filter tidak dikenal dialihkan ke rute tanpa query |
 | `consultation.architect.accept` | POST `/arsitek/konsultasi/{consultation}/terima` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Terima pengajuan |
 | `consultation.architect.reject` | POST `/arsitek/konsultasi/{consultation}/tolak` | `auth`, `role:architect` + `ConsultationPolicy::respond` | Tolak dengan `reason` |
@@ -32,6 +36,10 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 | POST `consultations/{id}/reject` (`role:architect`) | `reason` → 200 "Pengajuan ditolak."; 422 `reason`/`status` |
 | POST `consultations` | `service_id`, `topic`, `message` → 201; arsitek diambil dari paket; 422 `service_id` bila paket tidak ada/nonaktif/bukan paket konsultasi/arsitek tidak publik atau masih ada konsultasi berjalan |
 | POST `consultations/{id}/cancel` | 200 "Konsultasi dibatalkan."; 422 `status` bila tidak bisa dibatalkan; 403 bila bukan milik klien |
+| GET `consultations/{id}` (`role:client,architect`) | Peserta saja (403 selain itu): `ConsultationResource` + pesan terakhir (`messages_page_size`, urut naik, `is_mine`); menandai terbaca |
+| GET `consultations/{id}/messages?after=\|before=` (`role:client,architect`) | `{data, meta{status, accepts_messages, last_id}}`; `after` = pesan lebih baru, `before` = halaman lebih lama; parameter bukan angka 422; menandai terbaca |
+| POST `consultations/{id}/messages` (`role:client,architect`) | `body` → 201 `ConsultationMessageResource`; 422 `body` bila kosong, terlalu panjang, atau konsultasi bukan `active`; 403 bila bukan peserta |
+| POST `consultations/{id}/complete` | 200 "Konsultasi diselesaikan."; 422 `status` bila bukan `active`; 403 bila bukan klien pemilik |
 | GET `admin/consultations` (`role:admin`) | Metadata konsultasi berbayar terpaginasi (tanpa `messages`); `?status=`/`all` (bawaan `awaiting_payment`), `?search=` |
 | POST `admin/consultations/{id}/mark-paid` (`role:admin`) | **Sementara.** 200 "Pembayaran DP ditandai."; 422 `status` |
 
@@ -42,7 +50,7 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
   - `markPaid(int $id): Consultation` mengubah `awaiting_payment` menjadi `active` (`paid_at`, `started_at`, pesan sistem "Pembayaran DP terverifikasi. Percakapan dibuka."), dalam transaksi dengan `lockForUpdate`. Selain `awaiting_payment` melempar `ValidationException` pada key `status`. Tidak men-dispatch event; pemicunya adalah `PaymentVerified` milik Payment.
 - **Dasar tagihan:** `consultations.price` (salinan harga paket saat diajukan) dan `Consultation::downPayment()` = `intdiv(price * 50, 100)` (250000 menjadi 125000; 250001 juga 125000). Konstanta `DOWN_PAYMENT_PERCENT` sementara sampai Payment menyediakan konfigurasinya.
 - **P-05:** setelah arsitek menerima dan `consultation.require_payment` true, status `awaiting_payment`; Payment memanggil `markPaid` saat DP terverifikasi. Bila `require_payment` false, konsultasi langsung `active`.
-- **P-06:** klien menutup konsultasi aktif menjadi `completed` dengan event `ConsultationCompleted` (pemicu pelunasan; dikerjakan pada task chat).
+- **P-06:** klien menutup konsultasi aktif menjadi `completed` dengan event `ConsultationCompleted` (pemicu pelunasan). Chat tidak dikunci menunggu pelunasan; setelah `completed` percakapan hanya-baca.
 - **Sementara, harus dihapus saat Payment rilis:** rute web `consultation.admin.mark-paid`, rute API `admin/consultations/{id}/mark-paid`, tombol "Tandai DP diterima (sementara)" dan catatannya di `resources/views/admin/index.blade.php`, serta method `markPaid` pada kedua controller admin. Halaman daftar admin (metadata saja, P-10) tetap dipakai.
 - **Shared:** menu "Konsultasi" ditambahkan ke `$teamMenu` pada `Shared/resources/views/partials/admin-sidebar.blade.php` (perubahan minimal satu baris, butuh persetujuan ketiga pemilik).
 
@@ -53,20 +61,27 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 - Otorisasi `ConsultationPolicy::respond`: arsitek pemilik dan jenis `paid` (Tanya Singkat 403).
 - Daftar memakai `ConsultationService::paginateForArchitect` (hanya `paid`, `withUnreadFor`, `with(client, firstMessage)`) dan `countForArchitect` (satu query GROUP BY).
 
+## Percakapan (bubble chat, FR-13; P-07 s.d. P-09)
+
+- `ChatService`: `send` (transaksi + `lockForUpdate`; hanya `active`, selain itu galat `body` "Percakapan belum dibuka atau sudah ditutup."; peran dari `viewerRole()`; menaikkan penanda baca pengirim), `latest`/`hasOlder`/`after`/`window` (halaman `messages_page_size`, urut naik, `with('sender')`), `markRead` (query update tanpa mengubah `updated_at`). `ConsultationService::complete` menutup konsultasi (hanya `active`).
+- `ConsultationPolicy`: `view` = peserta (klien pemilik atau arsitek pemilik jenis `paid`); `sendMessage` = peserta (status non-aktif ditolak service sebagai galat form, bukan 403); `complete` = klien pemilik. Admin dan pihak lain 403.
+- Kirim pesan = form POST biasa (berfungsi tanpa JS). Pembaruan lewat polling `public/js/consultation-chat.js` (dimuat hanya di halaman chat) setiap `poll_interval_seconds` ke `consultation.messages.index?after={id}`; berhenti saat tab tersembunyi; isi pesan disisipkan lewat `textContent`; bila status berubah tampil "Status konsultasi berubah. Muat ulang halaman." Gaya gelembung di `public/style/consultation-chat.css` (milik modul, hanya token `var(--...)`).
+- Tautan "Beri ulasan" muncul untuk klien pada konsultasi `completed` hanya bila rute `engagement.reviews.edit` terdaftar (Engagement).
+
 ## Konsultasi berbayar: pengajuan dan pembatalan (FR-10)
 
 - `ConsultationService::request` memeriksa arsitek `isPubliclyVisible()` (selain itu 404), paket milik arsitek itu, bertipe konsultasi, dan aktif; menolak bila klien masih punya konsultasi terbuka dengan arsitek yang sama (dicek dalam transaksi dengan `lockForUpdate` baris `users` klien). Membuat konsultasi `paid`/`requested` dengan salinan `package_name` dan `price` (= `price_min` paket), pesan pertama klien, dan penanda baca klien; lalu mengirim `ConsultationRequested`.
 - `ConsultationService::requestByPackage` dipakai API: arsitek diambil dari paket, sehingga setiap paket yang tidak bisa dipakai (termasuk milik arsitek tidak publik) menjadi galat 422 `service_id`; rute web memakai 404 untuk arsitek tidak publik.
 - `cancel` (dengan `lockForUpdate`): hanya `requested`/`awaiting_payment` → `cancelled`, mengisi `cancelled_at`, menambah pesan sistem "Konsultasi dibatalkan oleh klien."
 - "Konsultasi Saya" memakai `paginateForClient` (semua jenis, `withUnreadFor`, urut `last_message_at` desc) dan `countsForClient` untuk jumlah pada tab; Tanya Singkat ada di tab Selesai.
-- Setelah pengajuan terkirim web sementara menuju `consultation.client.index`; Task 6 mengalihkan ke `consultation.show`. Tombol "Buka" pada baris konsultasi baru tampil setelah rute `consultation.show` ada.
+- Setelah pengajuan terkirim web mengalihkan ke `consultation.show`; tombol "Buka" pada baris konsultasi membuka percakapan.
 
 ## Tanya Singkat (P-01 s.d. P-03)
 
 - Klien memilih topik (`QuickTopic`) dan menulis pertanyaan; `QuickQuestionService::ask` langsung membuat konsultasi `quick`/`answered` dengan 2 pesan (pertanyaan klien + jawaban `system` dari `config('teman_arsitek.consultation.quick_answers')`).
 - Bila `architect_id` diberikan (arsitek publik) dan arsitek punya paket konsultasi aktif, jawaban ditambah ajakan konsultasi berbayar dengan harga termurah.
 - Kuota 5 pertanyaan per klien per 30 hari bergulir (`quick_limit`, `quick_period_days`); `QuickQuota` menyimpan `limit`, `used`, `remaining`, `renewsAt`. Pemeriksaan dilakukan dalam transaksi dengan `lockForUpdate` pada baris `users` klien.
-- Setelah kirim, web sementara kembali ke form (`?arsitek=` dipertahankan); Task 6 mengalihkan ke `consultation.show`.
+- Setelah kirim, web mengalihkan ke `consultation.show` (percakapan dengan jawaban sistem; bila arsitek tujuan punya paket konsultasi aktif tampil tombol "Ajukan konsultasi berbayar").
 
 ## Tabel milik modul
 
@@ -106,7 +121,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 
 ## Event
 
-`ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (dikirim `ConsultationResponseService::accept/reject` setelah commit; konstruktor `Consultation $consultation`, status pada model membedakan terima (`awaiting_payment`/`active`) dan tolak (`rejected`)); `ConsultationCompleted` diusulkan di rencana iterasi 5.
+`ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (dikirim `ConsultationResponseService::accept/reject` setelah commit; konstruktor `Consultation $consultation`, status pada model membedakan terima (`awaiting_payment`/`active`) dan tolak (`rejected`)); `ConsultationCompleted` (P-06; dikirim `ConsultationService::complete` setelah commit; konstruktor `Consultation $consultation`; pemicu pelunasan untuk Payment; usulan masuk CLAUDE.md §3.6 lewat PR tiga pemilik).
 
 ## Status FR
 
@@ -116,7 +131,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 | K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai (tampilan jawaban di Task 6) | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
 | FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai (percakapan/chat menyusul di Task 6) | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
 | K-02 Kaitan pembayaran: kontrak `ConsultationBilling` + tombol DP sementara admin | Selesai (menunggu tinjauan Azra) | `tests/Feature/Consultation/ConsultationBillingTest.php`, `AdminConsultationTest.php` |
-| FR-13 Percakapan (bubble chat) | Belum | - |
+| FR-13 Percakapan (bubble chat, polling, belum-dibaca, selesaikan) | Selesai | `tests/Feature/Consultation/ChatServiceTest.php`, `ChatWebTest.php`, `ChatApiTest.php` |
 
 ## Keputusan terkait
 

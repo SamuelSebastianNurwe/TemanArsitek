@@ -11,6 +11,7 @@ use App\Modules\Consultation\Enums\ConsultationFilter;
 use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
+use App\Modules\Consultation\Events\ConsultationCompleted;
 use App\Modules\Consultation\Events\ConsultationRequested;
 use App\Modules\Consultation\Models\Consultation;
 use Illuminate\Database\Eloquent\Collection;
@@ -83,6 +84,51 @@ class ConsultationService
     public function findOrFail(int $id): Consultation
     {
         return Consultation::query()->findOrFail($id);
+    }
+
+    /**
+     * Konsultasi beserta pihak-pihaknya untuk halaman percakapan (tanpa N+1).
+     */
+    public function findWithParties(int $id): Consultation
+    {
+        return Consultation::query()->with(['client', 'architectProfile.user'])->findOrFail($id);
+    }
+
+    /**
+     * Arsitek tujuan Tanya Singkat yang bisa diajak ke konsultasi berbayar (publik dan punya paket konsultasi aktif).
+     */
+    public function invitableArchitect(Consultation $consultation): ?ArchitectProfile
+    {
+        $architect = $consultation->architectProfile;
+
+        if ($consultation->type !== ConsultationType::Quick || $architect === null || ! $architect->isPubliclyVisible()) {
+            return null;
+        }
+
+        return $this->consultationPackages($architect)->isEmpty() ? null : $architect;
+    }
+
+    /**
+     * @throws ValidationException bila bukan lagi berlangsung
+     */
+    public function complete(Consultation $consultation, User $client): Consultation
+    {
+        $completed = DB::transaction(function () use ($consultation) {
+            $locked = Consultation::query()->lockForUpdate()->findOrFail($consultation->id);
+
+            if ($locked->status !== ConsultationStatus::Active) {
+                throw ValidationException::withMessages(['status' => 'Hanya konsultasi yang sedang berlangsung yang bisa diselesaikan.']);
+            }
+
+            $locked->forceFill(['status' => ConsultationStatus::Completed, 'completed_at' => now(), 'last_message_at' => now()])->save();
+            $locked->appendMessage(MessageSenderRole::System, null, 'Klien menandai konsultasi selesai. Percakapan ditutup.');
+
+            return $locked;
+        });
+
+        event(new ConsultationCompleted($completed));
+
+        return $completed;
     }
 
     /**

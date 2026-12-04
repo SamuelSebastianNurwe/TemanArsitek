@@ -32,11 +32,10 @@ class QuickQuestionController extends Controller
     {
         $architect = $this->quickQuestions->findArchitect($request->architectId());
 
-        // Sementara ke form; Task 6 mengalihkan ke consultation.show.
-        $this->quickQuestions->ask($request->user(), $request->topic(), $request->question(), $architect);
+        $consultation = $this->quickQuestions->ask($request->user(), $request->topic(), $request->question(), $architect);
 
         return redirect()
-            ->route('consultation.quick.create', $architect === null ? [] : ['arsitek' => $architect->id])
+            ->route('consultation.show', $consultation)
             ->with('status', 'Pertanyaan terjawab. Lihat jawaban otomatis di bawah.');
     }
 }

@@ -56,19 +56,19 @@ class QuickQuestionWebTest extends TestCase
         $client = User::factory()->client()->create();
 
         $this->actingAs($client)->post(self::URL, ['topic' => 'cost', 'question' => self::QUESTION])
-            ->assertRedirect(route('consultation.quick.create'))
+            ->assertRedirect(route('consultation.show', Consultation::query()->quick()->forClient($client)->firstOrFail()))
             ->assertSessionHas('status', 'Pertanyaan terjawab. Lihat jawaban otomatis di bawah.');
 
         $this->assertSame(1, Consultation::query()->quick()->forClient($client)->count());
     }
 
-    public function test_store_with_architect_keeps_architect_in_redirect(): void
+    public function test_store_with_architect_redirects_to_conversation(): void
     {
         $client = User::factory()->client()->create();
         $profile = ArchitectProfile::factory()->verified()->create();
 
         $this->actingAs($client)->post(self::URL, ['topic' => 'cost', 'question' => self::QUESTION, 'architect_id' => $profile->id])
-            ->assertRedirect(route('consultation.quick.create', ['arsitek' => $profile->id]));
+            ->assertRedirect(route('consultation.show', Consultation::query()->quick()->firstOrFail()));
 
         $this->assertSame($profile->id, Consultation::query()->quick()->first()->architect_id);
     }
