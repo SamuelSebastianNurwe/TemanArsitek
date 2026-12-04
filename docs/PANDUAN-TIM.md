@@ -1,6 +1,6 @@
 # Panduan Tim Teman Arsitek
 
-Terakhir diperbarui: Iterasi 4 (2026-12-03)
+Terakhir diperbarui: Iterasi 5 (2026-12-04)
 
 Untuk Sandro dan Azra yang membangun fitur di atas repo ini. Isi panduan ini hanya yang benar-benar ada di kode saat ini. Hal yang belum ada ditandai "belum tersedia".
 
@@ -17,6 +17,47 @@ php artisan migrate:fresh --seed   # hanya di database LOKAL
 ```
 
 Lihat `.env` dulu: `DB_HOST` dan `DB_DATABASE` harus database lokal Anda (CLAUDE.md §3a).
+
+### Setelah PR iterasi 5 di-merge
+
+Sandro dan Azra, di branch masing-masing:
+
+```bash
+git fetch origin && git merge origin/main
+composer dump-autoload
+php artisan migrate        # 4 migrasi baru: consultations, consultation_messages, favorites, reviews
+php artisan db:seed        # HANYA di database LOKAL; aman diulang
+php artisan storage:link   # abaikan jika sudah ada
+```
+
+- Cek `.env` dulu (`DB_HOST`, `DB_DATABASE` harus database lokal). Di database bersama hanya `php artisan migrate`.
+- `DatabaseSeeder` kini berurutan Auth, Architect, Location, Category, CatalogDemo, Portfolio, ConsultationDemo, EngagementDemo (K-15). Kedua seeder baru hanya memakai akun demo standar dan paket/desain dari `CatalogDemoSeeder`, jadi `db:seed` harus dijalankan dengan seluruh urutan itu.
+- Ringkasan K-15 dan berkas `Shared` yang disentuh (menunggu review ketiga pemilik) ada di `docs/decisions.md`.
+
+#### Data demo konsultasi dan ulasan (iterasi 5)
+
+Konsultasi (`ConsultationDemoSeeder`, 9 baris; dilewati bila `klien@` sudah punya konsultasi):
+
+| Klien | Arsitek | Topik | Status |
+|---|---|---|---|
+| `klien@` | `arsitek@` | Renovasi dapur rumah tipe 45 | selesai (6 pesan) |
+| `klien@` | `arsitek1@` | Rumah tumbuh di lahan 6 x 15 m | berlangsung; 1 pesan arsitek belum dibaca ("1 baru") |
+| `klien@` | `arsitek@` | Desain fasad rumah dua lantai | menunggu tanggapan |
+| `klien1@` | `arsitek@` | Konsultasi tata letak kos-kosan | menunggu pembayaran |
+| `klien2@` | `arsitek1@` | Rumah di Lembang | ditolak |
+| `klien3@` | `arsitek@` | Perluasan kamar tidur | selesai |
+| `klien4@` | `arsitek1@` | Desain carport | selesai |
+| `klien@` | `arsitek@` / tanpa arsitek | Tanya Singkat biaya dan perizinan | dijawab sistem (2, memakai kuota `klien@`) |
+
+Favorit dan ulasan (`EngagementDemoSeeder`): `klien@` menyimpan 2 desain (Tropis Dago, Kontemporer Cimahi) dan arsitek `arsitek@`; `klien1@` menyimpan `arsitek@`. Ulasan `arsitek@`: bintang 5 (`klien@`) dan 4 (`klien3@`), rata-rata "4,5". Ulasan bintang 2 untuk `arsitek1@` (`klien4@`) disembunyikan admin ("Memuat nomor telepon pribadi.").
+
+Alur demo yang bisa dicoba:
+
+1. `klien@`: profil `arsitek@` (tombol Ajukan Konsultasi, Tanya Singkat, Simpan ke Favorit, ulasan 4,5), `/tanya-singkat` (sisa kuota), `/konsultasi` (lencana "1 baru"), `/favorit`.
+2. `klien@` dan `arsitek1@` di dua peramban: buka chat aktif, kirim pesan, muncul di sisi lain dalam 10 detik (polling).
+3. `arsitek@`: `/arsitek/konsultasi`, terima atau tolak pengajuan "Desain fasad rumah dua lantai"; klien yang diterima berstatus menunggu pembayaran.
+4. `admin@`: `/admin/konsultasi` tab Menunggu pembayaran, tekan "Tandai DP diterima (sementara)" pada kos-kosan; lalu `/admin/ulasan` (sembunyikan/pulihkan).
+5. `klien@`: konsultasi selesai dengan `arsitek@` menampilkan tautan "Beri ulasan" ke form ulasan (ulasan demo `klien@` sudah ada, jadi isinya bisa diubah).
 
 ### Setelah PR iterasi 4 di-merge
 
@@ -77,7 +118,7 @@ Desain hi-fi dan wireframe ada di `docs/desain/` (SVG, bisa dibuka di browser at
 
 ### Akun demo (hasil `db:seed`)
 
-Kata sandi semua akun demo: `password123` (K-06). Seeder ada di `app/Modules/Auth/database/seeders/`, `app/Modules/Architect/database/seeders/`, `app/Modules/Catalog/database/seeders/`, dan `app/Modules/Portfolio/database/seeders/`; modul lain memakai akun ini, tidak membuat akun demo sendiri.
+Kata sandi semua akun demo: `password123` (K-06). Seeder ada di `app/Modules/Auth/database/seeders/`, `app/Modules/Architect/database/seeders/`, `app/Modules/Catalog/database/seeders/`, `app/Modules/Portfolio/database/seeders/`, `app/Modules/Consultation/database/seeders/`, dan `app/Modules/Engagement/database/seeders/` (data konsultasi, favorit, dan ulasan: lihat "Data demo konsultasi dan ulasan" di atas); modul lain memakai akun ini, tidak membuat akun demo sendiri.
 
 | Email | Peran | Status akun | Status verifikasi profil |
 |---|---|---|---|
@@ -260,6 +301,9 @@ View yang didaftarkan menerima variabel `$profile` (`ArchitectProfile`). Slot ya
 | `ulasan` | `ULASAN` | ulasan dan peringkat (Engagement) | bagian disembunyikan |
 | `profil-aksi` | `PROFIL_AKSI` | tombol aksi utama di kartu ringkasan (Consultation / Booking) | tombol nonaktif "Segera hadir" |
 | `kartu-harga` | `KARTU_HARGA` | harga "Mulai dari" di kartu arsitek pada daftar | disembunyikan |
+| `kartu-rating` | `KARTU_RATING` | rating "4,5 (2)" di kartu arsitek (Engagement, iterasi 5) | disembunyikan |
+
+`PublicProfileSlots::extendCardQuery(Closure)` (iterasi 5): modul yang mengisi slot kartu boleh menambah `withAvg`/`withCount` pada `PublicArchitectService::cardQuery()` agar datanya ikut satu query (tanpa N+1). Engagement memakainya untuk `rating_average` dan `rating_count`; kartu di `/arsitek`, tab Arsitek `/cari`, dan Favorit Saya memakainya otomatis. `profil-aksi` kini diisi Consultation (Ajukan Konsultasi, Tanya Singkat) dan Engagement (Simpan ke Favorit); `ulasan` diisi Engagement.
 
 ### f. Komponen panel (boleh dipakai ulang)
 
@@ -293,6 +337,9 @@ Kelas di `app/Modules/<Modul>/Events/`, dipancarkan setelah transaksi commit (`S
 | `Architect\Events\ArchitectRejected` | profil, admin, alasan | admin menolak verifikasi |
 | `Portfolio\Events\PortfolioApproved` | portofolio, admin | admin menyetujui portofolio |
 | `Portfolio\Events\PortfolioRejected` | portofolio, admin, alasan | admin menolak portofolio |
+| `Consultation\Events\ConsultationRequested` | konsultasi | klien mengajukan konsultasi berbayar |
+| `Consultation\Events\ConsultationAnswered` | konsultasi | arsitek menerima atau menolak (status pada model membedakan) |
+| `Consultation\Events\ConsultationCompleted` | konsultasi | klien menyelesaikan konsultasi aktif (pemicu pelunasan untuk Payment; usulan CLAUDE.md §3.6) |
 
 Belum ada listener bawaan.
 
@@ -368,6 +415,57 @@ API (token Bearer untuk bagian `me` dan `admin`):
 
 Koleksi Postman: folder "Catalog v1" dan "Search v1".
 
+### h3. Kontrak dan rute iterasi 5
+
+**Untuk Azra (Payment dan Booking):**
+
+- Kontrak `App\Modules\Consultation\Contracts\ConsultationBilling`: `findAwaitingPayment(int $id): ?Consultation` (konsultasi berbayar berstatus `awaiting_payment`) dan `markPaid(int $id): Consultation` (menjadi `active`, mengisi `paid_at`/`started_at`, pesan sistem; transaksi + `lockForUpdate`). Dasar tagihan = `Consultation::price` (salinan `price_min` paket) dan `downPayment()` = 50% (`DOWN_PAYMENT_PERCENT` sementara; pindahkan ke `payment.down_payment_percent` bila sudah ada). `markPaid` tidak mengirim event; pemicunya listener `PaymentVerified` milik Payment.
+- Event `ConsultationRequested`, `ConsultationAnswered`, dan `ConsultationCompleted` (pemicu pelunasan, klien yang menutup). `ConsultationCompleted` baru diusulkan, belum ada di CLAUDE.md §3.6.
+- **Sementara:** admin punya tombol "Tandai DP diterima (sementara)" di `/admin/konsultasi` (rute `consultation.admin.mark-paid`, API `POST /api/v1/consultation/admin/consultations/{id}/mark-paid`). Hapus rute, tombol, dan method controller itu saat Payment merilis verifikasi DP (daftar lengkap ada di README Consultation).
+- Flag `config('teman_arsitek.consultation.require_payment')` (bawaan `true`): bila `false`, konsultasi yang diterima arsitek langsung `active` tanpa pembayaran.
+- Kelayakan ulasan: `Booking` mendaftarkan implementasi `Engagement\Contracts\ReviewEligibilityCheck` (`allows(User $client, ArchitectProfile $architect): bool`) di `register()` provider-nya sendiri, tanpa mengubah Engagement, mis. true bila klien punya pesanan selesai dengan arsitek itu:
+
+```php
+$this->app->tag([PesananSelesaiReviewCheck::class], ReviewEligibilityCheck::TAG);
+```
+
+**Untuk Sandro dan Azra:** menu klien ("Konsultasi Saya", "Favorit Saya") tampil di topbar `shared::layouts.public` hanya untuk peran klien dan hanya jika rutenya ada; tambahkan item serupa lewat array `$clientMenu` di layout itu (berkas `Shared`, minta persetujuan). Klien tidak punya panel.
+
+| Nama | Method dan URI | Akses |
+|---|---|---|
+| `consultation.quick.create` / `store` | GET, POST `/tanya-singkat` (`?arsitek={id}`) | klien |
+| `consultation.client.index` | GET `/konsultasi` (`?status=open\|closed\|all`) | klien |
+| `consultation.client.create` / `store` | GET, POST `/konsultasi/ajukan/{architect}` | klien |
+| `consultation.client.cancel` / `complete` | POST `/konsultasi/{consultation}/batalkan`, `/selesaikan` | klien pemilik |
+| `consultation.show` | GET `/konsultasi/{consultation}` | klien atau arsitek peserta |
+| `consultation.messages.index` / `store` | GET (JSON polling), POST `/konsultasi/{consultation}/pesan` | peserta |
+| `consultation.architect.index` / `accept` / `reject` | GET `/arsitek/konsultasi`, POST `/{consultation}/terima`, `/tolak` | arsitek |
+| `consultation.admin.index` / `mark-paid` | GET `/admin/konsultasi`, POST `/{consultation}/tandai-dibayar` (sementara) | admin |
+| `engagement.favorites.index` | GET `/favorit` (`?type=designs\|architects`) | klien |
+| `engagement.favorites.designs.store` / `destroy` | POST, DELETE `/favorit/desain/{design}` | klien |
+| `engagement.favorites.architects.store` / `destroy` | POST, DELETE `/favorit/arsitek/{architectProfile}` | klien |
+| `engagement.reviews.index` | GET `/arsitek/{architectProfile}/ulasan` | publik |
+| `engagement.reviews.edit` / `save` | GET `/arsitek/{architectProfile}/ulasan/tulis`, PUT `/arsitek/{architectProfile}/ulasan` | klien yang layak |
+| `engagement.admin.reviews.index` / `hide` / `restore` | GET `/admin/ulasan`, POST `/{id}/sembunyikan`, `/pulihkan` | admin |
+
+`/arsitek/konsultasi` dan `/arsitek/{architectProfile}/ulasan` tidak bentrok dengan `/arsitek/{id}` (profil publik) karena rute statis didaftarkan lebih dulu dan parameter id dibatasi angka.
+
+API (token Bearer), prefiks `/api/v1/consultation` dan `/api/v1/engagement`:
+
+| Method dan URI | Akses |
+|---|---|
+| GET `consultation/quick-questions/quota`; POST `consultation/quick-questions` | klien |
+| GET, POST `consultation/consultations`; POST `/{id}/cancel`, `/complete` | klien (GET juga arsitek: kotak masuk) |
+| POST `consultation/consultations/{id}/accept`, `/reject` | arsitek |
+| GET `consultation/consultations/{id}`; GET, POST `/{id}/messages` | peserta |
+| GET `consultation/admin/consultations`; POST `/{id}/mark-paid` (sementara) | admin |
+| GET `engagement/favorites`; POST, DELETE `favorites/designs/{design}`, `favorites/architects/{architectProfile}` | klien |
+| GET `engagement/architects/{architectProfile}/reviews` | publik |
+| PUT `engagement/reviews/architects/{architectProfile}` | klien yang layak |
+| GET `engagement/admin/reviews`; POST `/{id}/hide`, `/restore` | admin |
+
+Koleksi Postman: folder "Consultation v1" dan "Engagement v1".
+
 ### i. Header
 
 `app/Modules/Shared/resources/views/components/header.blade.php` dipakai bersama. Blok login lama sudah diganti satu baris `@include('shared::partials.auth-nav')` (tombol Masuk/Daftar atau nama user, Dasbor, Keluar). Untuk menambah menu, tambahkan tautan di `header.blade.php` itu di luar baris `@include` itu, dan kabari dulu karena berkas ini milik bersama. Jangan ubah `partials/auth-nav.blade.php` (modul `Shared`).
@@ -386,4 +484,5 @@ Koleksi Postman: folder "Catalog v1" dan "Search v1".
 - View lama admin milik Anda (`paketjasa`, `laporan`, `manajemenpemesanan`, `manajemenpembayaran`) sudah dihapus pada Fase C (K-08); isinya bisa diambil lagi dengan `git show 04d9964^:<path>` sebagai acuan.
 - Logout hanya POST (`POST /logout`, form dengan `@csrf`); `GET /logout` tidak ada. Berkas PHP mentah lama yang memanggil `logout.php` sudah dihapus pada Fase C (K-08).
 - Nomor telepon arsitek ditandai "Hanya terlihat oleh pengguna yang sudah masuk." di halaman Profil Saya: halaman publik/pencarian jangan menampilkan `phone` ke tamu.
-- Slot `layanan-harga` dan `kartu-harga` di profil publik sudah diisi Catalog; `ulasan` (Engagement), `profil-aksi` (Consultation, Booking) masih menunggu.
+- Slot `layanan-harga` dan `kartu-harga` di profil publik sudah diisi Catalog; `ulasan` dan `kartu-rating` diisi Engagement; `profil-aksi` diisi Consultation dan Engagement. Booking (Azra) menambahkan tombol pesan lewat slot `profil-aksi` yang sama.
+- Azra: hapus rute/tombol sementara "Tandai DP diterima" (`consultation.admin.mark-paid`) dan sambungkan `ConsultationBilling::markPaid` ke `PaymentVerified` saat Payment rilis (lihat h3).

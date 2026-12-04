@@ -7,6 +7,8 @@ use App\Modules\Auth\Database\Seeders\AuthSeeder;
 use App\Modules\Catalog\Database\Seeders\CatalogDemoSeeder;
 use App\Modules\Catalog\Database\Seeders\CategorySeeder;
 use App\Modules\Catalog\Database\Seeders\LocationSeeder;
+use App\Modules\Consultation\Database\Seeders\ConsultationDemoSeeder;
+use App\Modules\Engagement\Database\Seeders\EngagementDemoSeeder;
 use App\Modules\Portfolio\Database\Seeders\PortfolioSeeder;
 use Illuminate\Database\Seeder;
 
@@ -25,6 +27,8 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             CatalogDemoSeeder::class,
             PortfolioSeeder::class,
+            ConsultationDemoSeeder::class,
+            EngagementDemoSeeder::class,
         ]);
     }
 }

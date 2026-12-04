@@ -29,8 +29,8 @@ Tampilan dan alur mengikuti wireframe Figma Samuel: *Teman Arsitek — Wireframe
 - `Payment` (Azra): pembayaran konsultasi berbayar. Konsultasi baru dibuka setelah pembayaran terverifikasi, lewat event `PaymentVerified`.
 
 **Belum ditentukan** (dijawab pemilik modul, dicatat di sini sebelum dikerjakan):
-1. Batas konsultasi gratis: berapa pertanyaan, per klien atau per arsitek, dan apakah di-reset per periode.
-2. Sumber template jawaban: dikelola admin, diisi arsitek, atau daftar tetap dari sistem.
+1. ~~Batas konsultasi gratis: berapa pertanyaan, per klien atau per arsitek, dan apakah di-reset per periode.~~ → K-15 P-03: 5 pertanyaan per klien per 30 hari bergulir.
+2. ~~Sumber template jawaban: dikelola admin, diisi arsitek, atau daftar tetap dari sistem.~~ → K-15 P-02: daftar tetap di `config/teman_arsitek.php` (pengelolaan admin ditunda).
 3. ~~Harga konsultasi berbayar~~ → K-05: harga tetap yang diisi arsitek pada paket konsultasinya di `Catalog`.
 4. ~~Skema bayar konsultasi~~ → diputuskan di K-02: DP 50% + pelunasan 50%.
 5. Detail layar: belum terbaca karena akun Figma yang tersambung ke Claude Code tidak punya akses ke file tersebut.
@@ -69,7 +69,7 @@ Alur proyek: penawaran disetujui → DP → verifikasi → DP disalurkan → pro
 **Perbedaan dengan TA Azra:** Bab III dan diagram urutan Azra menulis *DP ditahan admin sampai proyek selesai*. Keputusan ini mengubahnya: **DP disalurkan setelah verifikasi**, dan yang ditahan hanya pelunasan. Azra perlu merevisi TA-nya, termasuk Bab IV (yang tadinya skema berbeda per jenis layanan).
 
 **Belum ditentukan:**
-1. Kapan konsultasi berbayar dianggap "ditutup" (oleh arsitek, klien, atau keduanya) dan apakah chat terkunci sampai pelunasan masuk. Dijawab Sandro + Azra.
+1. ~~Kapan konsultasi berbayar dianggap "ditutup" (oleh arsitek, klien, atau keduanya) dan apakah chat terkunci sampai pelunasan masuk. Dijawab Sandro + Azra.~~ → K-15 P-06: hanya klien yang menutup, chat tidak dikunci menunggu pelunasan (menunggu persetujuan Sandro + Azra).
 2. Aturan sengketa: batas waktu klien mengonfirmasi selesai, dan apa yang terjadi jika klien tidak merespons. Dijawab Azra.
 
 ---
@@ -376,3 +376,61 @@ Hash commit penghapusan dicatat di bawah ini setelah dibuat, supaya isinya bisa 
 - **Id rute besar:** semua parameter id numerik (`design`, `package`, `category`, `location`, `architectProfile`, `portfolio`, `user`) memakai `->where('<param>', '[0-9]{1,18}')` menggantikan `whereNumber`, sehingga id seperti `99999999999999999999` menghasilkan 404, bukan `TypeError` 500 saat dicocokkan ke bigint. Dipilih per rute (ganti mekanis di rute `Auth`-bebas milik `Catalog`, `Architect`, `Portfolio`, `AdminDashboard`) karena tanpa `Route::pattern` global yang bisa bentrok dengan modul lain; modul baru wajib memakai pola yang sama.
 - **Filter daftar tidak valid:** `DesignIndexRequest`, `AdminDesignIndexRequest`, dan `AdminReferenceIndexRequest` mengalihkan ke halaman yang sama tanpa query string (sama seperti P-14), mencegah loop redirect.
 - **Lain-lain:** nama kategori wajib memuat huruf atau angka (slug tidak boleh kosong); urutan `Location::ordered()` menaruh Kota sebelum Kabupaten secara portabel; ukuran halaman admin kategori/lokasi memakai `teman_arsitek.pagination.per_page`; keterangan foto desain disejajarkan dengan kunci gambar yang diunggah.
+
+---
+
+## K-15 · Iterasi 5: konsultasi, favorit, dan ulasan
+
+- **Tanggal:** 2026-12-04
+- **Status:** Menunggu persetujuan Sandro (`Consultation`, `Engagement`, perubahan kecil `Catalog` P-12); dikerjakan Samuel atas dasar K-12. P-05, P-06, dan kontrak `ConsultationBilling` juga menunggu Azra (`Payment`). Perubahan `Shared` menunggu review ketiga pemilik; perubahan `Architect` (kontrak slot, relasi `reviews`, resource) di-review Samuel.
+- **Diputuskan oleh:** Samuel (rencana `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md`)
+- **Menjawab:** K-01 "Belum ditentukan" 1–2 (P-02, P-03) dan K-02 "Belum ditentukan" 1 (P-06).
+
+**Keputusan perencana:**
+
+| # | Keputusan | Alasan |
+|---|---|---|
+| P-01 | **Tanya Singkat** = klien memilih **topik** (`QuickTopic`, 6 nilai) + menulis pertanyaan; sistem langsung menjawab dengan template topik itu (tanpa pencocokan kata kunci). Disimpan sebagai `consultations.type = quick`, status `answered`, berisi 2 pesan (pertanyaan klien + jawaban `system`). Arsitek opsional (`architect_id` nullable, diisi bila dibuka dari profil); bila arsitek punya paket konsultasi aktif, jawaban ditambah ajakan konsultasi berbayar dengan harganya. Tanya Singkat **tidak** masuk kotak masuk arsitek dan tidak bisa dibalas. | K-01 (dijawab sistem); jawaban deterministik dan bisa diuji; satu tabel untuk riwayat "Konsultasi Saya". |
+| P-02 | Template jawaban disimpan di `config/teman_arsitek.php` (`consultation.quick_answers`), bukan tabel. Pengelolaan template oleh admin **ditunda** (butuh tabel baru yang harus didaftarkan di CLAUDE.md §3a lewat PR tiga pemilik). | K-01.2; YAGNI; tidak menambah tabel. |
+| P-03 | Batas Tanya Singkat: **5 pertanyaan per klien per 30 hari bergulir** (`consultation.quick_limit`, `consultation.quick_period_days`), dihitung dari `consultations` jenis `quick` milik klien. Sisa kuota selalu ditampilkan. | K-01.1; per klien (bukan per arsitek) karena penjawabnya sistem. |
+| P-04 | Konsultasi berbayar memakai paket `services` bertipe `consultation` yang aktif milik arsitek `publiclyVisible()` (K-05). Nama paket dan harga **disalin** ke `consultations.package_name`/`price` saat diajukan (`service_id` `nullOnDelete`), karena paket boleh diubah/dihapus (K-14 P-18). Satu klien hanya boleh punya **satu konsultasi terbuka** (`requested`/`awaiting_payment`/`active`) per arsitek. | Dasar tagihan DP tidak berubah setelah diajukan; mencegah pengajuan ganda. |
+| P-05 | Alur status berbayar: `requested` → (arsitek) `rejected` dengan alasan **atau** diterima → `awaiting_payment` (jika `consultation.require_payment = true`, bawaan) / langsung `active` (jika `false`) → `active` → `completed`. Klien boleh membatalkan saat `requested`/`awaiting_payment` → `cancelled`. Kaitan `Payment`: kontrak `Consultation\Contracts\ConsultationBilling` (`findAwaitingPayment`, `markPaid`); listener `PaymentVerified` milik Azra (atau listener di `Consultation` setelah event itu ada) memanggil `markPaid`. **Sementara** `Payment` belum ada, admin punya tombol "Tandai DP diterima (sementara)" di `/admin/konsultasi` yang memanggil `markPaid` yang sama; tombol dan rutenya dihapus saat `Payment` dirilis. | K-01 (chat dibuka setelah pembayaran), K-02 (DP saat memesan sesi); demo tetap bisa berjalan ujung ke ujung; test mencakup kedua nilai flag. |
+| P-06 | Hanya **klien** yang menutup konsultasi aktif ("Selesaikan konsultasi") → `completed` + event baru `ConsultationCompleted` (pemicu pelunasan untuk `Payment`). Chat **tidak** dikunci menunggu pelunasan; setelah `completed` percakapan hanya-baca. Konsultasi `active` tidak bisa dibatalkan (sengketa = alur Azra nanti). Event baru diusulkan masuk CLAUDE.md §3.6 lewat PR tiga pemilik (CLAUDE.md tidak diubah di iterasi ini). | K-02 (pelunasan ditahan sampai klien mengonfirmasi); menjawab K-02 "Belum ditentukan" 1. |
+| P-07 | Pesan hanya bisa dikirim saat `active`. Pesan pengajuan klien disimpan sebagai pesan pertama (dibaca arsitek sebelum menerima). Status lain = hanya-baca dengan keterangan. | UC-04/UC-06; percakapan berbayar baru dibuka setelah DP. |
+| P-08 | Chat: kirim pesan = form POST biasa (berfungsi tanpa JS) lalu kembali ke `#pesan-terakhir`; pembaruan = **polling** JS vanilla `public/js/consultation-chat.js` setiap `consultation.poll_interval_seconds` (10) ke rute web JSON `consultation.messages.index?after={id}` (sesi web, bukan API). Halaman menampilkan `consultation.messages_page_size` (50) pesan terakhir; pesan lebih lama lewat tautan "Muat pesan sebelumnya" (`?before={id}`). Tanpa websocket/dependensi baru. | Ruang lingkup; NFR keamanan (isi pesan disisipkan sebagai `textContent`). |
+| P-09 | Belum-dibaca: kolom `client_last_read_message_id` dan `architect_last_read_message_id` (bawaan 0). Membuka chat atau polling menandai terbaca s.d. pesan terbaru. Jumlah belum-dibaca = pesan pihak lain (termasuk `system`) dengan `id` lebih besar. | Lebih tepat daripada stempel waktu (beberapa pesan dalam satu detik). |
+| P-10 | Halaman admin `/admin/konsultasi` hanya menampilkan **metadata** (klien, arsitek, paket, harga, status, waktu), tidak menampilkan isi pesan. | Privasi percakapan. |
+| P-11 | Favorit (FR-09) untuk **desain** dan **arsitek** (Gambar 3.12 "Simpan ke Favorit" di profil). Tabel `favorites` memakai dua FK nullable (`design_id`, `architect_id`, tepat satu terisi) — bukan polymorphic — agar `cascadeOnDelete` membersihkan favorit. Tambah = POST, hapus = DELETE, keduanya idempoten. Hanya klien; hanya target yang publik. Tombol favorit ada di detail desain dan profil arsitek, **tidak** di kartu daftar (menghindari N+1). Favorit yang targetnya tidak lagi publik tidak ditampilkan; jumlahnya disebut di halaman. | TA FR-09 + wireframe; integritas FK. |
+| P-12 | Tombol favorit di halaman detail desain (milik `Catalog`) ditambahkan langsung lewat `@include('engagement::partials.favorite-button', ...)` karena `Catalog` dan `Engagement` sama-sama milik Sandro. | Tanpa membuat kontrak slot desain baru (YAGNI). |
+| P-13 | Ulasan (FR-11) ditujukan ke **arsitek**; satu ulasan per klien per arsitek (unik), boleh diubah, tidak bisa dihapus klien. Kelayakan: klien punya konsultasi berbayar `completed` dengan arsitek itu — lewat kontrak bertag `Engagement\Contracts\ReviewEligibilityCheck` yang diimplementasikan `Consultation`; `Booking` cukup mendaftarkan implementasinya sendiri nanti. Rating bilangan bulat 1–5 + komentar wajib 10–1000 karakter. Arsitek **tidak** bisa membalas (tidak ada di TA). | TA FR-11; perluasan tanpa mengubah `Engagement`. |
+| P-14 | Moderasi (FR-14): admin menyembunyikan ulasan dengan alasan / memulihkannya. Ulasan tersembunyi tidak ikut daftar publik dan rata-rata; penulisnya melihat alasan. Mengubah ulasan tersembunyi tidak memulihkannya. | Pola moderasi desain (K-14 P-01). |
+| P-15 | Nama pengulas di publik disingkat: kata pertama + inisial kata terakhir ("Budi S."); satu kata tetap utuh. | Privasi klien. |
+| P-16 | Rata-rata rating di kartu arsitek (daftar `/arsitek` dan tab Arsitek di `/cari`) lewat perluasan kontrak `PublicProfileSlots::extendCardQuery()` (`withAvg`/`withCount` pada `cardQuery()`) + slot baru `kartu-rating`; di profil lewat view composer slot `ulasan` (satu query ringkasan). Kartu desain tidak menampilkan rating; filter/urut berdasarkan rating tidak dibuat (K-03). | Tanpa N+1 dan tanpa kolom denormalisasi di tabel milik Samuel. |
+| P-17 | Klien tidak punya panel; halaman klien ("Konsultasi Saya", "Favorit Saya", form konsultasi/ulasan) memakai `shared::layouts.public`, dan topbar publik mendapat menu klien (perubahan `Shared`). Arsitek: menu "Permintaan Konsultasi" di `layouts/architect`. Admin: "Konsultasi" dan "Moderasi Ulasan" di grup "Fitur tim lain". | Wireframe Gambar 3.13 ("Permintaan Masuk"); konsisten dengan layout yang ada. |
+| P-18 | Slot `profil-aksi`: `Consultation` mendaftarkan "Ajukan Konsultasi" (hanya jika arsitek punya paket konsultasi aktif) + "Tanya Singkat"; `Engagement` mendaftarkan tombol favorit. Tamu melihat tautan ke login; pengguna masuk yang bukan klien melihat teks "Fitur ini untuk akun klien."; pratinjau milik sendiri menampilkan tombol nonaktif. | Gambar 3.12; UC-04 A2. |
+| P-19 | Timestamp migrasi `2026_12_04_1000xx` (sesudah `2026_12_03_3000xx` iterasi 4). Tidak ada tabel baru di luar daftar CLAUDE.md §3a. | §3a.3. |
+
+**Keputusan pengendali saat implementasi (mengubah perilaku dari rencana):**
+1. **C4:** API pengajuan konsultasi mengembalikan 422 pada `service_id` (paket hilang, nonaktif, bukan paket konsultasi, atau arsitek tidak publik); rute web tetap 404 untuk arsitek yang tidak publik.
+2. **C5/C8:** tombol "Beri ulasan" pada chat selesai baru aktif setelah rute ulasan ada (T9); view slot mengenali pratinjau lewat `request()->routeIs('architect.public.preview')` dengan urutan pratinjau → tamu → klien → "Fitur ini untuk akun klien.".
+3. **C6:** gaya chat dan ulasan berada di stylesheet milik modul (`public/style/consultation-chat.css`, `public/style/engagement.css`), bukan di `public.css`/`panel.css` milik `Shared`.
+4. **C7:** `.badge--info` ditambahkan ke `public/style/panel.css` (`Shared`) karena status `answered` memakainya.
+5. **C9:** test `PublicProfileWebTest::test_action_slot_shows_coming_soon_when_empty` (modul `Architect`) memakai registri slot baru, sebab `Consultation` kini selalu mengisi `profil-aksi`.
+6. **C10:** tidak ada `firstOrCreate`/`updateOrCreate` untuk kolom non-fillable; semua relasi dan penanda diisi `forceFill` (favorit, ulasan, pesan, seeder demo).
+7. **C11:** agregat rating di-cast `(float)`/`(int)` agar tipe API sama di MySQL dan SQLite.
+8. **C14:** `price` konsultasi = `ServicePackage::price_min`, `package_name` = `name`.
+9. **C15:** tidak ada `POST /api/v1/engagement/favorites` polos; favorit lewat `GET favorites` + `POST`/`DELETE` per target.
+10. **C16/C17:** parameter id memakai `->where('<param>', '[0-9]{1,18}')`; panjang alasan moderasi memakai `teman_arsitek.engagement.review_max_length`.
+
+**Berkas `Shared` yang diubah di iterasi 5 (perlu review ketiga pemilik):**
+- `layouts/public.blade.php`: menu klien di topbar ("Konsultasi Saya", "Favorit Saya") + penyesuaian `.public .topbar__user` di `public/style/public.css`.
+- `components/icon.blade.php`: ikon `chat`, `heart`, `star`.
+- `public/style/panel.css`: kelas `.badge--info`.
+- `layouts/architect.blade.php`: menu "Permintaan Konsultasi".
+- `partials/admin-sidebar.blade.php`: item "Konsultasi" dan "Moderasi Ulasan" (grup "Fitur tim lain").
+
+**Berkas modul lain yang diubah:** `Architect` (kontrak `PublicProfileSlots::extendCardQuery()`, slot `kartu-rating`, relasi `reviews`, `PublicArchitectResource`, kartu arsitek; Samuel) dan `Catalog` (tombol favorit di `design-show.blade.php`, P-12; Sandro).
+
+**Usulan untuk CLAUDE.md §3.6 (PR terpisah, persetujuan tiga pemilik):** tambahkan event `ConsultationCompleted` pada daftar `Consultation` (saat ini `ConsultationRequested`, `ConsultationAnswered`). CLAUDE.md tidak diubah di iterasi ini.
+
+**Catatan untuk Sandro:** P-01–P-03 (Tanya Singkat), P-11 (favorit dua jenis), dan P-13 (kelayakan ulasan) paling perlu dikonfirmasi untuk TA. **Untuk Azra:** kontrak `ConsultationBilling` (`findAwaitingPayment`, `markPaid`, `price`, DP 50%), event `ConsultationCompleted` sebagai pemicu pelunasan, dan rute sementara `consultation.admin.mark-paid` yang dihapus saat `Payment` rilis (P-05); `Booking` mendaftarkan `ReviewEligibilityCheck` sendiri untuk pesanan selesai (P-13). Detail di `docs/PANDUAN-TIM.md`.

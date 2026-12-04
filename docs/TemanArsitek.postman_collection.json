@@ -47,6 +47,18 @@
         {
             "key": "locationId",
             "value": "1"
+        },
+        {
+            "key": "consultationId",
+            "value": "1"
+        },
+        {
+            "key": "serviceId",
+            "value": "1"
+        },
+        {
+            "key": "reviewId",
+            "value": "1"
         }
     ],
     "item": [
@@ -2635,6 +2647,237 @@
                                 }
                             ]
                         }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Consultation v1",
+            "item": [
+                {
+                    "name": "Kuota Tanya Singkat (klien)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/quick-questions/quota", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "quick-questions", "quota"]}
+                    }
+                },
+                {
+                    "name": "Kirim Tanya Singkat (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/quick-questions", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "quick-questions"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"topic\": \"cost\",\n    \"question\": \"Berapa kira-kira biaya jasa desain rumah tipe 45?\",\n    \"architect_id\": {{architectProfileId}}\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Ajukan konsultasi berbayar (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"service_id\": {{serviceId}},\n    \"topic\": \"Desain fasad rumah dua lantai\",\n    \"message\": \"Saya butuh masukan desain fasad rumah dua lantai dengan lebar muka 8 meter.\"\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Daftar konsultasi saya (klien)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations?status=open", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations"], "query": [{"key": "status", "value": "open"}]}
+                    }
+                },
+                {
+                    "name": "Kotak masuk konsultasi (arsitek)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{architectToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations?status=requested", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations"], "query": [{"key": "status", "value": "requested"}]}
+                    }
+                },
+                {
+                    "name": "Terima pengajuan (arsitek)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{architectToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/accept", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "accept"]}
+                    }
+                },
+                {
+                    "name": "Tolak pengajuan (arsitek, alasan wajib)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{architectToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/reject", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "reject"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"reason\": \"Jadwal saya penuh bulan ini.\"\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Batalkan konsultasi (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/cancel", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "cancel"]}
+                    }
+                },
+                {
+                    "name": "Detail konsultasi (peserta)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}"]}
+                    }
+                },
+                {
+                    "name": "Pesan baru (polling, peserta)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/messages?after=0", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "messages"], "query": [{"key": "after", "value": "0"}]}
+                    }
+                },
+                {
+                    "name": "Kirim pesan (peserta, konsultasi aktif)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/messages", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "messages"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"body\": \"Terima kasih, saya ingin melanjutkan ke tahap denah.\"\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Selesaikan konsultasi (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/consultations/{{consultationId}}/complete", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "consultations", "{{consultationId}}", "complete"]}
+                    }
+                },
+                {
+                    "name": "Daftar konsultasi (admin, metadata)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/admin/consultations?status=awaiting_payment", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "admin", "consultations"], "query": [{"key": "status", "value": "awaiting_payment"}]}
+                    }
+                },
+                {
+                    "name": "Tandai DP diterima (admin, sementara)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/consultation/admin/consultations/{{consultationId}}/mark-paid", "host": ["{{baseUrl}}"], "path": ["api", "v1", "consultation", "admin", "consultations", "{{consultationId}}", "mark-paid"]}
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Engagement v1",
+            "item": [
+                {
+                    "name": "Daftar favorit (klien)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/favorites?type=designs", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "favorites"], "query": [{"key": "type", "value": "designs"}]}
+                    }
+                },
+                {
+                    "name": "Simpan desain ke favorit (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/favorites/designs/{{designId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "favorites", "designs", "{{designId}}"]}
+                    }
+                },
+                {
+                    "name": "Hapus desain dari favorit (klien)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/favorites/designs/{{designId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "favorites", "designs", "{{designId}}"]}
+                    }
+                },
+                {
+                    "name": "Simpan arsitek ke favorit (klien)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/favorites/architects/{{architectProfileId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "favorites", "architects", "{{architectProfileId}}"]}
+                    }
+                },
+                {
+                    "name": "Hapus arsitek dari favorit (klien)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/favorites/architects/{{architectProfileId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "favorites", "architects", "{{architectProfileId}}"]}
+                    }
+                },
+                {
+                    "name": "Ulasan publik arsitek + ringkasan rating",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/architects/{{architectProfileId}}/reviews", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "architects", "{{architectProfileId}}", "reviews"]}
+                    }
+                },
+                {
+                    "name": "Tulis atau ubah ulasan (klien yang layak)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/reviews/architects/{{architectProfileId}}", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "reviews", "architects", "{{architectProfileId}}"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"rating\": 5,\n    \"comment\": \"Penjelasannya jelas dan sabar, saran tata letak dapurnya langsung bisa dipakai.\"\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Daftar ulasan (admin moderasi)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/admin/reviews?status=published", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "admin", "reviews"], "query": [{"key": "status", "value": "published"}]}
+                    }
+                },
+                {
+                    "name": "Sembunyikan ulasan (admin, alasan wajib)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/admin/reviews/{{reviewId}}/hide", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "admin", "reviews", "{{reviewId}}", "hide"]},
+                        "body": {"mode": "raw", "raw": "{\n    \"reason\": \"Memuat nomor telepon pribadi.\"\n}", "options": {"raw": {"language": "json"}}}
+                    }
+                },
+                {
+                    "name": "Pulihkan ulasan (admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [{"key": "Accept", "value": "application/json"}],
+                        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{adminToken}}", "type": "string"}]},
+                        "url": {"raw": "{{baseUrl}}/api/v1/engagement/admin/reviews/{{reviewId}}/restore", "host": ["{{baseUrl}}"], "path": ["api", "v1", "engagement", "admin", "reviews", "{{reviewId}}", "restore"]}
                     }
                 }
             ]

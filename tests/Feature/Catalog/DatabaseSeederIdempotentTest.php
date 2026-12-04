@@ -6,6 +6,10 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Design;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Models\ServicePackage;
+use App\Modules\Consultation\Models\Consultation;
+use App\Modules\Consultation\Models\ConsultationMessage;
+use App\Modules\Engagement\Models\Favorite;
+use App\Modules\Engagement\Models\Review;
 use App\Modules\Portfolio\Models\Portfolio;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,6 +31,10 @@ class DatabaseSeederIdempotentTest extends TestCase
             'locations' => Location::count(),
             'categories' => Category::count(),
             'portfolios' => Portfolio::count(),
+            'consultations' => Consultation::count(),
+            'consultation_messages' => ConsultationMessage::count(),
+            'favorites' => Favorite::count(),
+            'reviews' => Review::count(),
         ];
     }
 
@@ -44,5 +52,8 @@ class DatabaseSeederIdempotentTest extends TestCase
         $this->assertSame(42, $first['locations']);
         $this->assertSame(7, $first['categories']);
         $this->assertGreaterThan(0, $first['portfolios']);
+        $this->assertSame(9, $first['consultations']);
+        $this->assertSame(4, $first['favorites']);
+        $this->assertSame(3, $first['reviews']);
     }
 }

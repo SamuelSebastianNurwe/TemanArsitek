@@ -14,6 +14,9 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Design;
 use App\Modules\Catalog\Models\Location;
 use App\Modules\Catalog\Models\ServicePackage;
+use App\Modules\Consultation\Models\Consultation;
+use App\Modules\Engagement\Models\Favorite;
+use App\Modules\Engagement\Models\Review;
 use App\Modules\Portfolio\Models\Portfolio;
 use App\Modules\Shared\Enums\UserRole;
 use Database\Seeders\DatabaseSeeder;
@@ -96,6 +99,15 @@ class SeederTest extends TestCase
         $this->assertSame(6, ServicePackage::count());
         $this->assertSame(42, Location::count());
         $this->assertSame(7, Category::count());
+    }
+
+    public function test_database_seeder_seeds_consultation_and_engagement(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(9, Consultation::count());
+        $this->assertSame(4, Favorite::count());
+        $this->assertSame(2, Review::published()->count());
     }
 
     public function test_seeder_no_longer_creates_legacy_accounts(): void

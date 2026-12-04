@@ -3,7 +3,7 @@
 - **Pemilik:** Sandro Dellino (NIM 707012400005); dikerjakan Samuel atas dasar K-12
 - **Namespace:** `App\Modules\Consultation` · **View:** `consultation::` · **Provider:** `ConsultationServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Sandro_Pencarian-Katalog-Konsultasi.pdf`
-- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Saat ini tersedia skema, Tanya Singkat, pengajuan/pembatalan konsultasi berbayar, "Konsultasi Saya", kotak masuk arsitek, halaman admin, dan percakapan chat (Task 1–6).
+- **Rencana:** `docs/plans/2026-12-04-iterasi5-konsultasi-ulasan.md` (iterasi 5). Seluruh FR modul ini selesai: skema, Tanya Singkat, pengajuan/pembatalan konsultasi berbayar, "Konsultasi Saya", kotak masuk arsitek, halaman admin, percakapan chat, tombol di profil arsitek, dan seeder demo. Keputusan ada di K-15 (`docs/decisions.md`).
 
 ## Rute
 
@@ -128,17 +128,35 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 
 `ConsultationRequested` (dikirim `ConsultationService::request` setelah commit; konstruktor `Consultation $consultation`); `ConsultationAnswered` (dikirim `ConsultationResponseService::accept/reject` setelah commit; konstruktor `Consultation $consultation`, status pada model membedakan terima (`awaiting_payment`/`active`) dan tolak (`rejected`)); `ConsultationCompleted` (P-06; dikirim `ConsultationService::complete` setelah commit; konstruktor `Consultation $consultation`; pemicu pelunasan untuk Payment; usulan masuk CLAUDE.md §3.6 lewat PR tiga pemilik).
 
+## Seeder demo
+
+`ConsultationDemoSeeder` (`database/seeders/`, dipanggil `DatabaseSeeder` setelah `PortfolioSeeder`) memakai akun `AuthSeeder` dan paket `CatalogDemoSeeder`; tidak membuat akun baru. Dilewati bila `klien@` sudah punya konsultasi (aman diulang, data manual tidak ditimpa). Tiap konsultasi dan pesannya dibuat dalam satu transaksi lewat `forceFill` (kolom relasi bukan mass assignment, C10).
+
+| Klien | Arsitek | Topik | Status | Pesan |
+|---|---|---|---|---|
+| `klien@` | `arsitek@` | Renovasi dapur rumah tipe 45 | `completed` | 6 (diakhiri pesan sistem) |
+| `klien@` | `arsitek1@` | Rumah tumbuh di lahan 6 x 15 m | `active` | 4; pesan terakhir arsitek belum dibaca klien ("1 baru") |
+| `klien@` | `arsitek@` | Desain fasad rumah dua lantai | `requested` | 1 |
+| `klien1@` | `arsitek@` | Konsultasi tata letak kos-kosan | `awaiting_payment` | 2 (tombol "Tandai DP diterima" di `/admin/konsultasi`) |
+| `klien2@` | `arsitek1@` | Rumah di Lembang | `rejected` ("Jadwal saya penuh bulan ini.") | 2 |
+| `klien3@` | `arsitek@` | Perluasan kamar tidur | `completed` | 3 |
+| `klien4@` | `arsitek1@` | Desain carport | `completed` | 3 |
+| `klien@` | `arsitek@` | Tanya Singkat biaya | `answered` | 2 |
+| `klien@` | - | Tanya Singkat perizinan | `answered` | 2 |
+
+Dua Tanya Singkat dibuat lewat `QuickQuestionService::ask`, jadi memakai kuota `klien@` (5 per 30 hari).
+
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
 | FR-10 Klien mengajukan konsultasi | Selesai (pengajuan, pembatalan, Konsultasi Saya) | `tests/Feature/Consultation/ConsultationRequestTest.php`, `ConsultationApiTest.php`, `ConsultationSchemaTest.php`, `tests/Feature/Shared/PublicLayoutTest.php`, `tests/Unit/Consultation/ConsultationEnumsTest.php` |
-| K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai (tampilan jawaban di Task 6) | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
-| FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai (percakapan/chat menyusul di Task 6) | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
+| K-01 Tanya Singkat gratis (jawaban template + kuota) | Selesai | `tests/Feature/Consultation/QuickQuestionServiceTest.php`, `QuickQuestionWebTest.php`, `QuickQuestionApiTest.php` |
+| FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
 | K-02 Kaitan pembayaran: kontrak `ConsultationBilling` + tombol DP sementara admin | Selesai (menunggu tinjauan Azra) | `tests/Feature/Consultation/ConsultationBillingTest.php`, `AdminConsultationTest.php` |
 | FR-13 Percakapan (bubble chat, polling, belum-dibaca, selesaikan) | Selesai | `tests/Feature/Consultation/ChatServiceTest.php`, `ChatWebTest.php`, `ChatApiTest.php` |
 | FR-10 Tombol "Ajukan Konsultasi" dan "Tanya Singkat" di profil arsitek (slot `profil-aksi`) | Selesai | `tests/Feature/Consultation/ProfileActionsSlotTest.php`, `tests/Feature/Architect/PublicProfileSlotsTest.php` |
 
 ## Keputusan terkait
 
-K-01 (konsultasi). Lihat `docs/decisions.md`.
+K-01 (konsultasi), K-02 (pembayaran), K-15 (iterasi 5, P-01 sampai P-10, P-13, P-17, P-18). Lihat `docs/decisions.md`.
