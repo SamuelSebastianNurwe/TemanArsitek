@@ -49,10 +49,19 @@ class PaymentSubmissionService
         $this->ensureOwnedBy($client, $payable);
         $path = $this->proofs->store($proof);
 
+        $committed = false;
+
         try {
-            return DB::transaction(fn () => $this->record($client, $payable, $data, $proof, $path));
+            return DB::transaction(function () use ($client, $payable, $data, $proof, $path, &$committed) {
+                $payment = $this->record($client, $payable, $data, $proof, $path);
+                $committed = true;
+
+                return $payment;
+            });
         } catch (Throwable $failure) {
-            $this->proofs->delete($path);
+            if (! $committed) {
+                $this->proofs->delete($path);
+            }
 
             throw $failure;
         }

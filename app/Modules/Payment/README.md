@@ -90,7 +90,7 @@ Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memak
 |---|---|---|
 | FR-05 Pembayaran DP (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest` |
 | FR-06 Pelunasan (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ClientPaymentApiTest` |
-| FR-08 Verifikasi pembayaran oleh admin | Belum | - |
+| FR-08 Verifikasi pembayaran oleh admin | Sebagian (pencatatan bukti klien; verifikasi admin di Task 7) | `PaymentSubmissionTest` |
 | FR-09 Penyaluran dana ke arsitek | Sebagian (tabel `payouts`) | `PaymentSchemaTest` |
 
 ## Keputusan terkait

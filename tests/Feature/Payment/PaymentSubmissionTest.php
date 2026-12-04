@@ -10,12 +10,15 @@ use App\Modules\Payment\Enums\PaymentStage;
 use App\Modules\Payment\Enums\PaymentStatus;
 use App\Modules\Payment\Events\PaymentSubmitted;
 use App\Modules\Payment\Models\Payment;
+use App\Modules\Payment\Services\PayableResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\TestCase;
 
 class PaymentSubmissionTest extends TestCase
@@ -429,6 +432,46 @@ class PaymentSubmissionTest extends TestCase
             ->assertOk()
             ->assertDontSee('Bayar DP')
             ->assertDontSee('Bayar pelunasan');
+    }
+
+    public function test_failure_inside_transaction_removes_stored_proof(): void
+    {
+        $booking = Booking::factory()->awaitingDownPayment()->create();
+        $real = app(PayableResolver::class);
+        $calls = 0;
+        $resolver = Mockery::mock(PayableResolver::class);
+        $resolver->shouldReceive('forSource')->andReturnUsing(function (...$args) use ($real, &$calls) {
+            if (++$calls > 1) {
+                throw new RuntimeException('gagal dalam transaksi');
+            }
+
+            return $real->forSource(...$args);
+        });
+        $this->app->instance(PayableResolver::class, $resolver);
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->actingAs($booking->client)->post($this->bookingUrl($booking), $this->payload());
+            $this->fail('Pengecualian seharusnya terlempar.');
+        } catch (RuntimeException) {
+            $this->assertSame([], Storage::disk('local')->allFiles());
+            $this->assertSame(0, Payment::query()->count());
+        }
+    }
+
+    public function test_throwing_listener_after_commit_keeps_proof(): void
+    {
+        $booking = Booking::factory()->awaitingDownPayment()->create();
+        Event::listen(PaymentSubmitted::class, fn () => throw new RuntimeException('listener gagal'));
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->actingAs($booking->client)->post($this->bookingUrl($booking), $this->payload());
+            $this->fail('Pengecualian seharusnya terlempar.');
+        } catch (RuntimeException) {
+            $payment = Payment::query()->firstOrFail();
+            Storage::disk('local')->assertExists($payment->proof_path);
+        }
     }
 
     public function test_public_layout_shows_payment_link(): void
