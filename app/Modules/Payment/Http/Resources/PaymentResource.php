@@ -38,6 +38,11 @@ class PaymentResource extends JsonResource
                 Gate::allows('viewProof', $this->resource),
                 fn () => url("api/v1/payment/payments/{$this->id}/proof"),
             ),
+            'client' => $this->whenLoaded('client', fn () => ['id' => $this->client->id, 'name' => $this->client->name]),
+            'architect' => $this->whenLoaded('architectProfile', fn () => [
+                'id' => $this->architectProfile->id,
+                'name' => $this->architectProfile->user->name,
+            ]),
             'payout' => $this->whenLoaded('payout', fn () => $this->payout === null ? null : [
                 'status' => $this->payout->status->value,
                 'status_label' => $this->payout->status->label(),

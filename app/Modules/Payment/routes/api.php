@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Payment\Http\Controllers\Api\Admin\PaymentController as AdminPaymentController;
 use App\Modules\Payment\Http\Controllers\Api\ClientPaymentController;
 use App\Modules\Payment\Http\Controllers\Api\ProofController;
 use App\Modules\Shared\Enums\UserRole;
@@ -13,6 +14,16 @@ Route::prefix('v1/payment')->group(function () {
             ->where('booking', '[0-9]{1,18}');
         Route::post('consultations/{consultation}/payments', [ClientPaymentController::class, 'storeForConsultation'])
             ->where('consultation', '[0-9]{1,18}');
+    });
+
+    Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
+        Route::get('payments', [AdminPaymentController::class, 'index']);
+        Route::get('payments/{payment}', [AdminPaymentController::class, 'show'])
+            ->where('payment', '[0-9]{1,18}');
+        Route::post('payments/{payment}/verify', [AdminPaymentController::class, 'verify'])
+            ->where('payment', '[0-9]{1,18}');
+        Route::post('payments/{payment}/reject', [AdminPaymentController::class, 'reject'])
+            ->where('payment', '[0-9]{1,18}');
     });
 
     Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Admin->value])])->group(function () {

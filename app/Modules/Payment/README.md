@@ -4,7 +4,7 @@
 - **Namespace:** `App\Modules\Payment` · **View:** `payment::` · **Provider:** `PaymentServiceProvider`
 - **Dokumen TA:** `docs/ta/TA_Azra_Pemesanan-Pembayaran.pdf`
 
-Skema: DP dan pelunasan dengan bukti transfer diverifikasi admin, tanpa payment gateway. Persentase DP (`payment.down_payment_percent`, bawaan 50) dan batas unggah diambil dari `config/teman_arsitek.php`. Sampai Task 4, modul baru berisi skema, enum, model, dan aturan nominal; rute, service, dan halaman menyusul.
+Skema: DP dan pelunasan dengan bukti transfer diverifikasi admin, tanpa payment gateway. Persentase DP (`payment.down_payment_percent`, bawaan 50) dan batas unggah diambil dari `config/teman_arsitek.php`. Klien mengunggah bukti, admin memverifikasi atau menolaknya; penyaluran dana ke arsitek menyusul.
 
 ## Rute
 
@@ -17,7 +17,23 @@ Web (klien, middleware `auth` + `role:client`; bukti juga untuk admin):
 | `payment.consultations.create` / `.store` | `GET`, `POST /pembayaran/konsultasi/{consultation}` | Sama untuk konsultasi berbayar |
 | `payment.proofs.show` | `GET /pembayaran/bukti/{payment}` | Bukti transfer inline (klien pengunggah dan admin) |
 
-API (`/api/v1/payment`, `auth.token`, rute tanpa nama): `GET bills`, `GET payments`, `POST bookings/{booking}/payments`, `POST consultations/{consultation}/payments` (klien; 201), `GET payments/{payment}/proof` (klien pengunggah dan admin).
+Web admin (`auth` + `role:admin`), prefiks `/admin/pembayaran`:
+
+| Nama | URL | Fungsi |
+|---|---|---|
+| `payment.admin.payments.index` | `GET /admin/pembayaran` (`?status=submitted\|verified\|rejected\|all&type=booking\|consultation&search=`) | Antrean bukti; tab bawaan Menunggu verifikasi (terlama dulu); cari nama klien/arsitek atau kode (`PSN-000012`, `KSL-000045`); filter tak dikenal dialihkan ke rute tanpa query |
+| `payment.admin.payments.show` | `GET /admin/pembayaran/{payment}` | Tagihan, data pengirim, pratinjau bukti, riwayat, kartu keputusan |
+| `payment.admin.payments.verify` | `POST /admin/pembayaran/{payment}/verifikasi` | Verifikasi bukti |
+| `payment.admin.payments.reject` | `POST /admin/pembayaran/{payment}/tolak` | Tolak bukti dengan `reason` wajib |
+
+API (`/api/v1/payment`, `auth.token`, rute tanpa nama): `GET bills`, `GET payments`, `POST bookings/{booking}/payments`, `POST consultations/{consultation}/payments` (klien; 201), `GET payments/{payment}/proof` (klien pengunggah dan admin). Admin (`role:admin`): `GET admin/payments`, `GET admin/payments/{payment}` (memuat `client`, `architect`, `payable`), `POST admin/payments/{payment}/verify` (200 "Pembayaran terverifikasi."), `POST admin/payments/{payment}/reject` (200 "Pembayaran ditolak."); 422 pada `status` atau `reason`.
+
+## Verifikasi admin (FR-06, FR-09 verifikasi)
+
+- `Services\PaymentVerificationService::verify` dalam satu transaksi: mengunci baris pembayaran, menolak bila bukan `submitted` ("Pembayaran ini sudah diproses."), meneruskan efek ke modul sumber lewat `PayableResolver::markStagePaid` (DP pesanan mulai proyek, pelunasan pesanan menunggu konfirmasi klien, DP konsultasi membuka chat; galat sumber membatalkan seluruh transaksi dengan saran menolak bukti), menandai `verified` + `reviewed_*`, lalu membuat `Payout` (P-10: pelunasan pesanan `held`, lainnya `pending` dengan `ready_at`). Pelanggaran unik `payouts.payment_id` menjadi galat `status` (C20). Event `PaymentVerified`.
+- `reject` hanya untuk `submitted`: status `rejected`, `rejection_reason`, `reviewed_*`, event `PaymentRejected`; sumber tidak berubah dan klien dapat mengunggah ulang.
+- `paginateForAdmin`, `countByStatus`, `oldestSubmitted` melayani antrean admin (dan dasbor pada task berikutnya).
+- Test: `PaymentVerificationTest`, `AdminPaymentApiTest`.
 
 ## Unggah bukti (FR-05, FR-06)
 
@@ -26,7 +42,7 @@ API (`/api/v1/payment`, `auth.token`, rute tanpa nama): `GET bills`, `GET paymen
 - P-09: unggah hanya JPG/JPEG/PNG, maksimal `uploads.max_image_kb` (5 MB).
 - P-14: pesanan dalam sengketa tidak bisa dibayar; halaman menampilkan alasannya tanpa formulir.
 - Tampilan: `payment::partials.booking-summary` (disisipkan di detail pesanan; datanya dari `Http\Composers\BookingSummaryComposer`) dan tombol Bayar DP/Bayar pelunasan di percakapan konsultasi (data dari `Http\Composers\ConsultationBillComposer`, hanya untuk klien pada konsultasi berbayar).
-- Event: `PaymentSubmitted` (dikirim setelah commit). `PaymentVerified` dan `PaymentRejected` sudah ada, dipakai verifikasi admin pada task berikutnya.
+- Event: `PaymentSubmitted` (dikirim setelah commit).
 - Test: `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest`.
 
 ## Tabel milik modul
@@ -82,16 +98,16 @@ Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memak
 
 ## Event
 
-`PaymentSubmitted`, `PaymentVerified`, `PaymentRejected` (kelas sudah ada; `PaymentSubmitted` dikirim saat klien mengunggah bukti), `PayoutReleased` (belum dibuat).
+`PaymentSubmitted` (klien mengunggah bukti), `PaymentVerified` dan `PaymentRejected` (admin memutuskan; dikirim setelah commit), `PayoutReleased` (belum dibuat).
 
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-05 Pembayaran DP (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest` |
-| FR-06 Pelunasan (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ClientPaymentApiTest` |
-| FR-08 Verifikasi pembayaran oleh admin | Sebagian (pencatatan bukti klien; verifikasi admin di Task 7) | `PaymentSubmissionTest` |
-| FR-09 Penyaluran dana ke arsitek | Sebagian (tabel `payouts`) | `PaymentSchemaTest` |
+| FR-05 Pembayaran DP (unggah bukti) | Selesai (unggah bukti dan verifikasi admin) | `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest` |
+| FR-06 Pelunasan (unggah bukti dan verifikasi) | Selesai | `PaymentSubmissionTest`, `ClientPaymentApiTest`, `PaymentVerificationTest`, `AdminPaymentApiTest` |
+| FR-08 Verifikasi pembayaran oleh admin | Selesai | `PaymentVerificationTest`, `AdminPaymentApiTest` |
+| FR-09 Penyaluran dana ke arsitek | Sebagian (verifikasi pelunasan dan pembuatan `payouts`; penyaluran menyusul) | `PaymentSchemaTest`, `PaymentVerificationTest` |
 
 ## Keputusan terkait
 
