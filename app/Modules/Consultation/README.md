@@ -83,6 +83,10 @@ API (`auth.token`), prefiks `/api/v1/consultation`; `role:client` kecuali dicata
 - Kuota 5 pertanyaan per klien per 30 hari bergulir (`quick_limit`, `quick_period_days`); `QuickQuota` menyimpan `limit`, `used`, `remaining`, `renewsAt`. Pemeriksaan dilakukan dalam transaksi dengan `lockForUpdate` pada baris `users` klien.
 - Setelah kirim, web mengalihkan ke `consultation.show` (percakapan dengan jawaban sistem; bila arsitek tujuan punya paket konsultasi aktif tampil tombol "Ajukan konsultasi berbayar").
 
+## Slot profil arsitek (P-18)
+
+`ConsultationServiceProvider::boot()` mendaftarkan view `consultation::slots.profile-actions` pada slot `PublicProfileSlots::PROFIL_AKSI` dan meminta relasi `activeServices` dimuat (tanpa N+1). View menampilkan "Ajukan Konsultasi" + "mulai {Rupiah}" (paket konsultasi aktif termurah; hanya bila ada paket) ke `consultation.client.create`, dan "Tanya Singkat (gratis)" ke `consultation.quick.create?arsitek={id}`. Urutan: pratinjau (`architect.public.preview`) tombol nonaktif; tamu tautan (middleware `auth` mengarahkan ke login lalu kembali); klien tombol aktif; peran lain teks "Fitur ini untuk akun klien.".
+
 ## Tabel milik modul
 
 ### `consultations`
@@ -132,6 +136,7 @@ Indeks: `(client_id, type, created_at)`, `(architect_id, status)`, `(status, upd
 | FR-13 Arsitek menanggapi + ubah status (kotak masuk, terima/tolak) | Selesai (percakapan/chat menyusul di Task 6) | `tests/Feature/Consultation/ArchitectInboxTest.php`, `ConsultationApiTest.php` |
 | K-02 Kaitan pembayaran: kontrak `ConsultationBilling` + tombol DP sementara admin | Selesai (menunggu tinjauan Azra) | `tests/Feature/Consultation/ConsultationBillingTest.php`, `AdminConsultationTest.php` |
 | FR-13 Percakapan (bubble chat, polling, belum-dibaca, selesaikan) | Selesai | `tests/Feature/Consultation/ChatServiceTest.php`, `ChatWebTest.php`, `ChatApiTest.php` |
+| FR-10 Tombol "Ajukan Konsultasi" dan "Tanya Singkat" di profil arsitek (slot `profil-aksi`) | Selesai | `tests/Feature/Consultation/ProfileActionsSlotTest.php`, `tests/Feature/Architect/PublicProfileSlotsTest.php` |
 
 ## Keputusan terkait
 

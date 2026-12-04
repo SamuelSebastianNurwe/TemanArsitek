@@ -2,6 +2,7 @@
 
 namespace App\Modules\Consultation;
 
+use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Consultation\Contracts\ConsultationBilling;
 use App\Modules\Consultation\Services\ConsultationBillingService;
 use App\Modules\Shared\Providers\ModuleServiceProvider;
@@ -11,6 +12,15 @@ class ConsultationServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->singleton(ConsultationBilling::class, ConsultationBillingService::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $slots = $this->app->make(PublicProfileSlots::class);
+        $slots->register(PublicProfileSlots::PROFIL_AKSI, 'consultation::slots.profile-actions');
+        $slots->eagerLoad('activeServices');
     }
 
     protected function modulePath(): string

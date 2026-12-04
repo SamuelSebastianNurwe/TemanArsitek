@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Architect;
 
+use App\Modules\Architect\Contracts\PublicProfileSlots;
 use App\Modules\Architect\Models\ArchitectProfile;
+use App\Modules\Architect\Support\PublicProfileSlotRegistry;
 use App\Modules\Auth\Enums\UserStatus;
 use App\Modules\Auth\Models\User;
 use App\Modules\Auth\Services\UserAccountService;
@@ -171,6 +173,7 @@ class PublicProfileWebTest extends TestCase
 
     public function test_action_slot_shows_coming_soon_when_empty(): void
     {
+        $this->app->instance(PublicProfileSlots::class, new PublicProfileSlotRegistry);
         $profile = $this->visible('Aksi Uji');
 
         $this->get("/arsitek/{$profile->id}")->assertOk()->assertSee('Segera hadir');
