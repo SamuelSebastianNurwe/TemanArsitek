@@ -8,7 +8,26 @@ Skema: DP dan pelunasan dengan bukti transfer diverifikasi admin, tanpa payment 
 
 ## Rute
 
-Belum ada. Prefiks API yang akan dipakai: `/api/v1/payment/...`.
+Web (klien, middleware `auth` + `role:client`; bukti juga untuk admin):
+
+| Nama | URL | Fungsi |
+|---|---|---|
+| `payment.client.index` | `GET /pembayaran` | Tagihan yang perlu dibayar dan riwayat transaksi klien |
+| `payment.bookings.create` / `.store` | `GET`, `POST /pembayaran/pesanan/{booking}` | Kartu tagihan dan unggah bukti DP atau pelunasan pesanan |
+| `payment.consultations.create` / `.store` | `GET`, `POST /pembayaran/konsultasi/{consultation}` | Sama untuk konsultasi berbayar |
+| `payment.proofs.show` | `GET /pembayaran/bukti/{payment}` | Bukti transfer inline (klien pengunggah dan admin) |
+
+API (`/api/v1/payment`, `auth.token`, rute tanpa nama): `GET bills`, `GET payments`, `POST bookings/{booking}/payments`, `POST consultations/{consultation}/payments` (klien; 201), `GET payments/{payment}/proof` (klien pengunggah dan admin).
+
+## Unggah bukti (FR-05, FR-06)
+
+- `Services\PaymentSubmissionService::submit` menyimpan berkas lebih dulu (`Support\ProofStorage`, disk privat `payment.proof_disk`, folder `payment.proof_dir`, nama acak), lalu di dalam transaksi mengunci baris klien, meresolusi ulang `Payable`, dan menolak bila ada sengketa, tidak ada tagihan, atau bukti tahap yang sama masih `submitted`. Nominal selalu `Payable::amountDue()` (kolom `amount` dari klien diabaikan, P-07). Bila transaksi gagal, berkas yang baru disimpan dihapus. Bukti tidak pernah dihapus selain itu.
+- P-08: bukti hanya bisa dibuka admin dan klien pengunggah (`PaymentPolicy::viewProof`); arsitek tidak. Disajikan inline dengan `X-Content-Type-Options: nosniff` dan `Cache-Control: private, no-store`; berkas hilang menjadi 404. Berkas tidak berada di disk `public`.
+- P-09: unggah hanya JPG/JPEG/PNG, maksimal `uploads.max_image_kb` (5 MB).
+- P-14: pesanan dalam sengketa tidak bisa dibayar; halaman menampilkan alasannya tanpa formulir.
+- Tampilan: `payment::partials.booking-summary` (disisipkan di detail pesanan; datanya dari `Http\Composers\BookingSummaryComposer`) dan tombol Bayar DP/Bayar pelunasan di percakapan konsultasi (data dari `Http\Composers\ConsultationBillComposer`, hanya untuk klien pada konsultasi berbayar).
+- Event: `PaymentSubmitted` (dikirim setelah commit). `PaymentVerified` dan `PaymentRejected` sudah ada, dipakai verifikasi admin pada task berikutnya.
+- Test: `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest`.
 
 ## Tabel milik modul
 
@@ -63,14 +82,14 @@ Semua FK ke `users`, `architect_profiles`, `bookings`, dan `consultations` memak
 
 ## Event
 
-`PaymentSubmitted`, `PaymentVerified`, `PaymentRejected`, `PayoutReleased` (belum dibuat).
+`PaymentSubmitted`, `PaymentVerified`, `PaymentRejected` (kelas sudah ada; `PaymentSubmitted` dikirim saat klien mengunggah bukti), `PayoutReleased` (belum dibuat).
 
 ## Status FR
 
 | FR | Status | Bukti test |
 |---|---|---|
-| FR-05 Pembayaran DP (unggah bukti) | Sebagian (skema, nominal DP) | `PaymentSchemaTest`, `PaymentSplitTest` |
-| FR-06 Pelunasan (unggah bukti) | Sebagian (skema, nominal pelunasan) | `PaymentSchemaTest`, `PaymentSplitTest` |
+| FR-05 Pembayaran DP (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ProofAccessTest`, `ClientPaymentApiTest` |
+| FR-06 Pelunasan (unggah bukti) | Selesai (pencatatan bukti; verifikasi admin menyusul) | `PaymentSubmissionTest`, `ClientPaymentApiTest` |
 | FR-08 Verifikasi pembayaran oleh admin | Belum | - |
 | FR-09 Penyaluran dana ke arsitek | Sebagian (tabel `payouts`) | `PaymentSchemaTest` |
 

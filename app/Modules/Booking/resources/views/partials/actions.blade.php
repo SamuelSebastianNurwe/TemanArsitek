@@ -61,6 +61,10 @@
   <section class="card" aria-labelledby="decide-title">
     <h2 id="decide-title" class="section-title" style="margin-bottom: 14px">Keputusan Anda</h2>
     <p class="text-muted">Setujui penawaran untuk lanjut ke pembayaran DP, atau tolak penawaran ini.</p>
+    <p style="margin-top: 8px">
+      {{ \App\Modules\Payment\Enums\PaymentStage::DownPayment->label() }} yang dibayar setelah persetujuan:
+      <strong>{{ \App\Modules\Catalog\Support\Rupiah::format(\App\Modules\Payment\Support\PaymentSplit::downPayment((int) $booking->offer_amount)) }}</strong>
+    </p>
     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
       <form method="POST" action="{{ route('booking.client.accept-offer', $booking->id) }}" data-confirm="Setujui penawaran {{ $booking->offerLabel() }}?">
         @csrf

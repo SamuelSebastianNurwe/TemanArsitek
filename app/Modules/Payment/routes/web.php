@@ -1,0 +1,23 @@
+<?php
+
+use App\Modules\Payment\Http\Controllers\Web\ClientPaymentController;
+use App\Modules\Payment\Http\Controllers\Web\ProofController;
+use App\Modules\Shared\Enums\UserRole;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'role:'.UserRole::Client->value])->prefix('pembayaran')->name('payment.')->group(function () {
+    Route::get('/', [ClientPaymentController::class, 'index'])->name('client.index');
+    Route::get('/pesanan/{booking}', [ClientPaymentController::class, 'createForBooking'])
+        ->where('booking', '[0-9]{1,18}')->name('bookings.create');
+    Route::post('/pesanan/{booking}', [ClientPaymentController::class, 'storeForBooking'])
+        ->where('booking', '[0-9]{1,18}')->name('bookings.store');
+    Route::get('/konsultasi/{consultation}', [ClientPaymentController::class, 'createForConsultation'])
+        ->where('consultation', '[0-9]{1,18}')->name('consultations.create');
+    Route::post('/konsultasi/{consultation}', [ClientPaymentController::class, 'storeForConsultation'])
+        ->where('consultation', '[0-9]{1,18}')->name('consultations.store');
+});
+
+Route::middleware(['auth', 'role:'.implode(',', [UserRole::Client->value, UserRole::Admin->value])])->group(function () {
+    Route::get('/pembayaran/bukti/{payment}', [ProofController::class, 'show'])
+        ->where('payment', '[0-9]{1,18}')->name('payment.proofs.show');
+});

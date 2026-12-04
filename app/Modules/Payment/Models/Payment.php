@@ -11,7 +11,9 @@ use App\Modules\Payment\Database\Factories\PaymentFactory;
 use App\Modules\Payment\Enums\PayableType;
 use App\Modules\Payment\Enums\PaymentStage;
 use App\Modules\Payment\Enums\PaymentStatus;
+use App\Modules\Payment\Policies\PaymentPolicy;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +25,7 @@ use LogicException;
  * Semua kolom diisi service lewat forceFill (tidak ada mass assignment).
  */
 #[UseFactory(PaymentFactory::class)]
+#[UsePolicy(PaymentPolicy::class)]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */

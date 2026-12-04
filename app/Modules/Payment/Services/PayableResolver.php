@@ -53,12 +53,20 @@ class PayableResolver
         return $this->consultationPayable($consultation, $verified);
     }
 
+    /**
+     * @throws ModelNotFoundException
+     */
+    public function forSource(PayableType $type, int $id): Payable
+    {
+        return match ($type) {
+            PayableType::Booking => $this->forBooking($id),
+            PayableType::Consultation => $this->forConsultation($id),
+        };
+    }
+
     public function resolve(Payment $payment): Payable
     {
-        return match ($payment->payableType()) {
-            PayableType::Booking => $this->forBooking($payment->booking_id),
-            PayableType::Consultation => $this->forConsultation($payment->consultation_id),
-        };
+        return $this->forSource($payment->payableType(), $payment->sourceId());
     }
 
     public function markStagePaid(Payment $payment): void

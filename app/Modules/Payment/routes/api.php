@@ -1,0 +1,22 @@
+<?php
+
+use App\Modules\Payment\Http\Controllers\Api\ClientPaymentController;
+use App\Modules\Payment\Http\Controllers\Api\ProofController;
+use App\Modules\Shared\Enums\UserRole;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1/payment')->group(function () {
+    Route::middleware(['auth.token', 'role:'.UserRole::Client->value])->group(function () {
+        Route::get('bills', [ClientPaymentController::class, 'bills']);
+        Route::get('payments', [ClientPaymentController::class, 'payments']);
+        Route::post('bookings/{booking}/payments', [ClientPaymentController::class, 'storeForBooking'])
+            ->where('booking', '[0-9]{1,18}');
+        Route::post('consultations/{consultation}/payments', [ClientPaymentController::class, 'storeForConsultation'])
+            ->where('consultation', '[0-9]{1,18}');
+    });
+
+    Route::middleware(['auth.token', 'role:'.implode(',', [UserRole::Client->value, UserRole::Admin->value])])->group(function () {
+        Route::get('payments/{payment}/proof', [ProofController::class, 'show'])
+            ->where('payment', '[0-9]{1,18}');
+    });
+});

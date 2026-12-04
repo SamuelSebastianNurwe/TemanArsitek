@@ -55,6 +55,8 @@
       </section>
     @endif
 
+    @include('payment::partials.booking-summary', ['booking' => $booking])
+
     @include('booking::partials.actions')
   </div>
 @endsection
