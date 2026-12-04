@@ -75,6 +75,14 @@ class Booking extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function disputer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'disputed_by');
+    }
+
+    /**
      * @return BelongsTo<ArchitectProfile, $this>
      */
     public function architectProfile(): BelongsTo

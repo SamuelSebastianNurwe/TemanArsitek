@@ -77,7 +77,7 @@ Pembatalan oleh klien hanya dari `pending` atau `awaiting_down_payment`; pesanan
 
 ## Event
 
-`BookingCreated`, `BookingAccepted` (penawaran terkirim), `BookingRejected`, `BookingCancelled` (pembatalan atau penolakan penawaran oleh klien; P-17) sudah ada. `BookingCompleted` sudah didefinisikan (final, `ShouldDispatchAfterCommit`) tetapi baru dikirim saat klien mengonfirmasi hasil pekerjaan (Task 10); pelunasan terverifikasi tidak mengirimnya.
+`BookingCreated`, `BookingAccepted` (penawaran terkirim), `BookingRejected`, `BookingCancelled` (pembatalan atau penolakan penawaran oleh klien, atau keputusan admin membatalkan pesanan bersengketa; P-17, P-05) sudah ada. `BookingCompleted` sudah didefinisikan (final, `ShouldDispatchAfterCommit`) tetapi baru dikirim saat klien mengonfirmasi hasil pekerjaan (Task 10); pelunasan terverifikasi tidak mengirimnya.
 
 ## Kontrak untuk Payment
 
@@ -112,6 +112,17 @@ API: POST `bookings/{id}/accept` (body penawaran) dan `reject` (arsitek); `accep
 | `booking.client.confirm-completion` / `request-revision` | POST `/pesanan/{booking}/konfirmasi-selesai` / `minta-revisi` (`reason` wajib) | klien pemilik |
 
 API: POST `bookings/{id}/confirm-completion` dan `request-revision` (klien pemilik, 200; 422 bila status salah atau catatan kosong). Test: `tests/Feature/Booking/CompletionConfirmationTest.php`.
+
+## Sengketa (P-05)
+
+`DisputeService` (transaksi + `lockForUpdate` + cek status asal; galat kunci `status`): `open` (peserta; hanya dari `in_progress`, `awaiting_confirmation`, `awaiting_settlement`; menyimpan `status_before_dispute`, `dispute_reason`, `disputed_by`, `disputed_at`, mengosongkan hasil sebelumnya) dan `resolve` (admin; hanya dari `disputed`): `continue` kembali ke `status_before_dispute`; `complete` menjadi `completed` bila `settlement_paid_at` terisi (event `BookingCompleted`, dana `held` siap disalurkan), kalau belum menjadi `awaiting_settlement`; `cancel` menjadi `cancelled` (`cancellation_reason` = catatan, `cancelled_by` admin, event `BookingCancelled` sehingga listener Payment membatalkan dana yang belum disalurkan; dana `released` tidak ditarik, pengembalian dana ke klien dicatat admin di catatan keputusan). Selama sengketa progres, pembayaran, dan penyaluran dana ditolak.
+
+| Nama | Method dan URI | Peran |
+|---|---|---|
+| `booking.dispute.store` | POST `/pesanan/{booking}/sengketa` (`reason` wajib) | klien atau arsitek peserta |
+| `booking.admin.resolve-dispute` | POST `/admin/pesanan/{booking}/putuskan-sengketa` (`outcome`, `resolution` wajib) | admin |
+
+API: POST `bookings/{id}/disputes` (peserta, 200) dan POST `admin/bookings/{id}/resolve-dispute` (admin, 200); 422 bila status salah atau input kosong. Test: `tests/Feature/Booking/DisputeTest.php`.
 
 ## Status FR
 

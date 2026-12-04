@@ -3,6 +3,7 @@
 use App\Modules\Booking\Http\Controllers\Web\ArchitectBookingController;
 use App\Modules\Booking\Http\Controllers\Web\BookingController;
 use App\Modules\Booking\Http\Controllers\Web\ClientBookingController;
+use App\Modules\Booking\Http\Controllers\Web\DisputeController;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,16 @@ Route::middleware(['auth', 'role:'.UserRole::Architect->value])->prefix('arsitek
         ->where('booking', '[0-9]{1,18}')->name('offer');
     Route::post('/{booking}/tolak', [ArchitectBookingController::class, 'reject'])
         ->where('booking', '[0-9]{1,18}')->name('reject');
+});
+
+Route::middleware(['auth', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value])])->group(function () {
+    Route::post('/pesanan/{booking}/sengketa', [DisputeController::class, 'store'])
+        ->where('booking', '[0-9]{1,18}')->name('booking.dispute.store');
+});
+
+Route::middleware(['auth', 'role:'.UserRole::Admin->value])->group(function () {
+    Route::post('/admin/pesanan/{booking}/putuskan-sengketa', [DisputeController::class, 'resolve'])
+        ->where('booking', '[0-9]{1,18}')->name('booking.admin.resolve-dispute');
 });
 
 Route::middleware(['auth', 'role:'.implode(',', [UserRole::Client->value, UserRole::Architect->value, UserRole::Admin->value])])->group(function () {

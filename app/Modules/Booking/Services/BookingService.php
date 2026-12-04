@@ -133,7 +133,7 @@ class BookingService
 
     public function findWithParties(int $id): Booking
     {
-        return Booking::query()->with(['client', 'architectProfile.user'])->findOrFail($id);
+        return Booking::query()->with(['client', 'architectProfile.user', 'disputer'])->findOrFail($id);
     }
 
     /**
