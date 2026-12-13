@@ -76,8 +76,29 @@
     @yield('content')
   </main>
 
-  <footer class="site-footer">
-    <div class="site-footer__inner">© {{ now()->year }} Teman Arsitek</div>
+  <footer class="site-footer site-footer--public">
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <p class="site-footer__name">Teman Arsitek</p>
+        <p>Mempertemukan pemilik rumah dengan arsitek yang sudah diverifikasi, dari konsultasi pertama sampai serah terima.</p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Tautan footer">
+        <p class="site-footer__heading">Jelajahi</p>
+        @foreach ($publicMenu as [$label, $routeName])
+          @if (Route::has($routeName))
+            <a href="{{ route($routeName) }}">{{ $label }}</a>
+          @endif
+        @endforeach
+      </nav>
+      @guest
+        <nav class="site-footer__nav" aria-label="Akun">
+          <p class="site-footer__heading">Akun</p>
+          <a href="{{ route('login') }}">Masuk</a>
+          <a href="{{ route('register') }}">Daftar sebagai klien atau arsitek</a>
+        </nav>
+      @endguest
+    </div>
+    <p class="site-footer__legal">© {{ now()->year }} Teman Arsitek · Proyek Inovasi II, D4 Sistem Informasi Kota Cerdas, Telkom University</p>
   </footer>
 
   @stack('scripts')
