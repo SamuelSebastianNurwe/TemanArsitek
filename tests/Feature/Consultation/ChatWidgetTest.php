@@ -7,6 +7,7 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\Consultation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -151,7 +152,7 @@ class ChatWidgetTest extends TestCase
         $this->actingAs(User::factory()->admin()->create())->get('/admin/konsultasi')
             ->assertOk()
             ->assertDontSee($marker, false);
-        auth()->logout();
+        Auth::logout();
         $this->get('/arsitek')->assertOk()->assertDontSee($marker, false);
     }
 

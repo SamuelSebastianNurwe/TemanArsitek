@@ -12,6 +12,7 @@ use App\Modules\Consultation\Events\ConsultationRequested;
 use App\Modules\Consultation\Models\Consultation;
 use App\Modules\Consultation\Models\ConsultationMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -284,7 +285,7 @@ class ConsultationRequestTest extends TestCase
             $this->{$method}($url)->assertRedirect(route('login'));
             $this->actingAs(User::factory()->architect()->create())->{$method}($url)->assertForbidden();
             $this->actingAs(User::factory()->admin()->create())->{$method}($url)->assertForbidden();
-            auth()->logout();
+            Auth::logout();
         }
     }
 }
