@@ -22,7 +22,7 @@
       · {{ $consultation->package_name }} · {{ $consultation->priceLabel() }}
     @endunless
   </p>
-  <p class="text-muted text-small">{{ $lastAt->locale('id')->translatedFormat('j M Y H:i') }}</p>
+  <p class="text-muted text-small">{{ \App\Modules\Consultation\Support\LocalTime::dateTime($lastAt, 'j M Y H:i') }}</p>
 
   <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px">
     @if (Route::has('consultation.show'))

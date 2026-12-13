@@ -1,104 +1,759 @@
-/* Gelembung chat konsultasi. Hanya memakai token dari panel.css. */
+/* Percakapan konsultasi bergaya messenger khas Teman Arsitek. Hanya memakai token dari panel.css. */
 
-.chat-window {
+.ta-chat {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.chat-older {
-  align-self: center;
-  font-size: 14px;
+/* ---------- Kepala percakapan ---------- */
+
+.ta-chat__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.ta-chat__who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ta-chat__avatar-wrap {
+  position: relative;
+  flex: none;
+}
+
+.ta-chat__avatar-wrap .avatar {
+  --avatar-size: 48px;
+}
+
+.ta-chat__presence {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+.ta-chat__system-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
+}
+
+.ta-chat__who-text {
+  min-width: 0;
+}
+
+.ta-chat__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.ta-chat__name a {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ta-chat__role {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-label);
+}
+
+.ta-chat__topic {
+  margin: 2px 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.ta-chat__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.ta-chat__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ta-chat__banner {
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13.5px;
+  color: var(--color-text-label);
+  background: var(--color-surface-muted);
+}
+
+.ta-chat__banner--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.ta-chat__banner--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* ---------- Area pesan: kertas gambar berpetak ---------- */
+
+.chat-window {
+  position: relative;
+  background-color: color-mix(in srgb, var(--color-primary-soft) 30%, var(--color-surface));
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-primary) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--color-primary) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 4%, transparent) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
 .chat-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  height: clamp(360px, 62vh, 640px);
   margin: 0;
-  padding: 0;
-  list-style: none;
-  max-height: 60vh;
+  padding: 16px 16px 12px;
   overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
 }
+
+.chat-older-item {
+  align-self: center;
+  margin-bottom: 8px;
+}
+
+.chat-older {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.chat-day {
+  align-self: center;
+  margin: 14px 0 6px;
+}
+
+.chat-day span {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+  color: var(--color-text-muted);
+}
+
+.chat-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Gelembung ---------- */
 
 .chat-message {
   display: flex;
+  align-items: flex-end;
+  gap: 8px;
   max-width: 100%;
+  margin-top: 2px;
+}
+
+.chat-message--single,
+.chat-message--first {
+  margin-top: 12px;
 }
 
 .chat-message--mine {
   justify-content: flex-end;
 }
 
-.chat-message--other {
-  justify-content: flex-start;
+.chat-message__avatar {
+  flex: none;
+  width: 32px;
+  margin-bottom: 18px;
 }
 
-.chat-message--system {
-  justify-content: center;
+.chat-message--middle .chat-message__avatar,
+.chat-message--first .chat-message__avatar {
+  margin-bottom: 0;
+}
+
+.chat-message__avatar .avatar {
+  --avatar-size: 32px;
+  font-size: 12px;
+}
+
+.chat-message__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: min(72%, 520px);
+  min-width: 0;
+}
+
+.chat-message--mine .chat-message__stack {
+  align-items: flex-end;
 }
 
 .chat-bubble {
-  max-width: 85%;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
-}
-
-.chat-message--mine .chat-bubble {
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary-ring);
-  border-bottom-right-radius: var(--radius-sm);
-}
-
-.chat-message--other .chat-bubble {
-  background: var(--color-surface);
-  border-bottom-left-radius: var(--radius-sm);
-}
-
-.chat-message--system .chat-bubble {
-  max-width: 100%;
-  background: var(--color-warning-soft);
-  border-style: dashed;
-  color: var(--color-text-label);
-  text-align: center;
-}
-
-.chat-bubble__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: 12.5px;
-  color: var(--color-text-muted);
-}
-
-.chat-bubble__name {
-  font-weight: 600;
-  color: var(--color-text-label);
 }
 
 .chat-bubble__body {
   margin: 0;
-  line-height: 1.5;
 }
 
-.chat-empty {
+.chat-message--other .chat-bubble {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.chat-message--mine .chat-bubble {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+  color: var(--color-surface);
+  box-shadow: 0 1px 2px var(--color-primary-ring);
+}
+
+/* Sudut sisi pengirim mengecil agar pesan beruntun menyatu seperti satu kelompok. */
+.chat-message--mine:is(.chat-message--single, .chat-message--first) :is(.chat-bubble, .chat-media) {
+  border-bottom-right-radius: 6px;
+}
+
+.chat-message--mine:is(.chat-message--middle, .chat-message--last) :is(.chat-bubble, .chat-media) {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.chat-message--other:is(.chat-message--single, .chat-message--first) :is(.chat-bubble, .chat-media) {
+  border-bottom-left-radius: 6px;
+}
+
+.chat-message--other:is(.chat-message--middle, .chat-message--last) :is(.chat-bubble, .chat-media) {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.chat-message__time {
+  padding: 0 6px;
+  font-size: 11.5px;
+  color: var(--color-text-subtle);
+}
+
+.chat-receipt {
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.chat-receipt::before {
+  content: '\2713 ';
+}
+
+.chat-receipt--seen {
+  color: var(--color-primary);
+}
+
+.chat-receipt--seen::before {
+  content: '\2713\2713 ';
+  letter-spacing: -3px;
+  margin-right: 3px;
+}
+
+/* ---------- Lampiran ---------- */
+
+.chat-media {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  line-height: 0;
+}
+
+.chat-media a {
+  display: block;
+}
+
+.chat-media__item {
+  display: block;
+  width: 360px;
+  max-width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+video.chat-media__item {
+  width: 360px;
+  max-width: 100%;
+  height: auto;
+  background: var(--color-inverse);
+}
+
+.chat-media__tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-inverse) 62%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-surface);
+  pointer-events: none;
+}
+
+/* ---------- Pesan sistem ---------- */
+
+.chat-message--system {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.chat-system {
+  max-width: min(92%, 560px);
+  padding: 8px 14px;
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 40%, transparent);
+  border-radius: 14px;
+  background: var(--color-warning-soft);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--color-text-label);
   text-align: center;
 }
 
-.chat-form textarea {
-  width: 100%;
-  margin: 6px 0 12px;
+.chat-system__label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-warning);
 }
 
-@media (max-width: 480px) {
-  .chat-bubble {
-    max-width: 94%;
+/* ---------- Pemberitahuan polling ---------- */
+
+.chat-notice {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-inverse);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  color: var(--color-surface);
+  white-space: nowrap;
+}
+
+.chat-notice[hidden],
+.chat-composer [hidden] {
+  display: none;
+}
+
+/* ---------- Kolom tulis ---------- */
+
+.chat-composer {
+  padding: 10px 12px 8px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.chat-composer__bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-composer__icon-btn,
+.chat-composer__send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+.chat-composer__icon-btn {
+  color: var(--color-primary);
+}
+
+.chat-composer__icon-btn:hover,
+.chat-composer__bar:has(.chat-composer__file:focus-visible) .chat-composer__icon-btn {
+  background: var(--color-primary-soft);
+}
+
+.chat-composer__bar:has(.chat-composer__file:focus-visible) .chat-composer__icon-btn {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.chat-composer__icon-btn svg,
+.chat-composer__send svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-composer__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.chat-composer__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 140px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 21px;
+  background: var(--color-surface-muted);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-text);
+  resize: none;
+}
+
+.chat-composer__input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+.chat-composer__send {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.chat-composer__send svg {
+  width: 20px;
+  height: 20px;
+}
+
+.chat-composer__send:hover {
+  background: var(--color-primary-hover);
+}
+
+.chat-composer__send:active {
+  transform: scale(0.94);
+}
+
+.chat-composer__send:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.chat-composer__hint {
+  margin: 6px 4px 0 54px;
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+.chat-composer__preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 8px 50px;
+  padding: 6px 6px 6px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-muted);
+}
+
+.chat-composer__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--color-inverse);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-surface);
+}
+
+.chat-composer__thumb img,
+.chat-composer__thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-composer__file-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.chat-composer__file-name {
+  max-width: 220px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-composer__file-size {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.chat-composer__remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.chat-composer__remove:hover {
+  color: var(--color-danger);
+}
+
+.chat-composer__error {
+  margin: 0 0 8px 54px;
+  font-size: 13px;
+  color: var(--color-danger);
+}
+
+.chat-closed {
+  margin: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .ta-chat__header {
+    padding: 12px 14px;
   }
+
+  .ta-chat__avatar-wrap .avatar,
+  .ta-chat__system-avatar {
+    --avatar-size: 42px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .ta-chat__topic {
+    font-size: 16px;
+  }
+
+  .chat-list {
+    height: clamp(360px, 64vh, 640px);
+    padding: 12px 10px 10px;
+  }
+
+  .chat-message__stack {
+    max-width: 80%;
+  }
+
+  .chat-media__item {
+    max-height: 260px;
+  }
+
+  .chat-composer__hint {
+    margin-left: 4px;
+  }
+
+  .chat-composer__hint-keys {
+    display: none;
+  }
+
+  .chat-composer__preview {
+    margin-left: 0;
+  }
+
+  .chat-composer__error {
+    margin-left: 4px;
+  }
+}
+
+/* ---------- Kartu dokumen (PDF/DOC/DOCX) ---------- */
+
+.chat-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(320px, 100%);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text) !important;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+
+.chat-file:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+  box-shadow: var(--shadow-md);
+}
+
+.chat-message--mine .chat-file {
+  border-bottom-right-radius: 6px;
+}
+
+.chat-message--other .chat-file {
+  border-bottom-left-radius: 6px;
+}
+
+.chat-file__icon,
+.chat-composer__thumb--file {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 48px;
+  border-radius: 6px 14px 6px 6px;
+  background: #2b579a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.chat-file__icon--pdf {
+  background: #b42318;
+}
+
+.chat-file__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-file__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-file__meta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.chat-file__action {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.chat-composer__thumb--file {
+  width: 40px;
+  height: 46px;
+  background: var(--color-primary);
 }

@@ -12,6 +12,7 @@ use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Enums\QuickTopic;
 use App\Modules\Consultation\Policies\ConsultationPolicy;
+use App\Modules\Consultation\Support\MessageAttachmentStorage;
 use App\Modules\Payment\Support\PaymentSplit;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -37,6 +38,11 @@ class Consultation extends Model
      * @var list<string>
      */
     protected $fillable = [];
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (self $consultation) => app(MessageAttachmentStorage::class)->deleteForConsultation($consultation->id));
+    }
 
     /**
      * @return array<string, string>
@@ -169,14 +175,28 @@ class Consultation extends Model
     }
 
     /**
-     * Menyimpan satu pesan; pengirim diisi lewat forceFill karena bukan kolom yang boleh di-fill.
+     * Menyimpan satu pesan; pengirim dan lampiran diisi lewat forceFill karena bukan kolom yang boleh di-fill.
+     *
+     * @param  array<string, mixed>  $attachment  kolom attachment_* dari MessageAttachmentStorage::store
      */
-    public function appendMessage(MessageSenderRole $role, ?int $senderId, string $body): ConsultationMessage
+    public function appendMessage(MessageSenderRole $role, ?int $senderId, string $body, array $attachment = []): ConsultationMessage
     {
         $message = $this->messages()->make(['body' => $body]);
-        $message->forceFill(['sender_id' => $senderId, 'sender_role' => $role])->save();
+        $message->forceFill(['sender_id' => $senderId, 'sender_role' => $role, ...$attachment])->save();
 
         return $message;
+    }
+
+    /**
+     * Pesan terakhir yang sudah dibaca lawan bicara penonton (untuk tanda "Dilihat"); 0 bila bukan peserta.
+     */
+    public function counterpartReadMessageId(User $viewer): int
+    {
+        return match ($this->viewerRole($viewer)) {
+            MessageSenderRole::Client => (int) $this->architect_last_read_message_id,
+            MessageSenderRole::Architect => (int) $this->client_last_read_message_id,
+            default => 0,
+        };
     }
 
     public function canBeCancelled(): bool

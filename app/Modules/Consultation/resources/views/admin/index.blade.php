@@ -55,7 +55,7 @@
               <td data-label="Harga" class="cell-hide-mobile text-muted">{{ $consultation->priceLabel() }}</td>
               <td data-label="DP" class="cell-hide-mobile text-muted">{{ $consultation->downPayment() === null ? '-' : Rupiah::format($consultation->downPayment()) }}</td>
               <td data-label="Status"><x-status-badge :status="$consultation->status" /></td>
-              <td data-label="Diajukan" class="cell-hide-mobile text-muted">{{ $consultation->created_at->locale('id')->translatedFormat('j M Y H:i') }}</td>
+              <td data-label="Diajukan" class="cell-hide-mobile text-muted">{{ \App\Modules\Consultation\Support\LocalTime::dateTime($consultation->created_at, 'j M Y H:i') }}</td>
               <td class="cell-action">
                 @if (Route::has('payment.admin.payments.index'))
                   <a href="{{ route('payment.admin.payments.index', ['type' => 'consultation', 'status' => 'all', 'search' => 'KSL-'.str_pad($consultation->id, 6, '0', STR_PAD_LEFT)]) }}" class="btn btn-secondary btn-sm">Lihat pembayaran</a>

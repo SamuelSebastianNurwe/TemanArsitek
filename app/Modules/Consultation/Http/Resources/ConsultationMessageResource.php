@@ -4,6 +4,8 @@ namespace App\Modules\Consultation\Http\Resources;
 
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\ConsultationMessage;
+use App\Modules\Consultation\Support\ChatTimeline;
+use App\Modules\Consultation\Support\LocalTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,7 +30,21 @@ class ConsultationMessageResource extends JsonResource
                 : $this->sender?->name,
             'is_mine' => $request->user() !== null && $this->isFrom($request->user()),
             'body' => $this->body,
-            'sent_label' => $this->created_at?->locale('id')->translatedFormat('j M Y, H:i'),
+            'attachment' => $this->hasAttachment() ? [
+                'type' => $this->attachment_type->value,
+                'name' => $this->attachment_name,
+                'mime' => $this->attachment_mime,
+                'size' => $this->attachment_size,
+                'size_label' => $this->attachmentSizeLabel(),
+                'extension' => $this->attachmentExtensionLabel(),
+                'opens_inline' => $this->attachmentOpensInline(),
+                'url' => route($request->is('api/*') ? 'consultation.api.messages.attachment' : 'consultation.messages.attachment', [$this->consultation_id, $this->id]),
+            ] : null,
+            'sender_key' => ChatTimeline::senderKey($this->resource),
+            'sent_label' => $this->created_at ? LocalTime::dateTime($this->created_at) : null,
+            'time_label' => $this->created_at ? LocalTime::time($this->created_at) : null,
+            'day' => $this->created_at ? ChatTimeline::day($this->created_at) : null,
+            'day_label' => $this->created_at ? ChatTimeline::dayLabel($this->created_at) : null,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

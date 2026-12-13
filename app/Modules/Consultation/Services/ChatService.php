@@ -7,29 +7,48 @@ use App\Modules\Consultation\Enums\ConsultationStatus;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Models\Consultation;
 use App\Modules\Consultation\Models\ConsultationMessage;
+use App\Modules\Consultation\Support\MessageAttachmentStorage;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ChatService
 {
+    public function __construct(private readonly MessageAttachmentStorage $attachments) {}
+
     /**
      * @throws AuthorizationException bila pengirim bukan peserta
      * @throws ValidationException bila percakapan tidak sedang berlangsung
      */
-    public function send(Consultation $consultation, User $sender, string $body): ConsultationMessage
+    public function send(Consultation $consultation, User $sender, string $body, ?UploadedFile $file = null): ConsultationMessage
     {
         $role = $consultation->viewerRole($sender) ?? throw new AuthorizationException;
+        $attachment = $file === null ? [] : $this->attachments->store($consultation->id, $file);
 
-        return DB::transaction(function () use ($consultation, $role, $sender, $body) {
+        try {
+            return $this->persist($consultation, $role, $sender, $body, $attachment);
+        } catch (\Throwable $failure) {
+            $this->attachments->delete($attachment['attachment_path'] ?? null);
+
+            throw $failure;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attachment
+     */
+    private function persist(Consultation $consultation, MessageSenderRole $role, User $sender, string $body, array $attachment): ConsultationMessage
+    {
+        return DB::transaction(function () use ($consultation, $role, $sender, $body, $attachment) {
             $locked = Consultation::query()->lockForUpdate()->findOrFail($consultation->id);
 
             if ($locked->status !== ConsultationStatus::Active) {
                 throw ValidationException::withMessages(['body' => 'Percakapan belum dibuka atau sudah ditutup.']);
             }
 
-            $message = $locked->appendMessage($role, $sender->id, $body);
+            $message = $locked->appendMessage($role, $sender->id, $body, $attachment);
             $locked->forceFill([
                 'last_message_at' => now(),
                 $this->readColumn($role) => $message->id,
@@ -65,6 +84,11 @@ class ChatService
             ->get()
             ->reverse()
             ->values();
+    }
+
+    public function findMessage(Consultation $consultation, int $messageId): ConsultationMessage
+    {
+        return ConsultationMessage::query()->where('consultation_id', $consultation->id)->findOrFail($messageId);
     }
 
     public function hasOlder(Consultation $consultation, ?int $firstId): bool

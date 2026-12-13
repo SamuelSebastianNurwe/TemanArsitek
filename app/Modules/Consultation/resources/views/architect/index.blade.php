@@ -42,7 +42,7 @@
           <p class="text-muted text-small">
             {{ $consultation->client->name }} · {{ $consultation->package_name }} · {{ $consultation->priceLabel() }}
           </p>
-          <p class="text-muted text-small">{{ ($consultation->last_message_at ?? $consultation->created_at)->locale('id')->translatedFormat('j M Y H:i') }}</p>
+          <p class="text-muted text-small">{{ \App\Modules\Consultation\Support\LocalTime::dateTime($consultation->last_message_at ?? $consultation->created_at, 'j M Y H:i') }}</p>
 
           @if ($isRequested && $consultation->firstMessage)
             <p style="margin-top: 8px">{{ \Illuminate\Support\Str::limit($consultation->firstMessage->body, 160) }}</p>
