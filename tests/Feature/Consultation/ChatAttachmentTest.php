@@ -12,6 +12,7 @@ use App\Modules\Consultation\Models\ConsultationMessage;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -136,7 +137,7 @@ class ChatAttachmentTest extends TestCase
         }
         $this->actingAs($admin)->get($path)->assertForbidden();
 
-        auth()->logout();
+        Auth::logout();
         $this->get($path)->assertRedirect(route('login'));
     }
 
