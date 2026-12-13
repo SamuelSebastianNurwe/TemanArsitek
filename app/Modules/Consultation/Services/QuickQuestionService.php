@@ -11,6 +11,7 @@ use App\Modules\Consultation\Enums\ConsultationType;
 use App\Modules\Consultation\Enums\MessageSenderRole;
 use App\Modules\Consultation\Enums\QuickTopic;
 use App\Modules\Consultation\Models\Consultation;
+use App\Modules\Consultation\Support\LocalTime;
 use App\Modules\Consultation\Support\QuickQuota;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -112,7 +113,7 @@ class QuickQuestionService
             return;
         }
 
-        $renews = $quota->renewsAt?->locale('id')->translatedFormat('d F Y H:i');
+        $renews = $quota->renewsAt ? LocalTime::dateTime($quota->renewsAt, 'd F Y H:i') : null;
         $recovery = $renews === null ? 'Kuota belum tersedia.' : "Kuota pulih pada {$renews}.";
 
         throw ValidationException::withMessages([

@@ -34,6 +34,7 @@ class MessageWindowResource extends JsonResource
                 'status' => $this->consultation->status->value,
                 'accepts_messages' => $this->consultation->status->acceptsMessages(),
                 'last_id' => $this->messages->last()?->id ?? $this->fallbackLastId,
+                'counterpart_read_id' => $request->user() ? $this->consultation->counterpartReadMessageId($request->user()) : 0,
             ],
         ];
     }

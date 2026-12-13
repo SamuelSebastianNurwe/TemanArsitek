@@ -140,7 +140,7 @@ class QuickQuestionServiceTest extends TestCase
             $this->service()->ask($client, QuickTopic::Other, self::QUESTION, null);
             $this->fail('Pertanyaan ke-6 seharusnya ditolak.');
         } catch (ValidationException $e) {
-            $this->assertStringContainsString('Kuota Tanya Singkat Anda habis. Kuota pulih pada 09 Februari 2026 08:30.', $e->errors()['question'][0]);
+            $this->assertStringContainsString('Kuota Tanya Singkat Anda habis. Kuota pulih pada 09 Februari 2026 15:30 WIB.', $e->errors()['question'][0]);
         }
 
         $this->assertSame(5, Consultation::query()->quick()->count());

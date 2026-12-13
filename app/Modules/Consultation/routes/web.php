@@ -3,6 +3,7 @@
 use App\Modules\Consultation\Http\Controllers\Web\Admin\ConsultationController as AdminConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\ArchitectConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\ChatController;
+use App\Modules\Consultation\Http\Controllers\Web\ChatWidgetController;
 use App\Modules\Consultation\Http\Controllers\Web\ClientConsultationController;
 use App\Modules\Consultation\Http\Controllers\Web\QuickQuestionController;
 use App\Modules\Shared\Enums\UserRole;
@@ -24,12 +25,15 @@ Route::middleware(['auth', 'role:'.UserRole::Client->value])->group(function () 
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Client->value.','.UserRole::Architect->value])->group(function () {
+    Route::get('/konsultasi/obrolan', [ChatWidgetController::class, 'index'])->name('consultation.widget.index');
     Route::get('/konsultasi/{consultation}', [ChatController::class, 'show'])
         ->where('consultation', '[0-9]{1,18}')->name('consultation.show');
     Route::get('/konsultasi/{consultation}/pesan', [ChatController::class, 'messages'])
         ->where('consultation', '[0-9]{1,18}')->name('consultation.messages.index');
     Route::post('/konsultasi/{consultation}/pesan', [ChatController::class, 'store'])
         ->where('consultation', '[0-9]{1,18}')->name('consultation.messages.store');
+    Route::get('/konsultasi/{consultation}/pesan/{message}/lampiran', [ChatController::class, 'attachment'])
+        ->where(['consultation' => '[0-9]{1,18}', 'message' => '[0-9]{1,18}'])->name('consultation.messages.attachment');
 });
 
 Route::middleware(['auth', 'role:'.UserRole::Admin->value])->prefix('admin/konsultasi')->name('consultation.admin.')->group(function () {

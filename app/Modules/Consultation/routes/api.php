@@ -27,6 +27,8 @@ Route::prefix('v1/consultation')->group(function () {
             ->where('consultation', '[0-9]{1,18}');
         Route::post('consultations/{consultation}/messages', [MessageController::class, 'store'])
             ->where('consultation', '[0-9]{1,18}');
+        Route::get('consultations/{consultation}/messages/{message}/attachment', [MessageController::class, 'attachment'])
+            ->where(['consultation' => '[0-9]{1,18}', 'message' => '[0-9]{1,18}'])->name('consultation.api.messages.attachment');
     });
 
     Route::middleware(['auth.token', 'role:'.UserRole::Admin->value])->prefix('admin')->group(function () {
