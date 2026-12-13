@@ -52,7 +52,7 @@ class HomeWebTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Kategori desain')
-            ->assertSee('Minimalis (2)')
+            ->assertSee('Minimalis, 2 desain')
             ->assertSee(route('search.index', ['category' => 'minimalis']), false);
     }
 
@@ -60,7 +60,7 @@ class HomeWebTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Temukan desain rumah dan arsitek di sekitar Anda')
+            ->assertSeeText('Temukan desain rumah dan arsitek di sekitar Anda')
             ->assertSee('action="'.route('search.index').'"', false)
             ->assertSee('name="q"', false)
             ->assertSee('name="location"', false)

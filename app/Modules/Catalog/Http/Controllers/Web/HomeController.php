@@ -20,6 +20,7 @@ class HomeController extends Controller
             'latestDesigns' => $this->designs->latest(config('teman_arsitek.catalog.home_latest_designs')),
             'categories' => $this->designs->categoriesWithCounts(),
             'locationsByProvince' => $this->filterOptions->locationsByProvince(),
+            'architectCount' => $this->designs->visibleArchitectCount(),
         ]);
     }
 }

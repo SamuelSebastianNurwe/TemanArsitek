@@ -76,6 +76,11 @@ class PublicDesignService
      *
      * @return list<string>
      */
+    public function visibleArchitectCount(): int
+    {
+        return ArchitectProfile::query()->publiclyVisible()->count();
+    }
+
     public function cardRelations(): array
     {
         return ['coverImage', 'category', 'architectProfile.user', 'architectProfile.location'];
