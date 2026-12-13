@@ -11,7 +11,7 @@ class FinalReviewFixesTest extends TestCase
 
     public function test_shared_header_carries_nav_styles_without_auth_css(): void
     {
-        $this->get(route('tentangkami'))
+        $this->get(route('denah'))
             ->assertOk()
             ->assertSee('.auth-nav-register', false)
             ->assertDontSee('style/auth.css', false);

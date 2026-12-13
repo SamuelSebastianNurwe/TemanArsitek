@@ -16,7 +16,7 @@
   justify-content: space-between;
   padding: 48px 56px;
   color: #fff;
-  background: linear-gradient(160deg, #14532d 0%, #166534 45%, #15803d 100%);
+  background: linear-gradient(160deg, #3e2412 0%, var(--color-primary) 50%, var(--color-accent) 100%);
   overflow: hidden;
 }
 
@@ -196,7 +196,7 @@
 
 .role-card:has(input:checked) {
   border-color: var(--color-primary);
-  background: #f0fdf4;
+  background: var(--color-primary-soft);
 }
 
 .role-card:has(input:checked) .icon {

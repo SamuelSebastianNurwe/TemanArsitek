@@ -6,6 +6,23 @@ Untuk Sandro dan Azra yang membangun fitur di atas repo ini. Isi panduan ini han
 
 Kode kini dikelompokkan per modul di `app/Modules/<Modul>/`. Peta modul ada di `docs/MODULES.md`; setiap modul punya `README.md` berisi pemilik, FR, rute, tabel, event, dan status.
 
+### Setelah kirim gambar dan video di chat konsultasi (13-12-2026)
+
+```bash
+php artisan migrate        # 1 migrasi baru: kolom attachment_* di consultation_messages
+```
+
+- Form chat kini `multipart/form-data` dengan input `attachment` (opsional): gambar JPG/PNG maksimal 5 MB, video MP4/WEBM/MOV maksimal 20 MB (`teman_arsitek.consultation.attachment_*`). Pesan boleh hanya lampiran tanpa teks.
+- Berkas disimpan privat di `storage/app/private/consultation-attachments/{id konsultasi}/` dan dibuka lewat `GET /konsultasi/{id}/pesan/{pesan}/lampiran` (API: `GET /api/v1/consultation/consultations/{id}/messages/{pesan}/attachment`), hanya untuk klien dan arsitek peserta.
+- Respons pesan (polling dan API) punya kunci baru `attachment` (`null` bila tanpa lampiran). Detail di README Consultation.
+- **Chat bisa kirim PDF dan Word (14-12-2026):** lampiran percakapan konsultasi dan bubble chat kini menerima PDF, DOC, dan DOCX (maks. 10 MB, `attachment_document_*` di `config/teman_arsitek.php`) selain gambar dan video. PDF dibuka di tab baru, berkas Word diunduh dengan nama aslinya. Tanpa migrasi baru.
+- **Footer selalu di dasar layar (14-12-2026):** `panel.css` membuat `body.panel` yang punya `> .site-footer` menjadi flex kolom dan `main` mengisi sisa tinggi, jadi footer tidak lagi naik ke tengah di halaman kosong (mis. Pesanan Saya/Pembayaran tanpa data). Tidak perlu mengubah view modul.
+- **Tampilan publik dirombak (14-12-2026):** judul memakai font serif **Fraunces** (`--font-display`, dimuat di `partials/panel-head`), isi tetap Inter; `.page-title`/`.section-title`/`.brand` otomatis serif. Dropdown di `.form-group` kini bergaya sama dengan input. Kelas baru di `public.css`: `.public-card__eyebrow`, `.dimension` (ornamen garis ukur), `.reveal` (muncul saat digulir, CSS saja, menghormati reduced-motion); kartu publik terangkat saat disorot. Footer publik lengkap (Shared `layouts/public.blade.php`). Beranda dan Tentang Kami (Catalog) memakai `public/style/catalog-home.css`; Tentang Kami pindah ke layout publik. `DemoPng` (Shared) kini menghasilkan ilustrasi rumah bernuansa pasir, bukan gradasi hijau: jalankan seeder ulang di DB lokal masing-masing kalau ingin gambar demo baru. Perubahan Shared ini perlu persetujuan ketiga pemilik.
+- **Warna kembali ke palet asli Teman Arsitek (14-12-2026):** token di `public/style/panel.css` sekarang cokelat kayu `#673d20` (utama), cokelat muda `#a6703a` (`--color-accent`), krem `#d8d0c7` (`--color-header`, latar header), latar `#f5f5f5`; footer cokelat dengan garis cokelat muda; halaman masuk/daftar bergradasi cokelat. Ini perubahan **Shared** (`panel.css`, `auth.css`, `partials/panel-head.blade.php`) — perlu persetujuan ketiga pemilik sebelum masuk `main`. Pakai `var(--color-...)`, jangan menulis hex hijau lama.
+- **Bubble chat mengambang:** klien dan arsitek yang masuk melihat bulatan avatar obrolan konsultasi yang berjalan di pojok layar semua halaman publik/arsitek (kecuali halaman percakapan penuh). Ditempel oleh modul Consultation lewat view composer; layout Shared tidak diubah. Endpoint daftar: `GET /konsultasi/obrolan`.
+- Jam di semua halaman konsultasi tampil dalam WIB (`teman_arsitek.consultation.display_timezone`); database tetap UTC.
+- Batas unggah PHP XAMPP bawaan 40 MB (`upload_max_filesize`, `post_max_size`), cukup untuk video 20 MB.
+
 ### Setelah PR Fase C di-merge
 
 Sandro dan Azra, di branch masing-masing:
